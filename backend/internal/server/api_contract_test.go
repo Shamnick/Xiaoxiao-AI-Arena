@@ -1178,7 +1178,7 @@ func TestAPIContracts(t *testing.T) {
 					"google_oauth_frontend_redirect_url": "/auth/oauth/callback",
 					"site_name": "小小科技",
 					"site_logo": "",
-					"site_subtitle": "小小科技 · AI 服务中转平台",
+					"site_subtitle": "AI 服务中转平台",
 					"api_base_url": "",
 					"api_key_acl_trust_forwarded_ip": false,
 					"forwarded_client_ip_headers": [],

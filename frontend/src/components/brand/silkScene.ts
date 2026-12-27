@@ -1,10 +1,10 @@
 /**
- * 光丝场景：同一束光丝可以是立体的「小」、流向账号的数据流，或一圈光环，并能在形态之间过渡。
+ * 光丝场景：同一束光丝可以是三股编成的结、流向账号的数据流，或一圈光环，并能在形态之间过渡。
  * 坐标约定：屏幕空间以画布中心为原点，纵向 -1~1，横向乘以宽高比，因此各方向比例一致。
  */
 import { buildSilkGeometry, FLOATS_PER_VERTEX } from './silkGeometry'
 
-export const SHAPE = { mark: 0, route: 1, ring: 2 } as const
+export const SHAPE = { knot: 0, route: 1, ring: 2 } as const
 export type Shape = (typeof SHAPE)[keyof typeof SHAPE]
 
 /** 中心（NDC，-1~1）与半高（相对画布半高） */
@@ -17,7 +17,7 @@ export interface SilkState {
   mix: number
   placeFrom: Placement
   placeTo: Placement
-  /** 三笔各自是否点亮为琥珀色 */
+  /** 三股各自是否点亮为琥珀色 */
   active: [number, number, number]
   /** 数据流：起点、终点横坐标、三个终点纵坐标（均为 NDC），以及当前接收请求的序号（-1 表示没有） */
   route: { x: number; y: number; endX: number; ends: [number, number, number]; online: [boolean, boolean, boolean]; target: number }
@@ -34,7 +34,7 @@ export interface SilkScene {
 }
 
 const VERTEX = `#version 300 es
-in vec2 aPosition; in vec2 aNormal; in vec4 aFiber; in vec2 aDisc;
+in vec3 aFiber; in vec2 aDisc;
 uniform float uAspect; uniform float uTime; uniform float uPhase; uniform float uFocus; uniform float uIntensity;
 uniform float uFrom; uniform float uTo; uniform float uMix; uniform float uTilt;
 uniform vec4 uPlaceFrom; uniform vec4 uPlaceTo; uniform vec2 uRotation; uniform vec3 uActive;
@@ -45,6 +45,9 @@ out vec3 vColor;
 float gSide = 0.0;
 
 const float EYE = 4.0;
+const float TURN = 6.2831853;
+// 三叶结第一个下穿点的参数；其余两个各隔三分之一圈
+const float UNDER = 0.27053;
 const vec3 BLUE = vec3(0.10, 0.22, 1.0);
 const vec3 VIOLET = vec3(0.50, 0.24, 1.0);
 const vec3 ROSE = vec3(1.0, 0.34, 0.72);
@@ -57,33 +60,52 @@ vec2 project(vec3 p, vec4 place, out float depth) {
 float pick(vec3 v, float i) { return i < 0.5 ? v.x : (i < 1.5 ? v.y : v.z); }
 
 // 每种形态返回 xy = 屏幕位置，z = 亮度，w = 琥珀色比例
-vec4 markShape(vec4 place) {
-  float s = aFiber.x; float seed = aFiber.z;
-  float outside = max(max(-s, s - 1.0), 0.0);
+vec3 knotAt(float a) {
+  return vec3(sin(a) + 2.0 * sin(2.0 * a), 2.0 * cos(2.0 * a) - cos(a), -1.15 * sin(3.0 * a)) / 3.0;
+}
+
+vec4 knotShape(vec4 place) {
+  float t = aFiber.x; float seed = aFiber.y; float strand = aFiber.z;
   float loose = 1.0 - uFocus;
-  float width = 0.155 - 0.03 * smoothstep(0.0, 0.25, outside) + pow(outside, 1.6) * 0.75;
-  float sway = sin(s * 2.6 + uTime * 0.45 + seed * 6.283) * 0.6 + sin(s * 5.1 - uTime * 0.31 + aDisc.x * 4.0) * 0.4;
-  float across = aDisc.x * width * (1.0 + loose * 8.0) + sway * (0.010 + outside * 0.16 + loose * 0.6);
-  vec3 p = vec3(aPosition + aNormal * across, aDisc.y * width * (1.0 + loose * 6.0));
-  p.z += sin(seed * 40.0) * pow(outside, 1.4) * 0.55;
+  // 每股从一个下穿点到下一个，两端略微重叠，接头藏在上方那股的下面
+  float a = UNDER + (strand + mix(-0.05, 1.05, t)) * TURN / 3.0;
+  vec3 center = knotAt(a);
+  vec3 along = normalize(knotAt(a + 0.02) - knotAt(a - 0.02));
+  vec3 across = normalize(vec3(-along.y, along.x, 0.0));
+  vec3 outward = cross(along, across);
+  float twist = a * 2.0 - uTime * 0.25;
+  vec2 disc = vec2(aDisc.x * cos(twist) - aDisc.y * sin(twist), aDisc.x * sin(twist) + aDisc.y * cos(twist));
+  float stray = pow(fract(seed * 17.0), 9.0);
+  float width = 0.165 + stray * 0.16 + loose * 1.4;
+  float sway = sin(a * 3.0 + uTime * 0.5 + seed * TURN) * (0.008 + stray * 0.05 + loose * 0.3);
+  vec3 p = center + across * (disc.x * width + sway) + outward * disc.y * width;
+
+  float spin = uTime * 0.09 + loose * 1.8; float cz = cos(spin); float sz = sin(spin);
+  p.xy = mat2(cz, sz, -sz, cz) * p.xy;
   float cy = cos(uRotation.x); float sy = sin(uRotation.x);
   p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
   float cx = cos(uRotation.y); float sx = sin(uRotation.y);
   p = vec3(p.x, p.y * cx - p.z * sx, p.z * cx + p.y * sx);
-  gSide = aDisc.x * cy + aDisc.y * sy;
+  // 光固定在左上方，结转动时受光面随之移动
+  vec2 facing = mat2(cz, sz, -sz, cz) * across.xy;
+  gSide = disc.x * dot(facing, vec2(0.72, -0.69)) - disc.y * 0.3;
+
   float depth; vec2 at = project(p, place, depth);
-  float inside = 1.0 - smoothstep(0.0, 0.35, outside);
+  // 叠加混合没有遮挡，用变暗表现从下方穿过
+  float gap = (fract((a - UNDER) * 3.0 / TURN + 0.5) - 0.5) * TURN / 3.0;
+  float cover = 1.0 - 0.93 * exp(-pow(gap / 0.2, 4.0)) * uFocus;
   float any = max(uActive.x, max(uActive.y, uActive.z));
-  float on = pick(uActive, aFiber.w);
-  float light = mix(0.05, 0.17, inside) * exp(-outside * 0.95) * mix(0.55, 1.55, depth);
-  light *= mix(1.0, mix(0.28, 1.15, on), any) * mix(0.3, 1.0, uFocus);
+  float on = pick(uActive, strand);
+  float light = 0.19 * cover * mix(0.55, 1.45, depth) * mix(1.0, 0.4, stray);
+  light *= smoothstep(0.0, 0.05, t) * smoothstep(1.0, 0.95, t);
+  light *= mix(1.0, mix(0.28, 1.1, on), any) * mix(0.25, 1.0, uFocus);
   return vec4(at, light * place.w, on);
 }
 
 vec4 routeShape() {
-  float t = aFiber.y; float seed = aFiber.z;
+  float t = aFiber.x; float seed = aFiber.y;
   bool traffic = seed < 0.62;
-  float own = pick(uRouteEnds, aFiber.w); float online = pick(uRouteOnline, aFiber.w);
+  float own = pick(uRouteEnds, aFiber.z); float online = pick(uRouteOnline, aFiber.z);
   float endY = traffic ? uRoute.w : own;
   vec2 a = vec2(uRoute.x * uAspect, uRoute.y);
   vec2 d = vec2(uRoute.z * uAspect, endY);
@@ -108,7 +130,7 @@ vec4 routeShape() {
 }
 
 vec4 ringShape(vec4 place) {
-  float t = aFiber.y; float seed = aFiber.z;
+  float t = aFiber.x; float seed = aFiber.y;
   float a = (t * 0.85 + seed) * 6.2832 + uTime * (0.10 + 0.05 * sin(seed * 31.0));
   float twist = a * 3.0 + uTime * 0.35;
   float wide = 0.20 + 0.16 * pow(fract(seed * 17.0), 6.0) + 0.05 * sin(a * 2.0 + uTime * 0.4);
@@ -126,13 +148,13 @@ vec4 ringShape(vec4 place) {
 }
 
 vec4 shape(float kind, vec4 place) {
-  if (kind < 0.5) return markShape(place);
+  if (kind < 0.5) return knotShape(place);
   if (kind < 1.5) return routeShape();
   return ringShape(place);
 }
 
 void main() {
-  float s = aFiber.x; float t = aFiber.y; float seed = aFiber.z;
+  float t = aFiber.x; float seed = aFiber.y;
   vec4 r = shape(uFrom, uPlaceFrom);
   float side = gSide;
   if (uMix > 0.0) {
@@ -240,8 +262,8 @@ function uniforms<K extends string>(gl: WebGL2RenderingContext, program: WebGLPr
 
 export function defaultSilkState(): SilkState {
   return {
-    from: SHAPE.mark,
-    to: SHAPE.mark,
+    from: SHAPE.knot,
+    to: SHAPE.knot,
     mix: 0,
     placeFrom: { x: 0, y: 0, scale: 0.6 },
     placeTo: { x: 0, y: 0, scale: 0.6 },
@@ -284,7 +306,7 @@ export function createSilkScene(
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW)
   let offset = 0
-  for (const [name, size] of [['aPosition', 2], ['aNormal', 2], ['aFiber', 4], ['aDisc', 2]] as const) {
+  for (const [name, size] of [['aFiber', 3], ['aDisc', 2]] as const) {
     const location = gl.getAttribLocation(program, name)
     gl.enableVertexAttribArray(location)
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, FLOATS_PER_VERTEX * 4, offset * 4)

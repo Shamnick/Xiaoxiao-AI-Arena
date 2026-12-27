@@ -41,7 +41,7 @@ const appStore = useAppStore()
 
 const siteName = computed(() => appStore.siteName || '小小科技')
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
-const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || '小小科技 · AI 服务中转平台')
+const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'AI 服务中转平台')
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
 
 

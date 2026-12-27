@@ -61,9 +61,7 @@ async function bootstrap() {
   appStore.initFromInjectedConfig()
 
   // Set document title immediately after config is loaded
-  if (appStore.siteName && appStore.siteName !== '小小科技') {
-    document.title = `${appStore.siteName} - AI API 网关`
-  }
+  if (appStore.siteName) document.title = appStore.siteName
   updateFavicon(appStore.siteLogo)
 
   await initI18n()

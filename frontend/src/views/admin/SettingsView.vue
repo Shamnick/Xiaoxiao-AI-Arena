@@ -9777,7 +9777,7 @@ const form = reactive<SettingsForm>({
   default_user_rpm_limit: 0,
   site_name: "小小科技",
   site_logo: "",
-  site_subtitle: "小小科技 · AI 服务中转平台",
+  site_subtitle: "AI 服务中转平台",
   api_base_url: "",
   contact_info: "",
   doc_url: "",

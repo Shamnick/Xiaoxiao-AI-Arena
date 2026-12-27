@@ -3,7 +3,7 @@
   <div data-testid="default-home" class="dark relative bg-dark-950 text-white">
     <div class="pointer-events-none fixed inset-x-0 top-0 h-[100lvh]" aria-hidden="true">
       <canvas v-show="supported" ref="canvas" class="h-full w-full"></canvas>
-      <XiaoMark v-if="!supported" class="absolute right-[8%] top-[12%] h-1/2 w-1/2 text-primary-500/40" />
+      <KnotMark v-if="!supported" class="absolute right-[8%] top-[12%] h-1/2 w-1/2 text-primary-500/40" />
     </div>
 
     <header class="fixed inset-x-0 top-0 z-20">
@@ -77,7 +77,7 @@
         </div>
       </section>
 
-      <!-- 三笔 = 三步：桌面端随滚动逐笔点亮 -->
+      <!-- 三股 = 三步：桌面端随滚动逐股点亮 -->
       <section ref="stepsSection" class="steps">
         <div class="steps-stage flex items-center">
           <div class="mx-auto grid w-full max-w-7xl px-5 pb-20 pt-[46svh] sm:px-10 lg:grid-cols-2 lg:py-24">
@@ -91,7 +91,7 @@
                     :aria-expanded="step === index"
                     @click="showStep(index)"
                   >
-                    <XiaoMark :active="index" class="h-7 w-9 shrink-0 text-primary-300" />
+                    <KnotMark :active="index" class="h-8 w-9 shrink-0 text-primary-300" />
                     <span class="text-xl font-semibold transition-colors sm:text-2xl" :class="step === index ? 'text-white' : 'text-dark-200 hover:text-white'">{{ item.title }}</span>
                   </button>
                   <div class="grid transition-[grid-template-rows] duration-500" :class="step === index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'" :inert="step !== index">
@@ -155,7 +155,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { buildGatewayUrl } from '@/api/url'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
-import XiaoMark from './XiaoMark.vue'
+import KnotMark from './KnotMark.vue'
 import { createSilkScene, SHAPE, type Placement, type Shape, type SilkScene, type SilkState } from './silkScene'
 import { useClipboard } from '@/composables/useClipboard'
 import { UPSTREAM_NAME, UPSTREAM_URL } from '@/constants/upstream'
@@ -206,9 +206,9 @@ let journey = 0
 
 interface Stage { shape: Shape; place: Placement; narrow: Placement; intensity: number; tilt: number }
 const STAGES: Stage[] = [
-  { shape: SHAPE.mark, place: { x: 0.4, y: 0.1, scale: 0.66 }, narrow: { x: 0.08, y: 0.4, scale: 0.36 }, intensity: 1, tilt: 0.4 },
+  { shape: SHAPE.knot, place: { x: 0.42, y: 0.12, scale: 0.74 }, narrow: { x: 0.1, y: 0.4, scale: 0.42 }, intensity: 1, tilt: 0.4 },
   { shape: SHAPE.route, place: { x: 0, y: 0, scale: 1 }, narrow: { x: 0, y: 0, scale: 1 }, intensity: 1, tilt: 0.4 },
-  { shape: SHAPE.mark, place: { x: -0.48, y: -0.02, scale: 0.6 }, narrow: { x: 0, y: 0.45, scale: 0.32 }, intensity: 1, tilt: 0.4 },
+  { shape: SHAPE.knot, place: { x: -0.54, y: -0.02, scale: 0.62 }, narrow: { x: 0, y: 0.42, scale: 0.36 }, intensity: 1, tilt: 0.4 },
   { shape: SHAPE.ring, place: { x: 0.74, y: 0, scale: 0.78 }, narrow: { x: 0.5, y: -0.9, scale: 0.5 }, intensity: 0.9, tilt: 0.75 },
   { shape: SHAPE.ring, place: { x: 0, y: 0, scale: 0.64 }, narrow: { x: 0, y: 0, scale: 0.36 }, intensity: 1, tilt: 1.28 }
 ]

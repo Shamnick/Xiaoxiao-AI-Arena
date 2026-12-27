@@ -12,7 +12,7 @@
           <SilkMark
             class="!absolute inset-0"
             :flow="silkFlow"
-            :placement="{ x: 0.52, y: 0.06, scale: 0.6 }"
+            :placement="{ x: 0.55, y: 0.27, scale: 0.52 }"
             :narrow-placement="{ x: 0.7, y: 0.74, scale: 0.17 }"
           />
           <div class="relative p-6 sm:p-8">

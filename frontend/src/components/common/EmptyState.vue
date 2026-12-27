@@ -4,7 +4,7 @@
     <div class="mb-5 flex h-16 items-center justify-center text-primary-300 dark:text-dark-500">
       <slot name="icon">
         <component v-if="icon" :is="icon" class="empty-state-icon h-10 w-10" aria-hidden="true" />
-        <XiaoMark v-else class="h-14 w-16" />
+        <KnotMark v-else class="h-14 w-16" />
       </slot>
     </div>
 
@@ -41,7 +41,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import Icon from '@/components/icons/Icon.vue'
-import XiaoMark from '@/components/brand/XiaoMark.vue'
+import KnotMark from '@/components/brand/KnotMark.vue'
 
 const { t } = useI18n()
 

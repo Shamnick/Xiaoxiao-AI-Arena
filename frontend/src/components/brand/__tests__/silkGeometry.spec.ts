@@ -10,9 +10,9 @@ describe('buildSilkGeometry', () => {
     expect(indices.reduce((max, index) => Math.max(max, index), 0)).toBe(vertexCount - 1)
   })
 
-  it('interleaves the three strokes so a truncated draw still shows all of them', () => {
+  it('interleaves the three strands so a truncated draw still shows all of them', () => {
     const verticesPerFiber = vertexCount / 12
-    const strokeOf = (fiber: number) => vertices[fiber * verticesPerFiber * FLOATS_PER_VERTEX + 7]
-    expect([0, 1, 2, 3, 4, 5].map(strokeOf)).toEqual([0, 1, 2, 0, 1, 2])
+    const strandOf = (fiber: number) => vertices[fiber * verticesPerFiber * FLOATS_PER_VERTEX + 2]
+    expect([0, 1, 2, 3, 4, 5].map(strandOf)).toEqual([0, 1, 2, 0, 1, 2])
   })
 })

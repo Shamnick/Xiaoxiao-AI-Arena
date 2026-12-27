@@ -1,21 +1,21 @@
 <template>
-  <!-- 光丝「小」：三笔各由数百根光丝织成，亮点沿笔画流动。纯装饰，不支持 WebGL 时退回静态字形。 -->
+  <!-- 光丝结：三股光丝编成一个环，缓慢转动。纯装饰，不支持 WebGL 时退回静态图形。 -->
   <div ref="host" class="relative" aria-hidden="true">
     <canvas v-show="supported" ref="canvas" class="absolute inset-0 h-full w-full"></canvas>
-    <XiaoMark v-if="!supported" class="absolute inset-0 m-auto h-1/2 w-1/2 text-primary-400" />
+    <KnotMark v-if="!supported" class="absolute inset-0 m-auto h-1/2 w-1/2 text-primary-400" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import XiaoMark from './XiaoMark.vue'
+import KnotMark from './KnotMark.vue'
 import { createSilkScene, type Placement, type SilkScene } from './silkScene'
 
 const props = withDefaults(defineProps<{
   /** 亮点流速倍率 */
   flow?: number
   intensity?: number
-  /** 字形中心（-1~1）与半高（相对画布半高） */
+  /** 图形中心（-1~1）与半高（相对画布半高） */
   placement?: Placement
   /** 竖屏画布使用的位置 */
   narrowPlacement?: Placement

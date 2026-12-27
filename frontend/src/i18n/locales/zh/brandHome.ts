@@ -19,7 +19,7 @@ export default {
       allDown: '三个账号都断开了，这时请求才会报错。点击任意账号恢复。'
     },
     steps: {
-      title: '三笔写成一个“小”，\n三步用上模型',
+      title: '三步，\n用上你要的模型。',
       key: { title: '创建密钥', desc: '在控制台生成密钥，可以单独设置额度和有效期。', caption: '保存到环境变量' },
       connect: { title: '替换接口地址', desc: '兼容 OpenAI 接口格式的工具，改一下地址就能用。' },
       call: { title: '指定模型', desc: '想换模型，只改这一个参数。', model: '模型名称', message: '你好' }

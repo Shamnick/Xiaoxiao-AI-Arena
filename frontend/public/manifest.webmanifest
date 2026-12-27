@@ -1,7 +1,7 @@
 {
   "name": "小小科技",
   "short_name": "小小科技",
-  "description": "小小科技 · AI 服务中转平台",
+  "description": "AI 服务中转平台",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b0a1e",
