@@ -768,7 +768,7 @@ func probeBinaryProtocol(exePath string) (binaryProtocol, error) {
 		return protocolModern, nil
 	}
 
-	// Check whether it is a valid older Sub2API binary (rollback to pre-graceful release).
+	// Check whether it is a valid older 小小科技 binary (rollback to pre-graceful release).
 	ctxVer, cancelVer := context.WithTimeout(context.Background(), binaryProbeTimeout)
 	defer cancelVer()
 

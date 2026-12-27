@@ -4,7 +4,7 @@
 # Copy this file to /etc/sub2api/config.yaml and modify as needed
 # 复制此文件到 /etc/sub2api/config.yaml 并根据需要修改
 #
-# Documentation / 文档: https://github.com/Wei-Shaw/sub2api
+# Documentation / 文档: https://github.com/Shamnick/Xiaoxiao-AI-Arena
 
 # =============================================================================
 # Server Configuration
@@ -1387,6 +1387,12 @@ update:
   # Leave empty for direct connection (recommended for overseas servers)
   # 留空表示直连（适用于海外服务器）
   proxy_url: ""
+  # GitHub repository (owner/name) used for online update and rollback.
+  # 在线更新 / 回滚使用的 GitHub 仓库（owner/name），环境变量 UPDATE_REPO。
+  # Leave empty to disable. Pointing it at the upstream project would replace
+  # this customized build with the original program.
+  # 留空即关闭。填写上游仓库会让本版本被原版程序覆盖，请填写你自己的仓库。
+  repo: ""
 
 # =============================================================================
 # Image Storage (异步图片任务结果对象存储)

@@ -19,6 +19,7 @@ export interface VersionInfo {
   cached: boolean
   warning?: string
   build_type: string // "source" for manual builds, "release" for CI builds
+  repo: string // configured update source (owner/name); empty when online update is off
 }
 
 /**

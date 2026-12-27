@@ -80,10 +80,8 @@
   }
 
   .btn-primary {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600;
-    @apply text-white shadow-md shadow-primary-500/25;
-    @apply hover:from-primary-600 hover:to-primary-700 hover:shadow-lg hover:shadow-primary-500/30;
-    @apply dark:shadow-primary-500/20;
+    @apply bg-primary-700 text-white hover:bg-primary-800;
+    @apply dark:bg-primary-600 dark:hover:bg-primary-500;
   }
 
   .btn-secondary {
@@ -228,9 +226,7 @@
   .card {
     @apply bg-white dark:bg-dark-800/50;
     @apply rounded-2xl;
-    @apply border border-gray-100 dark:border-dark-700/50;
-    @apply shadow-card;
-    @apply transition-all duration-300;
+    @apply border border-gray-200 dark:border-dark-700/50;
   }
 
   .card-hover {
@@ -572,19 +568,18 @@
   }
 
   .sidebar-link-active {
-    @apply bg-primary-50 dark:bg-primary-900/20;
-    @apply text-primary-600 dark:text-primary-400;
-    @apply hover:bg-primary-100 dark:hover:bg-primary-900/30;
+    @apply bg-primary-700 text-white dark:bg-primary-700 dark:text-white;
+    @apply hover:bg-primary-800 hover:text-white dark:hover:bg-primary-600;
   }
 
   .sidebar-section {
-    @apply mb-6;
+    @apply mb-5;
   }
 
   .sidebar-section-title {
-    @apply mb-2 px-3;
-    @apply text-xs font-semibold uppercase tracking-wider;
-    @apply text-gray-400 dark:text-dark-500;
+    @apply mb-1.5 px-3;
+    @apply text-xs font-medium;
+    @apply text-gray-500 dark:text-dark-300;
   }
 
   /* ============ 页面头部 ============ */
@@ -750,7 +745,7 @@
 @layer utilities {
   /* 文字渐变 */
   .text-gradient {
-    @apply bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary-600 via-primary-500 to-fuchsia-500 bg-clip-text text-transparent;
   }
 
   /* 玻璃效果 */

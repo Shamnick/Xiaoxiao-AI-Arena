@@ -1,6 +1,6 @@
 # Authentication Views Usage Examples
 
-This document provides practical examples of how to use the authentication views in the Sub2API frontend.
+This document provides practical examples of how to use the authentication views in the 小小科技 frontend.
 
 ## Quick Start
 
@@ -61,7 +61,7 @@ This document provides practical examples of how to use the authentication views
 // - On success:
 //   - Token stored in localStorage
 //   - User data stored in state
-//   - Success toast: "Account created successfully! Welcome to Sub2API."
+//   - Success toast: "Account created successfully! Welcome to 小小科技."
 //   - Redirect to /dashboard
 // - On error:
 //   - Error message displayed inline

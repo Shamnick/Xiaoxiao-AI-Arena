@@ -1,5 +1,5 @@
 /**
- * Vue Router configuration for Sub2API frontend
+ * Vue Router configuration for 小小科技 frontend
  * Defines all application routes with lazy loading and navigation guards
  */
 
@@ -213,6 +213,18 @@ const routes: RouteRecordRaw[] = [
       title: 'API Keys',
       titleKey: 'keys.title',
       descriptionKey: 'keys.description'
+    }
+  },
+  {
+    path: '/arena',
+    name: 'Arena',
+    component: () => import('@/features/arena/ArenaView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'Model Arena',
+      titleKey: 'arena.title',
+      descriptionKey: 'arena.description'
     }
   },
   {

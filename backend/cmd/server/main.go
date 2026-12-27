@@ -70,7 +70,7 @@ func main() {
 	defer logger.Sync()
 
 	if *showVersion {
-		log.Printf("Sub2API %s (commit: %s, built: %s)\n", Version, Commit, Date)
+		log.Printf("小小科技 %s (commit: %s, built: %s)\n", Version, Commit, Date)
 		return
 	}
 
@@ -147,7 +147,7 @@ func runSetupServer(rt *graceful.Runtime) {
 		addr = ln.Addr().String()
 	}
 	log.Printf("Setup wizard available at http://%s", addr)
-	log.Println("Complete the setup wizard to configure Sub2API")
+	log.Println("Complete the setup wizard to configure 小小科技")
 
 	protocols := new(http.Protocols)
 	protocols.SetHTTP1(true)

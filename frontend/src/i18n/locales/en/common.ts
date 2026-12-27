@@ -1,6 +1,7 @@
 export default {
   common: {
     loading: 'Loading...',
+    retry: 'Retry',
     submitting: 'Submitting...',
     justNow: 'just now',
     peakRateTooltip: 'Peak rate: {window}',
@@ -163,6 +164,18 @@ export default {
 
   // Navigation
   nav: {
+    arena: 'Model Arena',
+    sections: {
+      workspace: 'Workspace',
+      service: 'Usage & Service',
+      billing: 'Billing',
+      account: 'Account',
+      overview: 'Overview',
+      supply: 'Models & Channels',
+      operations: 'Users & Operations',
+      system: 'Security & System',
+      more: 'More',
+    },
     dashboard: 'Dashboard',
     announcements: 'Announcements',
     apiKeys: 'API Keys',

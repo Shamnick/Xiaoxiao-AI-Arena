@@ -34,8 +34,11 @@
       <!-- Admin View: Admin menu first, then personal menu -->
       <template v-if="isAdmin">
         <!-- Admin Section -->
-        <div class="sidebar-section">
-          <template v-for="item in adminNavItems" :key="item.path">
+        <div v-for="group in adminNavGroups" :key="group.section" class="sidebar-section">
+          <div class="sidebar-section-title" :class="{ 'sidebar-section-title-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">
+            <span class="sidebar-section-title-text" :class="{ 'sidebar-section-title-text-collapsed': sidebarCollapsed }">{{ t(`nav.sections.${group.section}`) }}</span>
+          </div>
+          <template v-for="item in group.items" :key="item.path">
             <!-- Collapsible group (has children) -->
             <template v-if="item.children?.length">
               <button
@@ -128,9 +131,12 @@
 
       <!-- Regular User View -->
       <template v-else-if="!appStore.backendModeEnabled">
-        <div class="sidebar-section">
+        <div v-for="group in userNavGroups" :key="group.section" class="sidebar-section">
+          <div class="sidebar-section-title" :class="{ 'sidebar-section-title-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">
+            <span class="sidebar-section-title-text" :class="{ 'sidebar-section-title-text-collapsed': sidebarCollapsed }">{{ t(`nav.sections.${group.section}`) }}</span>
+          </div>
           <router-link
-            v-for="item in userNavItems"
+            v-for="item in group.items"
             :key="item.path"
             :to="item.path"
             class="sidebar-link mb-1"
@@ -234,6 +240,34 @@ function applyFeatureFlags(items: NavItem[]): NavItem[] {
     }
   }
   return out
+}
+
+// 菜单分区。未登记的路径（管理员自定义菜单）归入 more。
+const NAV_SECTIONS = {
+  overview: ['/admin/dashboard', '/admin/ops', '/admin/usage'],
+  workspace: ['/dashboard', '/arena', '/keys', '/batch-image'],
+  service: ['/usage', '/available-channels', '/monitor'],
+  supply: ['/admin/groups', '/admin/channels', '/admin/channels/monitor', '/admin/accounts', '/admin/proxies', '/admin/plugins'],
+  operations: ['/admin/users', '/admin/subscriptions', '/admin/orders', '/admin/redeem', '/admin/promo-codes', '/admin/affiliates', '/admin/announcements'],
+  billing: ['/subscriptions', '/purchase', '/orders', '/redeem', '/affiliate'],
+  account: ['/profile', '/settings/mcp'],
+  system: ['/admin/security-audit', '/admin/audit-logs', '/admin/settings'],
+}
+
+interface NavGroup {
+  section: string
+  items: NavItem[]
+}
+
+function groupNavItems(items: NavItem[]): NavGroup[] {
+  const known = new Set(Object.values(NAV_SECTIONS).flat())
+  return [
+    ...Object.entries(NAV_SECTIONS).map(([section, paths]) => ({
+      section,
+      items: items.filter((item) => paths.includes(item.path)),
+    })),
+    { section: 'more', items: items.filter((item) => !known.has(item.path)) },
+  ].filter((group) => group.items.length > 0)
 }
 
 const { t } = useI18n()
@@ -655,6 +689,8 @@ const ShieldIcon = {
     )
 }
 
+const ArenaIcon = { render: () => h(Icon, { name: 'trophy' }) }
+
 const PriceTagIcon = {
   render: () =>
     h(
@@ -737,6 +773,7 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
   }
   items.push(
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
+    { path: '/arena', label: t('nav.arena'), icon: ArenaIcon },
     { path: '/batch-image', label: t('nav.batchImage'), icon: BatchImageIcon, hideInSimpleMode: true, featureFlag: flagBatchImageAccess },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
     ...channelNavItems(),
@@ -861,6 +898,7 @@ const adminNavItems = computed((): NavItem[] => {
     const filtered = visible.filter(item => !item.hideInSimpleMode)
     if (flagChannelMonitor()) filtered.push(monitor)
     filtered.push({ path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon })
+    filtered.push({ path: '/arena', label: t('nav.arena'), icon: ArenaIcon })
     filtered.push(...applyFeatureFlags(channelNavItems()))
     if (flagMCP()) filtered.push({ path: '/settings/mcp', label: t('mcp.title'), icon: MCPIcon })
     filtered.push({ path: '/admin/settings', label: t('nav.settings'), icon: CogIcon })
@@ -876,6 +914,9 @@ const adminNavItems = computed((): NavItem[] => {
   }
   return visible
 })
+
+const userNavGroups = computed(() => groupNavItems(userNavItems.value))
+const adminNavGroups = computed(() => groupNavItems(adminNavItems.value))
 
 function toggleSidebar() {
   appStore.toggleSidebar()

@@ -1,6 +1,6 @@
 # Pinia Stores Documentation
 
-This directory contains all Pinia stores for the Sub2API frontend application.
+This directory contains all Pinia stores for the 小小科技 frontend application.
 
 ## Stores Overview
 

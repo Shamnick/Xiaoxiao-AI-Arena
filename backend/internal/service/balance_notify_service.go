@@ -24,7 +24,7 @@ const (
 	quotaDimWeekly = "weekly"
 	quotaDimTotal  = "total"
 
-	defaultSiteName = "Sub2API"
+	defaultSiteName = "小小科技"
 )
 
 // quotaDimLabels maps dimension names to display labels.

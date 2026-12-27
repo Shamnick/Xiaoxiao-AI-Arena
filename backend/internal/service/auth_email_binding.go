@@ -123,7 +123,7 @@ func (s *AuthService) SendEmailIdentityBindCode(ctx context.Context, userID int6
 		return err
 	}
 
-	siteName := "Sub2API"
+	siteName := "小小科技"
 	if s.settingService != nil {
 		siteName = s.settingService.GetSiteName(ctx)
 	}

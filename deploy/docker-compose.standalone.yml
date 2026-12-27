@@ -12,7 +12,14 @@
 
 services:
   sub2api:
-    image: weishaw/sub2api:latest
+    # Built from this repository by default, so upstream's image never replaces
+    # this customized version. To run a prebuilt image instead, set SUB2API_IMAGE
+    # and SUB2API_PULL_POLICY=missing in .env.
+    image: ${SUB2API_IMAGE:-xiaoxiao-sub2api:local}
+    pull_policy: ${SUB2API_PULL_POLICY:-build}
+    build:
+      context: ..
+      dockerfile: Dockerfile
     container_name: sub2api
     restart: unless-stopped
     security_opt:

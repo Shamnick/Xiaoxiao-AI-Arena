@@ -89,7 +89,7 @@ const (
 	defaultGrokImageTestPrompt   = "Generate a cute orange cat astronaut sticker on a clean pastel background."
 	defaultGrokVideoTestPrompt   = "A red ball bouncing once on a white floor, short simple motion."
 	defaultGrokSearchTestQuery   = "xAI Grok"
-	defaultGrokTTSTestText       = "Hello from Sub2API account connectivity test."
+	defaultGrokTTSTestText       = "Hello from 小小科技 account connectivity test."
 
 	// Grok account-test modes (admin UI). Empty / default / text = Responses probe.
 	// image/video may also be inferred from model_id when mode is default.
@@ -378,7 +378,7 @@ func (s *AccountTestService) applyClaudeAccountTestHeaders(req *http.Request, ac
 	} else {
 		if !shouldUseStandardAnthropicAPIKeyProbe(account) {
 			// Third-party Anthropic-compatible relays (e.g. Claude Code-only
-			// relays or cascaded Sub2API groups) often enforce Claude Code
+			// relays or cascaded 小小科技 groups) often enforce Claude Code
 			// client headers and beta tokens.
 			for key, value := range claude.DefaultHeaders() {
 				req.Header.Set(key, value)

@@ -1,6 +1,7 @@
 export default {
   common: {
     loading: '加载中...',
+    retry: '重试',
     submitting: '提交中...',
     justNow: '刚刚',
     peakRateTooltip: '高峰倍率：{window}',
@@ -163,6 +164,18 @@ export default {
 
   // Navigation
   nav: {
+    arena: '模型竞技场',
+    sections: {
+      workspace: '工作台',
+      service: '用量与服务',
+      billing: '费用',
+      account: '账户',
+      overview: '总览',
+      supply: '模型与渠道',
+      operations: '用户与运营',
+      system: '安全与系统',
+      more: '更多',
+    },
     dashboard: '仪表盘',
     announcements: '公告',
     apiKeys: 'API 密钥',

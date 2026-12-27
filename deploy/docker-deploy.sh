@@ -21,8 +21,10 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# GitHub raw content base URL
-GITHUB_RAW_URL="https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy"
+# Repository to download deployment files from. There is no default: upstream's
+# files deploy the original program instead of this customized version.
+GITHUB_REPO="${GITHUB_REPO:-}"
+GITHUB_RAW_URL="https://raw.githubusercontent.com/${GITHUB_REPO}/main/deploy"
 
 # Print colored message
 print_info() {
@@ -66,6 +68,12 @@ main() {
     echo "  Sub2API Deployment Preparation"
     echo "=========================================="
     echo ""
+
+    if [[ ! "$GITHUB_REPO" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]]; then
+        print_error "Set your repository first, e.g.: GITHUB_REPO=your-name/your-repo"
+        print_info "With a local checkout, run instead: cd deploy && docker compose -f docker-compose.local.yml up -d"
+        exit 1
+    fi
 
     # Check if openssl is available
     if ! command_exists openssl; then
@@ -132,6 +140,14 @@ main() {
         sed -i '' "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${POSTGRES_PASSWORD}/" .env
         sed -i '' "s/^ADMIN_EMAIL=.*/ADMIN_EMAIL=${ADMIN_EMAIL}/" .env
     fi
+
+    # The downloaded compose file has no source tree to build from, so use the
+    # image published by your repository's release workflow.
+    {
+        echo ""
+        echo "SUB2API_IMAGE=ghcr.io/$(echo "${GITHUB_REPO%%/*}" | tr '[:upper:]' '[:lower:]')/sub2api:latest"
+        echo "SUB2API_PULL_POLICY=missing"
+    } >> .env
 
     # Create data directories
     print_info "Creating data directories..."

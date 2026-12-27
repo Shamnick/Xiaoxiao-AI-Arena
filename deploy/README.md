@@ -52,14 +52,13 @@ See [APPLE_CONTAINER.md](./APPLE_CONTAINER.md) for configuration, upgrades, pers
 
 ### Method 1: One-Click Deployment (Recommended)
 
-Use the automated preparation script for the easiest setup:
+Once you publish releases and images from your own repository, use the preparation script. Before that, use Method 2, which builds from this source tree:
 
 ```bash
-# Download and run the preparation script
-curl -sSL https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/docker-deploy.sh | bash
+# Set this to the repository you publish releases and images from
+export GITHUB_REPO=owner/repo
 
-# Or download first, then run
-curl -sSL https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/docker-deploy.sh -o docker-deploy.sh
+curl -sSL "https://raw.githubusercontent.com/${GITHUB_REPO}/main/deploy/docker-deploy.sh" -o docker-deploy.sh
 chmod +x docker-deploy.sh
 ./docker-deploy.sh
 ```
@@ -91,9 +90,8 @@ docker compose -f docker-compose.local.yml logs sub2api | grep "Generated admin"
 If you prefer manual control:
 
 ```bash
-# Clone repository
-git clone https://github.com/Wei-Shaw/sub2api.git
-cd sub2api/deploy
+# From the root of this source tree
+cd deploy
 
 # Configure environment
 cp .env.example .env
@@ -398,12 +396,13 @@ For production servers using systemd.
 ### One-Line Installation
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/install.sh | sudo bash
+export GITHUB_REPO=owner/repo  # the repository you publish releases from
+curl -sSL "https://raw.githubusercontent.com/${GITHUB_REPO}/main/deploy/install.sh" | sudo GITHUB_REPO="$GITHUB_REPO" bash
 ```
 
 ### Manual Installation
 
-1. Download the latest release from [GitHub Releases](https://github.com/Wei-Shaw/sub2api/releases)
+1. Download the latest release from your own repository's Releases page, or build the binary from source
 2. Extract and copy the binary to `/opt/sub2api/`
 3. Copy `sub2api.service` to `/etc/systemd/system/`
 4. Run:

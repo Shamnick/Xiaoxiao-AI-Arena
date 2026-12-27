@@ -45,7 +45,7 @@ func RunCLI() error {
 
 	fmt.Println()
 	fmt.Println("╔═══════════════════════════════════════════╗")
-	fmt.Println("║       Sub2API Installation Wizard         ║")
+	fmt.Println("║       小小科技 Installation Wizard        ║")
 	fmt.Println("╚═══════════════════════════════════════════╝")
 	fmt.Println()
 

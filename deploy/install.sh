@@ -2,7 +2,7 @@
 #
 # Sub2API Installation Script
 # Sub2API 安装脚本
-# Usage: curl -sSL https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/install.sh | bash
+# Usage: sudo GITHUB_REPO=your-name/your-repo bash deploy/install.sh
 #
 
 set -e
@@ -31,7 +31,9 @@ CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
 # Configuration
-GITHUB_REPO="Wei-Shaw/sub2api"
+# Repository whose releases are installed. There is no default: upstream's releases
+# are the original program and would replace this customized version.
+GITHUB_REPO="${GITHUB_REPO:-}"
 INSTALL_DIR="/opt/sub2api"
 SERVICE_NAME="sub2api"
 SERVICE_USER="sub2api"
@@ -528,8 +530,17 @@ github_api_curl() {
     fi
 }
 
+# Releases must come from an explicitly chosen repository
+require_github_repo() {
+    if [[ ! "$GITHUB_REPO" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]]; then
+        print_error "请先设置发布仓库，例如 / Set your release repository first, e.g.: GITHUB_REPO=your-name/your-repo" >&2
+        exit 1
+    fi
+}
+
 # Get latest release version
 get_latest_version() {
+    require_github_repo
     print_info "$(msg 'fetching_version')"
     LATEST_VERSION=$(github_api_curl -s --connect-timeout 10 --max-time 30 "https://api.github.com/repos/${GITHUB_REPO}/releases/latest" 2>/dev/null | grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/')
 
@@ -544,6 +555,7 @@ get_latest_version() {
 
 # List available versions
 list_versions() {
+    require_github_repo
     print_info "$(msg 'fetching_versions')"
 
     local versions
@@ -567,6 +579,7 @@ list_versions() {
 
 # Validate if a version exists
 validate_version() {
+    require_github_repo
     local version="$1"
 
     # Check for empty version
@@ -724,7 +737,7 @@ install_service() {
     cat > /etc/systemd/system/sub2api.service << EOF
 [Unit]
 Description=Sub2API - AI API Gateway Platform
-Documentation=https://github.com/Wei-Shaw/sub2api
+Documentation=https://github.com/Shamnick/Xiaoxiao-AI-Arena
 After=network.target postgresql.service redis.service
 Wants=postgresql.service redis.service
 

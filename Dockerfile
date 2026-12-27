@@ -108,9 +108,9 @@ FROM ${POSTGRES_IMAGE} AS pg-client
 FROM ${ALPINE_IMAGE}
 
 # Labels
-LABEL maintainer="Wei-Shaw <github.com/Wei-Shaw>"
-LABEL description="Sub2API - AI API Gateway Platform"
-LABEL org.opencontainers.image.source="https://github.com/Wei-Shaw/sub2api"
+LABEL maintainer="Shamnick <github.com/Shamnick>"
+LABEL description="小小科技 AI API 网关，基于 Sub2API 修改"
+LABEL org.opencontainers.image.source="https://github.com/Shamnick/Xiaoxiao-AI-Arena"
 
 # Install runtime dependencies
 RUN apk add --no-cache \

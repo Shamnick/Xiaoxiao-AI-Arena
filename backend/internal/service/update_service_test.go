@@ -70,6 +70,7 @@ func TestUpdateServicePerformUpdateNoUpdateReturnsSentinel(t *testing.T) {
 		},
 		"0.1.132",
 		"release",
+		"example/fork",
 	)
 
 	err := svc.PerformUpdate(context.Background())
@@ -85,6 +86,7 @@ func newRollbackTestService(current string, releases []*GitHubRelease) *UpdateSe
 		&updateServiceGitHubClientStub{recentReleases: releases},
 		current,
 		"release",
+		"example/fork",
 	)
 }
 
@@ -147,6 +149,7 @@ func TestUpdateServiceListRollbackVersionsPropagatesFetchError(t *testing.T) {
 		&updateServiceGitHubClientStub{recentErr: errors.New("github unavailable")},
 		"0.1.147",
 		"release",
+		"example/fork",
 	)
 
 	_, err := svc.ListRollbackVersions(context.Background())
@@ -242,7 +245,7 @@ func buildZipWithBinary(t *testing.T, name string, payload []byte) []byte {
 }
 
 func TestUpdateServiceExtractBinarySupportsTarGzAndZip(t *testing.T) {
-	svc := NewUpdateService(&updateServiceCacheStub{}, &updateServiceGitHubClientStub{}, "0.1.0", "release")
+	svc := NewUpdateService(&updateServiceCacheStub{}, &updateServiceGitHubClientStub{}, "0.1.0", "release", "example/fork")
 	dir := t.TempDir()
 
 	t.Run("tar.gz extraction", func(t *testing.T) {
@@ -297,7 +300,7 @@ func TestUpdateServicePerformUpdateRejectsUnverifiedBinaryAndPreservesCurrent(t 
 		},
 	}
 
-	svc := NewUpdateService(&updateServiceCacheStub{}, gh, "0.1.0", "release")
+	svc := NewUpdateService(&updateServiceCacheStub{}, gh, "0.1.0", "release", "example/fork")
 	svc.executablePathFn = func() (string, error) { return exePath, nil }
 	// Use real production verifier: badPayload is neither ELF/Mach-O/PE nor runnable.
 	err := svc.PerformUpdate(context.Background())
@@ -338,7 +341,7 @@ func TestUpdateServicePerformUpdateAndImmediateRollbackUsesCanonicalExePath(t *t
 		},
 	}
 
-	svc := NewUpdateService(&updateServiceCacheStub{}, gh, "0.1.0", "release")
+	svc := NewUpdateService(&updateServiceCacheStub{}, gh, "0.1.0", "release", "example/fork")
 	svc.executablePathFn = func() (string, error) { return exePath, nil }
 	svc.verifyBinaryFn = func(_ context.Context, path string) error {
 		// Verify real platform header check passes on extracted binary.
@@ -359,4 +362,38 @@ func TestUpdateServicePerformUpdateAndImmediateRollbackUsesCanonicalExePath(t *t
 	require.NoError(t, err)
 	_, err = os.Stat(exePath + ".backup")
 	require.True(t, os.IsNotExist(err))
+}
+
+func TestUpdateServiceWithoutRepoNeverContactsUpstream(t *testing.T) {
+	for _, repo := range []string{"", "   ", "not-a-repo", "https://github.com/a/b", "../x/y"} {
+		t.Run(repo, func(t *testing.T) {
+			// The nil client panics on any call, and the cache holds an "available" release.
+			cache := &updateServiceCacheStub{data: fmt.Sprintf(`{"latest":"9.9.9","timestamp":%d}`, time.Now().Unix())}
+			svc := NewUpdateService(cache, nil, "0.1.0", "release", repo)
+
+			info, err := svc.CheckUpdate(context.Background(), false)
+			require.NoError(t, err)
+			require.False(t, info.HasUpdate)
+			require.Equal(t, "0.1.0", info.LatestVersion)
+			require.Empty(t, info.Repo)
+
+			versions, err := svc.ListRollbackVersions(context.Background())
+			require.NoError(t, err)
+			require.Empty(t, versions)
+			require.ErrorIs(t, svc.PerformUpdate(context.Background()), ErrUpdateSourceNotConfigured)
+			require.ErrorIs(t, svc.RollbackToVersion(context.Background(), "0.0.9"), ErrUpdateSourceNotConfigured)
+		})
+	}
+}
+
+func TestUpdateServiceIgnoresCacheFromAnotherRepo(t *testing.T) {
+	cache := &updateServiceCacheStub{data: fmt.Sprintf(`{"repo":"other/project","latest":"9.9.9","timestamp":%d}`, time.Now().Unix())}
+	gh := &updateServiceGitHubClientStub{release: &GitHubRelease{TagName: "v0.1.0"}}
+	svc := NewUpdateService(cache, gh, "0.1.0", "release", "example/fork")
+
+	info, err := svc.CheckUpdate(context.Background(), false)
+
+	require.NoError(t, err)
+	require.False(t, info.HasUpdate)
+	require.Equal(t, "example/fork", info.Repo)
 }
