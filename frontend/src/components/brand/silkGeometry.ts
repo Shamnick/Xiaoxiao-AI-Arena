@@ -1,9 +1,10 @@
-/** 光丝「小」的几何数据：每笔一条中心线，两端向画面外延伸，光丝沿中心线平铺。 */
+/** 光丝「小」的几何数据：每笔一条中心线，两端向画面外延伸，光丝绕中心线排成管状。 */
 
 type Point = [number, number]
 type Curve = [Point, Point, Point, Point]
 
-export const FLOATS_PER_VERTEX = 8
+/** 位置 2、法线 2、光丝参数 4（s、进度、随机数、笔画序号）、截面坐标 2 */
+export const FLOATS_PER_VERTEX = 10
 const SEGMENTS_PER_FIBER = 72
 const TAIL_SHARE = 0.32
 /** 尾部在 s 方向上的长度：s<0 为起笔前，0~1 为笔画，>1 为收笔后 */
@@ -58,22 +59,34 @@ function sampleStroke(stroke: (typeof STROKES)[number], progress: number) {
   return { ...sample(stroke.body[index], position - index), s }
 }
 
+/** 光丝按笔画交错排列，因此只画前一部分时三笔仍然均匀变疏 */
 export function buildSilkGeometry(fibersPerStroke: number, random: () => number = Math.random) {
-  const segments = STROKES.length * fibersPerStroke * SEGMENTS_PER_FIBER
-  const vertices = new Float32Array(segments * 2 * FLOATS_PER_VERTEX)
+  const fibers = STROKES.length * fibersPerStroke
+  const vertices = new Float32Array(fibers * (SEGMENTS_PER_FIBER + 1) * FLOATS_PER_VERTEX)
+  const indices = new Uint32Array(fibers * SEGMENTS_PER_FIBER * 2)
+  const lines = STROKES.map((stroke) =>
+    Array.from({ length: SEGMENTS_PER_FIBER + 1 }, (_, i) => sampleStroke(stroke, i / SEGMENTS_PER_FIBER))
+  )
   let cursor = 0
-  STROKES.forEach((stroke, strokeIndex) => {
-    const line = Array.from({ length: SEGMENTS_PER_FIBER + 1 }, (_, i) => sampleStroke(stroke, i / SEGMENTS_PER_FIBER))
-    for (let fiber = 0; fiber < fibersPerStroke; fiber++) {
-      const lane = ((fiber + random()) / fibersPerStroke) * 2 - 1
-      const seed = random()
-      for (let i = 0; i < SEGMENTS_PER_FIBER; i++) {
-        for (const { point, normal, s } of [line[i], line[i + 1]]) {
-          vertices.set([point[0], point[1], normal[0], normal[1], s, lane, seed, strokeIndex], cursor)
-          cursor += FLOATS_PER_VERTEX
-        }
+  let indexCursor = 0
+  for (let fiber = 0; fiber < fibers; fiber++) {
+    const stroke = fiber % STROKES.length
+    const seed = random()
+    const angle = random() * Math.PI * 2
+    // 指数小于 0.5 时光丝偏向外圈，看起来像中空的玻璃管
+    const radius = Math.pow(random(), 0.36)
+    const first = fiber * (SEGMENTS_PER_FIBER + 1)
+    lines[stroke].forEach(({ point, normal, s }, i) => {
+      vertices.set(
+        [point[0], point[1], normal[0], normal[1], s, i / SEGMENTS_PER_FIBER, seed, stroke, Math.cos(angle) * radius, Math.sin(angle) * radius],
+        cursor
+      )
+      cursor += FLOATS_PER_VERTEX
+      if (i > 0) {
+        indices[indexCursor++] = first + i - 1
+        indices[indexCursor++] = first + i
       }
-    }
-  })
-  return { vertices, segments }
+    })
+  }
+  return { vertices, indices }
 }

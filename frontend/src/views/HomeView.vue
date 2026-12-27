@@ -97,11 +97,9 @@
     :site-logo="siteLogo"
     :site-subtitle="siteSubtitle"
     :doc-url="docUrl"
-    :is-dark="isDark"
     :is-authenticated="isAuthenticated"
     :dashboard-path="dashboardPath"
     :show-model-plaza="showModelPlazaEntry"
-    @toggle-theme="toggleTheme"
   />
 </template>
 
@@ -163,10 +161,7 @@ function toggleTheme() {
 // Initialize theme
 function initTheme() {
   const savedTheme = localStorage.getItem('theme')
-  if (
-    savedTheme === 'dark' ||
-    (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  ) {
+  if (savedTheme !== 'light') {
     isDark.value = true
     document.documentElement.classList.add('dark')
   }

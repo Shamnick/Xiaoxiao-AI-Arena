@@ -5,11 +5,11 @@ export default {
     lead: 'Bring models from several providers into the tools you already use by changing one address. Every call is itemized, and failed accounts are switched automatically.',
     howTo: 'How to connect',
     basedOn: 'Modified from {name} (LGPL-3.0)',
-    closing: 'Change one address. Start now.',
+    closing: 'Change one address.\nStart now.',
+    copyHint: 'Click to copy the base URL',
     failover: {
       title: 'One account fails.\nYour request finds another.',
       desc: 'Put several accounts in a group. When one is unavailable, the request is retried on the next, and your tools need no changes.',
-      request: 'Your request',
       account: 'Account {name}',
       active: 'Handling requests',
       standby: 'Ready to take over',

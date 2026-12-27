@@ -5,11 +5,11 @@ export default {
     lead: '把多家 AI 模型接进你常用的工具，只需要改一个地址。每次调用都有账，账号出错自动切换。',
     howTo: '怎么接入',
     basedOn: '基于 {name} 修改（LGPL-3.0）',
-    closing: '改一个地址，现在开始。',
+    closing: '改一个地址，\n现在开始。',
+    copyHint: '点击复制接口地址',
     failover: {
       title: '一个账号出错，\n请求自己换条路。',
       desc: '同一分组里放几个账号，其中一个不可用时，请求会换到下一个重试，你的工具不用改任何设置。',
-      request: '你的请求',
       account: '账号 {name}',
       active: '正在处理请求',
       standby: '随时接手',
