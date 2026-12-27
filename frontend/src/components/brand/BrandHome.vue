@@ -36,7 +36,7 @@
         </header>
 
         <div class="pointer-events-none relative z-10 mx-auto mt-auto w-full max-w-7xl px-5 pb-12 pt-[42svh] sm:px-10 sm:pb-16 lg:pt-10">
-          <h1 class="font-display text-[clamp(3.25rem,9.2vw,8.5rem)] font-black leading-[1.04] tracking-tight">
+          <h1 class="font-display font-black leading-[1.04] tracking-tight" :class="locale === 'zh' ? 'text-[clamp(3.25rem,9.2vw,8.5rem)]' : 'text-[clamp(2.75rem,6.2vw,5.75rem)]'">
             <span class="hero-line"><span>{{ t('brandHome.titleLine1') }}</span></span>
             <span class="hero-line"><span class="[animation-delay:120ms]">{{ t('brandHome.titleLine2') }}</span></span>
           </h1>
@@ -216,7 +216,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'toggle-theme': [] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { copied, copyToClipboard } = useClipboard()
 
 const entryPath = computed(() => (props.isAuthenticated ? props.dashboardPath : '/login'))
