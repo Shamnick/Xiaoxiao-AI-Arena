@@ -1,9 +1,9 @@
 <template>
   <!-- 终端窗口：逐行打出一次请求的经过。内容是演示，状态栏写明，不冒充实时数据 -->
-  <div class="terminal overflow-hidden rounded-2xl border border-primary-400/30 bg-dark-900/80">
-    <div class="flex items-center gap-2 border-b border-primary-400/20 bg-primary-400/5 px-5 py-4">
-      <span v-for="color in ['bg-red-400', 'bg-amber-400', 'bg-emerald-400']" :key="color" class="h-3 w-3 rounded-full" :class="color"></span>
-      <span class="ml-3 truncate font-mono text-xs text-primary-300">{{ t('brandHome.terminal.title') }}</span>
+  <div class="terminal overflow-hidden rounded-2xl border border-primary-400/45">
+    <div class="flex items-center gap-2 border-b border-primary-400/25 px-5 py-4">
+      <img src="/logo.svg" alt="" class="h-6 w-6" />
+      <span class="ml-1 truncate font-mono text-xs text-primary-300">{{ t('brandHome.terminal.title') }}</span>
     </div>
     <p class="sr-only">{{ lines.map((line) => line.text).join(' ') }}</p>
     <div class="h-[17.5rem] overflow-hidden px-5 py-5 font-mono text-[13px] leading-7 sm:h-[20rem] sm:text-sm sm:leading-8" aria-hidden="true">
@@ -12,7 +12,7 @@
         <span class="min-w-0 break-all" :class="line.tone">{{ line.text }}<i v-if="index === shown.length - 1" class="caret"></i></span>
       </p>
     </div>
-    <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-primary-400/20 bg-primary-400/5 px-5 py-3.5 text-xs">
+    <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-primary-400/25 px-5 py-3.5 text-xs">
       <span class="font-mono text-dark-200">OpenAI · Anthropic · Gemini</span>
       <span class="text-primary-300">{{ t('brandHome.terminal.note') }}</span>
     </div>
@@ -69,8 +69,10 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
 <style scoped>
 .terminal {
-  box-shadow: 0 0 60px rgba(34, 211, 238, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(14px);
+  /* 不用毛玻璃：背后的光丝要看得清。只压暗文字所在的左侧 */
+  background: linear-gradient(90deg, rgba(2, 6, 23, 0.74), rgba(2, 6, 23, 0.5) 45%, rgba(2, 6, 23, 0.12));
+  box-shadow: 0 0 50px rgba(34, 211, 238, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-shadow: 0 0 8px #020617, 0 0 3px #020617;
 }
 .caret {
   display: inline-block;

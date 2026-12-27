@@ -15,7 +15,7 @@
         <RouterLink to="/settings/mcp" class="btn btn-secondary">{{ t('mcp.backToConnections') }}</RouterLink>
       </div>
       <form v-else-if="consent" class="space-y-6" @submit.prevent="decide(true)">
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-dark-700 dark:bg-dark-900">
+        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-primary-400/25 dark:bg-dark-950/40">
           <dl class="space-y-4 text-sm">
             <div>
               <dt class="text-gray-500 dark:text-gray-400">{{ t('mcp.applicationName') }}</dt>

@@ -521,8 +521,8 @@ onUnmounted(() => {
 .select-trigger {
   @apply flex w-full items-center justify-between gap-2;
   @apply rounded-xl px-4 py-2.5 text-sm;
-  @apply bg-white dark:bg-dark-950/60;
-  @apply border border-gray-200 dark:border-dark-600;
+  @apply bg-white dark:bg-dark-950/50;
+  @apply border border-gray-200 dark:border-primary-400/30;
   @apply text-gray-900 dark:text-gray-100;
   @apply transition-all duration-200;
   @apply focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30;

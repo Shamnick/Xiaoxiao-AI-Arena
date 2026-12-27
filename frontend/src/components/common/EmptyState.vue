@@ -4,7 +4,7 @@
     <div class="mb-5 flex h-16 items-center justify-center text-primary-300 dark:text-dark-500">
       <slot name="icon">
         <component v-if="icon" :is="icon" class="empty-state-icon h-10 w-10" aria-hidden="true" />
-        <KnotMark v-else class="h-14 w-16" />
+        <img v-else src="/logo.svg" alt="" class="logo-glow h-14 w-14" />
       </slot>
     </div>
 
@@ -41,7 +41,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import Icon from '@/components/icons/Icon.vue'
-import KnotMark from '@/components/brand/KnotMark.vue'
 
 const { t } = useI18n()
 

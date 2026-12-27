@@ -1,7 +1,7 @@
 <template>
   <section class="grid gap-4" :class="!isSimple && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'">
     <!-- 余额 -->
-    <div v-if="!isSimple" class="relative flex flex-col justify-between overflow-hidden nebula rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-primary-400/25">
+    <div v-if="!isSimple" class="relative flex flex-col justify-between overflow-hidden nebula rounded-3xl bg-dark-950 p-6 text-white dark:bg-dark-950/30 dark:bg-none dark:border dark:border-primary-400/25">
       <SilkMark class="!absolute inset-0" :network="0.45" :placement="{ x: 0.62, y: 0.3, scale: 0.42 }" />
       <div class="relative">
         <p class="text-sm text-dark-200">{{ t('dashboard.balance') }}</p>

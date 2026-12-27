@@ -286,6 +286,8 @@ const BLOOM_GAIN = 0.7
 const MAX_PIXELS = 6_000_000
 /** 持续低于约 40 帧时减少光丝数量 */
 const SLOW_FRAME_MS = 25
+/** 约 30 帧；略小于两次刷新的间隔，避免误跳到 20 帧 */
+const ECONOMY_FRAME_MS = 30
 
 function link(gl: WebGL2RenderingContext, vertex: string, fragment: string): WebGLProgram | null {
   const program = gl.createProgram()
@@ -330,6 +332,8 @@ export function createSilkScene(
     /** 每帧绘制前写入最新状态；aspect 为画布宽高比 */
     update: (state: SilkState, aspect: number, delta: number) => void
     onLost: () => void
+    /** 长时间停留的页面用较低帧率与清晰度，减少耗电 */
+    economy?: boolean
   }
 ): SilkScene | null {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' })
@@ -414,7 +418,7 @@ export function createSilkScene(
 
   function resize() {
     const area = Math.max(1, canvas.clientWidth * canvas.clientHeight)
-    const ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2, Math.sqrt(MAX_PIXELS / area))
+    const ratio = Math.min(window.devicePixelRatio || 1, compact || options.economy ? 1.5 : 2, Math.sqrt(MAX_PIXELS / area))
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * ratio))
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * ratio))
     bloomWidth = Math.max(1, Math.round(canvas.width / BLOOM_DOWNSCALE))
@@ -508,7 +512,7 @@ export function createSilkScene(
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, multisampled.buffer)
     gl!.viewport(0, 0, width, height)
     gl!.clear(gl!.COLOR_BUFFER_BIT)
-    gl!.drawElements(gl!.LINES, drawCount, gl!.UNSIGNED_INT, 0)
+    if (state.intensity > 0) gl!.drawElements(gl!.LINES, drawCount, gl!.UNSIGNED_INT, 0)
     if (state.network.intensity > 0) {
       const { intensity, place: at, turn } = state.network
       gl!.useProgram(net)
@@ -559,9 +563,13 @@ export function createSilkScene(
 
   const loop = (now: number) => {
     const elapsed = last ? now - last : 16
+    if (options.economy && last && elapsed < ECONOMY_FRAME_MS) {
+      frame = requestAnimationFrame(loop)
+      return
+    }
     draw(Math.min(elapsed / 1000, 0.05))
     last = now
-    slowFrames = elapsed > SLOW_FRAME_MS ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+    slowFrames = elapsed > SLOW_FRAME_MS + (options.economy ? ECONOMY_FRAME_MS : 0) ? slowFrames + 1 : Math.max(0, slowFrames - 1)
     if (slowFrames > 45 && drawCount > indices.length / 3) {
       drawCount = Math.floor((drawCount * 0.7) / 6) * 6
       slowFrames = 0

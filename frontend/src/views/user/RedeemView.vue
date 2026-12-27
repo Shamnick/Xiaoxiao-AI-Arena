@@ -2,7 +2,7 @@
   <AppLayout>
     <div class="mx-auto max-w-2xl space-y-6">
       <!-- Current Balance Card -->
-      <div class="relative overflow-hidden nebula rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-primary-400/25 sm:p-8">
+      <div class="relative overflow-hidden nebula rounded-3xl bg-dark-950 p-6 text-white dark:bg-dark-950/30 dark:bg-none dark:border dark:border-primary-400/25 sm:p-8">
         <SilkMark class="!absolute inset-0" :placement="{ x: 0.62, y: 0.02, scale: 0.6 }" :narrow-placement="{ x: 0.62, y: 0.1, scale: 0.5 }" />
         <div class="relative">
           <p class="text-sm text-dark-200">{{ t('redeem.currentBalance') }}</p>
@@ -226,7 +226,7 @@
             <div
               v-for="item in history"
               :key="item.id"
-              class="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-dark-800"
+              class="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-dark-950/40"
             >
               <div class="flex items-center gap-4">
                 <div

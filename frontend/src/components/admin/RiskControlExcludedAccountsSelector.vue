@@ -130,7 +130,7 @@
           v-for="account in modelValue"
           :key="account.id"
           :data-test="`excluded-account-chip-${account.id}`"
-          class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-800 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
+          class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-800 dark:border-primary-400/25 dark:bg-dark-950/40 dark:text-gray-200"
         >
           <span class="shrink-0 font-mono text-gray-400">#{{ account.id }}</span>
           <span class="max-w-[200px] truncate font-medium">{{ account.name }}</span>

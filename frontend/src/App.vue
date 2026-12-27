@@ -10,8 +10,11 @@ import { useAppStore, useAuthStore, useSubscriptionStore, useAnnouncementStore, 
 import { getSetupStatus } from '@/api/setup'
 import { updateFavicon } from '@/utils/branding'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
+import AppBackdrop from '@/components/brand/AppBackdrop.vue'
+import { useChartTheme } from '@/composables/useChartTheme'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 
+const { isDark } = useChartTheme()
 const router = useRouter()
 const route = useRoute()
 const appStore = useAppStore()
@@ -162,6 +165,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <AppBackdrop v-if="isDark && route.meta.requiresAuth !== false && route.matched.length > 0" />
   <NavigationProgress />
   <RouterView />
   <Toast />

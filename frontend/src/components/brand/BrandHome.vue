@@ -6,11 +6,11 @@
       <KnotMark v-if="!supported" class="absolute right-[8%] top-[12%] h-1/2 w-1/2 text-primary-500/30" />
     </div>
 
-    <header class="fixed inset-x-0 top-0 z-20 border-b transition-colors duration-300" :class="scrolled ? 'border-primary-400/20 bg-dark-950/80 backdrop-blur-xl' : 'border-transparent'">
+    <header class="fixed inset-x-0 top-0 z-20 border-b transition-colors duration-300" :class="scrolled ? 'border-primary-400/20 bg-dark-950/60 backdrop-blur-md' : 'border-transparent'">
       <div class="absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-primary-400 via-[#8d8bff] to-neon-400" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true"></div>
       <nav class="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-5 py-4 sm:px-10">
         <button type="button" class="flex min-w-0 items-center gap-3 text-left" @click="goTo('top')">
-          <img :src="siteLogo || '/logo.svg'" alt="" class="h-11 w-11 shrink-0 rounded-xl object-contain shadow-glow" />
+          <img :src="siteLogo || '/logo.svg'" alt="" class="logo-glow h-11 w-11 shrink-0 object-contain" />
           <span class="min-w-0">
             <span class="text-neon block truncate text-xl font-bold leading-tight">{{ siteName }}</span>
             <span class="block font-mono text-[10px] tracking-[0.32em] text-primary-400" aria-hidden="true">AI GATEWAY</span>
@@ -45,7 +45,7 @@
         <div class="mx-auto grid w-full max-w-[88rem] items-center gap-12 px-5 sm:px-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
           <div class="relative min-w-0">
             <span class="ghost-word" aria-hidden="true">AI GATEWAY</span>
-            <p class="hero-fade relative inline-flex items-center gap-3 rounded-full border border-primary-400/40 bg-dark-950/70 px-5 py-2 text-sm text-primary-300">
+            <p class="hero-fade relative inline-flex items-center gap-3 rounded-full border border-primary-400/40 bg-dark-950/40 px-5 py-2 text-sm text-primary-300">
               <span class="pulse-dot" aria-hidden="true"></span>{{ siteSubtitle }}
             </p>
             <h1 class="hero-title relative mt-6 break-words font-display font-black" :class="titleSize">{{ siteName }}</h1>
@@ -70,7 +70,7 @@
       </section>
 
       <!-- 数字带：只写代码里能核对的数量 -->
-      <section class="border-y border-primary-400/20 bg-dark-950/60">
+      <section class="border-y border-primary-400/20 bg-dark-950/25">
         <dl class="mx-auto grid max-w-[88rem] grid-cols-2 gap-y-12 px-5 py-14 text-center sm:px-10 lg:grid-cols-4 lg:py-16">
           <div v-for="figure in figures" :key="figure.key" class="rise flex flex-col-reverse">
             <dt class="mt-4 text-dark-200">{{ t(`brandHome.figures.${figure.key}`) }}</dt>
@@ -84,7 +84,7 @@
         <div class="marquee mt-14 space-y-4">
           <div v-for="(row, rowIndex) in platformRows" :key="rowIndex" class="marquee-row" :class="{ 'marquee-reverse': rowIndex % 2 === 1 }">
             <ul v-for="copy in 4" :key="copy" class="flex shrink-0 gap-4 pr-4" :aria-hidden="copy > 1">
-              <li v-for="platform in row" :key="platform.value" class="platform flex items-center gap-3 rounded-2xl border border-primary-400/20 bg-dark-900/85 px-6 py-4 text-lg font-semibold" :class="platformTextClass(platform.value)">
+              <li v-for="platform in row" :key="platform.value" class="platform flex items-center gap-3 rounded-2xl border border-primary-400/30 bg-dark-950/50 px-6 py-4 text-lg font-semibold" :class="platformTextClass(platform.value)">
                 <PlatformIcon :platform="platform.value" size="lg" /><span class="whitespace-nowrap text-white">{{ platform.label }}</span>
               </li>
             </ul>
@@ -121,10 +121,10 @@
               class="flex min-h-[7rem] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border px-6 py-5 text-left transition-all duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-9"
               :class="
                 isOffline
-                  ? 'border-dashed border-red-400/60 bg-dark-900/80 text-dark-200'
+                  ? 'border-dashed border-red-400/60 bg-dark-950/40 text-dark-200'
                   : index === activeAccount
-                    ? 'account-active border-primary-300 bg-dark-900 text-white'
-                    : 'border-primary-400/20 bg-dark-900 text-dark-100 hover:border-primary-400/60'
+                    ? 'account-active border-primary-300 bg-dark-950/40 text-white'
+                    : 'border-primary-400/30 bg-dark-950/40 text-dark-100 hover:border-primary-400/60'
               "
               @click="offline[index] = !isOffline"
             >
@@ -145,7 +145,7 @@
             <div class="min-w-0 lg:col-start-2">
               <BrandHeading start :eyebrow="'QUICK START'" :title="t('brandHome.steps.title')" :accent="t('brandHome.steps.accent')" />
               <ol class="mt-8 space-y-3">
-                <li v-for="(item, index) in steps" :key="item.title" class="rounded-2xl border transition-colors duration-300" :class="step === index ? 'border-primary-400/50 bg-dark-900/90' : 'border-primary-400/15 bg-dark-900/60 hover:border-primary-400/40'">
+                <li v-for="(item, index) in steps" :key="item.title" class="rounded-2xl border transition-colors duration-300" :class="step === index ? 'border-primary-400/50 bg-dark-950/50' : 'border-primary-400/20 bg-dark-950/30 hover:border-primary-400/40'">
                   <button
                     type="button"
                     class="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
@@ -158,7 +158,7 @@
                   <div class="grid transition-[grid-template-rows] duration-500" :class="step === index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'" :inert="step !== index">
                     <div class="min-h-0 overflow-hidden px-5">
                       <p class="leading-relaxed text-dark-100">{{ item.desc }}</p>
-                      <div class="mb-5 mt-4 rounded-xl border border-primary-400/20 bg-dark-950/90 p-4">
+                      <div class="mb-5 mt-4 rounded-xl border border-primary-400/20 bg-dark-950/60 p-4">
                         <div class="flex items-center justify-between gap-3 text-sm text-dark-200">
                           <span>{{ item.caption }}</span>
                           <button type="button" class="rounded-lg px-2 py-1 text-primary-300 hover:bg-primary-400/10 hover:text-white" @click="copyToClipboard(item.code)">
@@ -180,7 +180,7 @@
         <BrandHeading :eyebrow="'SECURITY'" :title="t('brandHome.security.title')" :accent="t('brandHome.security.accent')" :desc="t('brandHome.security.desc')" />
         <ul class="mt-14 grid gap-5 lg:grid-cols-2">
           <li v-for="item in SECURITY" :key="item.key" class="rise">
-            <div class="guard flex h-full items-start gap-5 rounded-r-2xl bg-dark-900/85 px-6 py-6">
+            <div class="guard flex h-full items-start gap-5 rounded-r-2xl bg-dark-950/45 px-6 py-6">
               <Icon :name="item.icon" class="!h-7 !w-7 shrink-0 text-primary-300" />
               <div>
                 <h3 class="text-lg font-bold">{{ t(`brandHome.security.${item.key}.title`) }}</h3>
@@ -196,7 +196,7 @@
         <BrandHeading large :eyebrow="'START NOW'" :title="t('brandHome.closing.title')" :accent="t('brandHome.closing.accent')" />
         <button
           type="button"
-          class="mt-10 max-w-full break-all rounded-2xl border border-primary-400/50 bg-dark-950/85 px-6 py-4 font-mono text-base text-primary-300 shadow-glow transition-all hover:border-primary-300 hover:text-white hover:shadow-glow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 sm:text-xl"
+          class="mt-10 max-w-full break-all rounded-2xl border border-primary-400/50 bg-dark-950/40 px-6 py-4 font-mono text-base text-primary-300 shadow-glow transition-all hover:border-primary-300 hover:text-white hover:shadow-glow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 sm:text-xl"
           @click="copyToClipboard(baseUrl)"
         >
           {{ baseUrl }}
@@ -208,7 +208,7 @@
       </section>
     </main>
 
-    <footer class="relative z-10 border-t border-primary-400/20 bg-dark-950/80 py-8 text-sm text-dark-200">
+    <footer class="relative z-10 border-t border-primary-400/20 bg-dark-950/40 py-8 text-sm text-dark-200">
       <div class="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-3 px-5 sm:px-10">
         <span>&copy; {{ year }} {{ siteName }}</span>
         <a :href="UPSTREAM_URL" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:underline">

@@ -23,6 +23,11 @@ function initIOSViewportZoomFix() {
 }
 
 function initThemeClass() {
+  // 霓虹改版以深色为准：旧版存下的浅色选择只重置一次，之后仍可自行切换
+  if (localStorage.getItem('theme_version') !== 'neon') {
+    localStorage.removeItem('theme')
+    localStorage.setItem('theme_version', 'neon')
+  }
   const savedTheme = localStorage.getItem('theme')
   const shouldUseDark =
     savedTheme !== 'light'

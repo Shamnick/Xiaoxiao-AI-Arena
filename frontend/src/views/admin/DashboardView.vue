@@ -8,9 +8,10 @@
 
       <template v-else-if="stats">
         <!-- 今日总览：光丝流速随当前 RPM 变化 -->
-        <section class="relative overflow-hidden nebula rounded-3xl bg-dark-950 text-white dark:border dark:border-primary-400/25">
+        <section class="relative overflow-hidden nebula rounded-3xl bg-dark-950 text-white dark:bg-dark-950/30 dark:bg-none dark:border dark:border-primary-400/25">
           <SilkMark
             class="!absolute inset-0"
+            :network="isDark ? 0 : 0.7"
             :flow="silkFlow"
             :placement="{ x: 0.55, y: 0.27, scale: 0.52 }"
             :narrow-placement="{ x: 0.7, y: 0.74, scale: 0.17 }"
@@ -27,8 +28,8 @@
               </div>
             </dl>
           </div>
-          <dl class="relative grid grid-cols-2 gap-px border-t border-primary-400/20 bg-primary-400/15 lg:grid-cols-4">
-            <div v-for="item in load" :key="item.label" class="bg-dark-950/90 px-6 py-4 sm:px-8">
+          <dl class="relative grid grid-cols-2 gap-px border-t border-primary-400/20 bg-primary-400/15 dark:bg-transparent lg:grid-cols-4">
+            <div v-for="item in load" :key="item.label" class="bg-dark-950/90 px-6 py-4 dark:border-primary-400/15 dark:bg-dark-950/35 lg:dark:border-r sm:px-8">
               <dt class="text-xs text-dark-300">{{ item.label }}</dt>
               <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ item.value }}</dd>
             </div>
@@ -119,9 +120,9 @@
           <div class="card p-4">
             <div class="mb-4 flex items-center justify-between gap-3">
               <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ t('admin.dashboard.userUsageTrend') }}</h3>
-              <div class="inline-flex rounded-lg bg-gray-100 p-1 dark:bg-dark-800" role="group" :aria-label="t('admin.dashboard.recentUsage')">
+              <div class="inline-flex rounded-lg bg-gray-100 p-1 dark:bg-dark-950/50 dark:ring-1 dark:ring-inset dark:ring-primary-400/25" role="group" :aria-label="t('admin.dashboard.recentUsage')">
                 <button v-for="metric in (['tokens', 'actual_cost'] as const)" :key="metric" type="button"
-                  class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors" :class="userTrendMetric === metric ? 'bg-white text-gray-900 shadow-sm dark:bg-dark-700 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'"
+                  class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors" :class="userTrendMetric === metric ? 'bg-white text-gray-900 shadow-sm dark:bg-primary-400/20 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'"
                   :aria-pressed="userTrendMetric === metric" @click="setUserTrendMetric(metric)">
                   {{ t(metric === 'tokens' ? 'admin.dashboard.tokens' : 'admin.dashboard.actualSpending') }}
                 </button>
@@ -245,7 +246,7 @@ const granularityOptions = computed(() => [
   { value: 'hour', label: t('admin.dashboard.hour') }
 ])
 
-const { theme, seriesColor } = useChartTheme()
+const { isDark, theme, seriesColor } = useChartTheme()
 
 // Line chart options (for user trend chart)
 const lineOptions = computed(() => ({

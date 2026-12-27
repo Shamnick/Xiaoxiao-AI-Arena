@@ -299,7 +299,7 @@
             <div
               :data-testid="account.platform === 'grok' ? 'grok-model-mode-tabs' : undefined"
               :class="account.platform === 'grok'
-                ? 'mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-dark-900'
+                ? 'mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-dark-950/50 dark:ring-1 dark:ring-inset dark:ring-primary-400/25'
                 : 'mb-4 flex gap-2'"
             >
               <button
@@ -310,7 +310,7 @@
                   ? [
                       'rounded-lg px-3 py-2 text-sm',
                       modelRestrictionMode === 'whitelist'
-                        ? 'bg-white text-cyan-700 shadow-sm dark:bg-dark-800 dark:text-cyan-300'
+                        ? 'bg-white text-cyan-700 shadow-sm dark:bg-primary-400/20 dark:text-cyan-300'
                         : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100'
                     ]
                   : [
@@ -344,7 +344,7 @@
                   ? [
                       'rounded-lg px-3 py-2 text-sm',
                       modelRestrictionMode === 'mapping'
-                        ? 'bg-white text-purple-700 shadow-sm dark:bg-dark-800 dark:text-purple-300'
+                        ? 'bg-white text-purple-700 shadow-sm dark:bg-primary-400/20 dark:text-purple-300'
                         : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100'
                     ]
                   : [
@@ -924,7 +924,7 @@
           <div
             :data-testid="account.platform === 'grok' ? 'grok-model-mode-tabs' : undefined"
             :class="account.platform === 'grok'
-              ? 'mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-dark-900'
+              ? 'mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-dark-950/50 dark:ring-1 dark:ring-inset dark:ring-primary-400/25'
               : 'mb-4 flex gap-2'"
           >
             <button
@@ -935,7 +935,7 @@
                 ? [
                     'rounded-lg px-3 py-2 text-sm',
                     modelRestrictionMode === 'whitelist'
-                      ? 'bg-white text-cyan-700 shadow-sm dark:bg-dark-800 dark:text-cyan-300'
+                      ? 'bg-white text-cyan-700 shadow-sm dark:bg-primary-400/20 dark:text-cyan-300'
                       : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100'
                   ]
                 : [
@@ -955,7 +955,7 @@
                 ? [
                     'rounded-lg px-3 py-2 text-sm',
                     modelRestrictionMode === 'mapping'
-                      ? 'bg-white text-purple-700 shadow-sm dark:bg-dark-800 dark:text-purple-300'
+                      ? 'bg-white text-purple-700 shadow-sm dark:bg-primary-400/20 dark:text-purple-300'
                       : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100'
                   ]
                 : [

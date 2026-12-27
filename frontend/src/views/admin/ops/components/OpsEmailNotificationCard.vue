@@ -181,7 +181,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 dark:bg-dark-900 dark:ring-dark-800">
+  <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 dark:bg-dark-950/45 dark:ring-primary-400/25">
     <div class="mb-4 flex items-start justify-between gap-4">
       <div>
         <h3 class="text-sm font-bold text-gray-900 dark:text-white">{{ t('admin.ops.email.title') }}</h3>

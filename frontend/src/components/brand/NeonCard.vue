@@ -1,6 +1,6 @@
 <template>
   <!-- 霓虹卡片：光斑跟随指针，卡片朝指针方向微微倾斜 -->
-  <article ref="card" class="neon-card relative h-full rounded-2xl border border-primary-400/20 bg-dark-900/85 p-6 sm:p-7" @pointermove="follow" @pointerleave="reset">
+  <article ref="card" class="neon-card relative h-full rounded-2xl border border-primary-400/30 bg-dark-950/45 p-6 sm:p-7" @pointermove="follow" @pointerleave="reset">
     <slot />
   </article>
 </template>

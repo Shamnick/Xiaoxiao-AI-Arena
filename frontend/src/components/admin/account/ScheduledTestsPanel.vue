@@ -148,7 +148,7 @@
         <div
           v-for="plan in plans"
           :key="plan.id"
-          class="rounded-xl border border-gray-200 bg-white transition-all dark:border-dark-600 dark:bg-dark-800"
+          class="rounded-xl border border-gray-200 bg-white transition-all dark:border-primary-400/25 dark:bg-dark-950/40"
         >
           <!-- Plan Header -->
           <div
@@ -364,7 +364,7 @@
               <div
                 v-for="result in results"
                 :key="result.id"
-                class="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-dark-700 dark:bg-dark-900"
+                class="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-primary-400/25 dark:bg-dark-950/40"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">

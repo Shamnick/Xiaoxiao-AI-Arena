@@ -1,7 +1,7 @@
 <template>
   <div v-if="!isDesktopViewport" class="space-y-3">
     <template v-if="loading">
-      <div v-for="i in 5" :key="i" class="rounded-lg border border-gray-200 bg-white p-4 dark:border-dark-700 dark:bg-dark-900">
+      <div v-for="i in 5" :key="i" class="rounded-lg border border-gray-200 bg-white p-4 dark:border-primary-400/25 dark:bg-dark-950/40">
         <div class="space-y-3">
           <div v-for="column in dataColumns" :key="column.key" class="flex justify-between">
             <div class="h-4 w-20 animate-pulse rounded bg-gray-200 dark:bg-dark-700"></div>
@@ -15,7 +15,7 @@
     </template>
 
     <template v-else-if="!data || data.length === 0">
-      <div class="rounded-lg border border-gray-200 bg-white p-12 text-center dark:border-dark-700 dark:bg-dark-900">
+      <div class="rounded-lg border border-gray-200 bg-white p-12 text-center dark:border-primary-400/25 dark:bg-dark-950/40">
         <slot name="empty">
           <EmptyState :title="t('empty.noData')" />
         </slot>
@@ -39,7 +39,7 @@
       <div
         v-for="(row, index) in sortedData"
         :key="resolveRowKey(row, index)"
-        class="rounded-lg border border-gray-200 bg-white p-4 dark:border-dark-700 dark:bg-dark-900"
+        class="rounded-lg border border-gray-200 bg-white p-4 dark:border-primary-400/25 dark:bg-dark-950/40"
         :class="{
           'cursor-pointer': clickableRows,
           'border-primary-300 bg-primary-50/40 dark:border-primary-700 dark:bg-primary-900/10': selectable && isRowSelected(row, index)
@@ -91,7 +91,7 @@
     }"
   >
     <table class="w-full min-w-max divide-y divide-gray-200 dark:divide-dark-700">
-      <thead class="table-header bg-gray-50 dark:bg-dark-800">
+      <thead class="table-header bg-gray-50 dark:bg-transparent">
         <tr>
           <th
             v-if="selectable"
@@ -157,7 +157,7 @@
           </th>
         </tr>
       </thead>
-      <tbody class="table-body divide-y divide-gray-200 bg-white dark:divide-dark-700 dark:bg-dark-900">
+      <tbody class="table-body divide-y divide-gray-200 bg-white dark:divide-primary-400/10 dark:bg-transparent">
         <!-- Loading skeleton -->
         <tr v-if="loading" v-for="i in 5" :key="i">
           <td v-if="selectable" class="w-11 min-w-11 px-3 py-4">
@@ -953,7 +953,7 @@ defineExpose({
 }
 
 .dark .table-wrapper .table-header {
-  background-color: #101c36;
+  background-color: transparent;
 }
 
 /* 表体保持在表头下方 */
@@ -971,7 +971,8 @@ defineExpose({
 }
 
 .dark .sticky-header-cell {
-  background-color: #101c36;
+  background-color: rgb(8 24 46 / 0.82);
+  backdrop-filter: blur(10px);
 }
 
 /* Sticky 列基础样式 */
@@ -1011,7 +1012,12 @@ tbody .sticky-col {
 }
 
 .dark tbody .sticky-col {
-  background-color: #0a1226;
+  background-color: transparent;
+}
+
+/* 只有横向滚动时，固定列才需要挡住下面的内容 */
+.dark .is-scrollable tbody .sticky-col {
+  background-color: rgb(5 12 30 / 0.94);
 }
 
 /* hover 状态保持 */
@@ -1020,7 +1026,11 @@ tbody tr:hover .sticky-col {
 }
 
 .dark tbody tr:hover .sticky-col {
-  background-color: #101c36;
+  background-color: rgb(34 211 238 / 0.05);
+}
+
+.dark .is-scrollable tbody tr:hover .sticky-col {
+  background-color: rgb(8 24 46 / 0.96);
 }
 
 /* 阴影只在可滚动时显示 */

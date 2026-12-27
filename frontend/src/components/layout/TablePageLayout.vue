@@ -18,7 +18,7 @@
     </div>
 
     <!-- 固定区域：分页器 -->
-    <div v-if="$slots.pagination" class="layout-section-fixed overflow-visible [&>*]:rounded-2xl [&>*]:border [&>*]:border-gray-200 dark:[&>*]:border-dark-800">
+    <div v-if="$slots.pagination" class="layout-section-fixed overflow-visible [&>*]:rounded-2xl [&>*]:border [&>*]:border-gray-200 dark:[&>*]:border-primary-400/25">
       <slot name="pagination" />
     </div>
   </div>
@@ -60,7 +60,7 @@ onUnmounted(() => {
 
 /* 表格滚动容器 - 增强版表体滚动方案 */
 .table-scroll-container {
-  @apply flex flex-col overflow-hidden h-full bg-white dark:bg-dark-900 rounded-2xl border border-gray-200 dark:border-dark-800;
+  @apply flex flex-col overflow-hidden h-full;
 }
 
 .table-scroll-container :deep(.table-wrapper) {
@@ -76,7 +76,7 @@ onUnmounted(() => {
 }
 
 .table-scroll-container :deep(thead) {
-  @apply bg-gray-50/80 dark:bg-dark-800/80 backdrop-blur-sm;
+  @apply bg-gray-50/80 dark:bg-transparent;
 }
 
 .table-scroll-container :deep(tbody) {
@@ -84,16 +84,17 @@ onUnmounted(() => {
 }
 
 .table-scroll-container :deep(th) {
-  @apply px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-dark-300 border-b border-gray-200 dark:border-dark-700;
+  @apply px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-primary-300 border-b border-gray-200 dark:border-primary-400/25;
 }
 
 .table-scroll-container :deep(td) {
-  @apply px-5 py-4 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-dark-800;
+  @apply px-5 py-4 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-primary-400/10;
 }
 
 /* 移动端：恢复正常滚动 */
 .table-page-layout.mobile-mode .table-scroll-container {
   @apply h-auto overflow-visible border-none shadow-none bg-transparent;
+  background-image: none;
 }
 
 .table-page-layout.mobile-mode .layout-section-scrollable {

@@ -4,7 +4,7 @@
     <SilkMark class="!absolute inset-0" :placement="{ x: -0.3, y: 0.2, scale: 0.56 }" :narrow-placement="{ x: 0.1, y: 0.86, scale: 0.3 }" />
     <aside class="relative hidden flex-col justify-between p-12 lg:flex">
       <router-link to="/home" class="relative flex items-center gap-3">
-        <img :src="siteLogo || '/logo.svg'" alt="" class="h-11 w-11 rounded-xl object-contain shadow-glow" />
+        <img :src="siteLogo || '/logo.svg'" alt="" class="logo-glow h-11 w-11 object-contain" />
         <span class="text-neon text-xl font-bold">{{ siteName }}</span>
       </router-link>
       <div class="relative">
@@ -14,11 +14,11 @@
     </aside>
 
     <main class="relative flex min-w-0 items-center justify-center px-5 py-10 sm:px-8">
-      <div class="w-full max-w-md rounded-3xl border border-primary-400/30 bg-dark-900/85 p-6 shadow-[0_0_70px_rgba(34,211,238,0.16)] backdrop-blur-xl sm:p-9">
+      <div class="w-full max-w-md rounded-3xl border border-primary-400/40 bg-dark-950/50 p-6 shadow-[0_0_70px_rgba(34,211,238,0.16)] sm:p-9">
         <div class="mb-8 flex min-h-12 items-center gap-3">
           <!-- Custom Logo or Default Logo -->
           <template v-if="settingsLoaded">
-            <img :src="siteLogo || '/logo.svg'" alt="" class="h-12 w-12 shrink-0 rounded-xl object-contain" />
+            <img :src="siteLogo || '/logo.svg'" alt="" class="logo-glow h-12 w-12 shrink-0 object-contain" />
             <div class="min-w-0">
               <h1 class="truncate text-lg font-semibold text-gray-900 dark:text-white">{{ siteName }}</h1>
               <p class="text-sm text-gray-500 dark:text-dark-300">{{ siteSubtitle }}</p>

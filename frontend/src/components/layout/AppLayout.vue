@@ -1,6 +1,5 @@
 <template>
-  <div class="relative min-h-screen bg-gray-50 dark:bg-dark-950">
-    <div class="nebula pointer-events-none fixed inset-0 hidden opacity-60 dark:block" aria-hidden="true"></div>
+  <div class="relative min-h-screen bg-gray-50 dark:bg-transparent">
     <!-- Sidebar -->
     <AppSidebar />
 
