@@ -26,7 +26,6 @@ const { t } = useI18n()
 const { canUseBatchImage, refreshBatchImageAccess } = useBatchImageAccess()
 
 const actions = computed(() => [
-  { to: '/arena', icon: 'trophy' as const, title: t('dashboard.compareModels'), desc: t('dashboard.compareModelsDesc') },
   { to: '/keys', icon: 'key' as const, title: t('dashboard.createApiKey'), desc: t('dashboard.generateNewKey') },
   { to: '/usage', icon: 'chart' as const, title: t('dashboard.viewUsage'), desc: t('dashboard.checkDetailedLogs') },
   ...(canUseBatchImage.value

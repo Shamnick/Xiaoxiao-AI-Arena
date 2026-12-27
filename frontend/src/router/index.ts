@@ -216,18 +216,6 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/arena',
-    name: 'Arena',
-    component: () => import('@/features/arena/ArenaView.vue'),
-    meta: {
-      requiresAuth: true,
-      requiresAdmin: false,
-      title: 'Model Arena',
-      titleKey: 'arena.title',
-      descriptionKey: 'arena.description'
-    }
-  },
-  {
     path: '/batch-image',
     name: 'BatchImageGuide',
     alias: '/docs/batch-image',

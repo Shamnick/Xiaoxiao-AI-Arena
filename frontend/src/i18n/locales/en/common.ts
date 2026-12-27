@@ -164,7 +164,6 @@ export default {
 
   // Navigation
   nav: {
-    arena: 'Model Arena',
     sections: {
       workspace: 'Workspace',
       service: 'Usage & Service',

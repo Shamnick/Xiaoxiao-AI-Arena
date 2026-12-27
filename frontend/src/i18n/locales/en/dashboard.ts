@@ -1,7 +1,5 @@
 export default {
   dashboard: {
-    compareModels: 'Model Arena',
-    compareModelsDesc: 'Compare answers side by side',
     title: 'Dashboard',
     welcomeMessage: "Welcome back! Here's an overview of your account.",
     balance: 'Balance',
@@ -1044,6 +1042,8 @@ export default {
   errors: {
     somethingWentWrong: 'Something went wrong',
     pageNotFound: 'Page not found',
+    pageNotFoundDesc: 'The address may be wrong, or the page has been removed.',
+    goBack: 'Go back',
     unauthorized: 'Unauthorized',
     forbidden: 'Forbidden',
     serverError: 'Server error',

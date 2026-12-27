@@ -245,7 +245,7 @@ function applyFeatureFlags(items: NavItem[]): NavItem[] {
 // 菜单分区。未登记的路径（管理员自定义菜单）归入 more。
 const NAV_SECTIONS = {
   overview: ['/admin/dashboard', '/admin/ops', '/admin/usage'],
-  workspace: ['/dashboard', '/arena', '/keys', '/batch-image'],
+  workspace: ['/dashboard', '/keys', '/batch-image'],
   service: ['/usage', '/available-channels', '/monitor'],
   supply: ['/admin/groups', '/admin/channels', '/admin/channels/monitor', '/admin/accounts', '/admin/proxies', '/admin/plugins'],
   operations: ['/admin/users', '/admin/subscriptions', '/admin/orders', '/admin/redeem', '/admin/promo-codes', '/admin/affiliates', '/admin/announcements'],
@@ -689,7 +689,6 @@ const ShieldIcon = {
     )
 }
 
-const ArenaIcon = { render: () => h(Icon, { name: 'trophy' }) }
 
 const PriceTagIcon = {
   render: () =>
@@ -773,7 +772,6 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
   }
   items.push(
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
-    { path: '/arena', label: t('nav.arena'), icon: ArenaIcon },
     { path: '/batch-image', label: t('nav.batchImage'), icon: BatchImageIcon, hideInSimpleMode: true, featureFlag: flagBatchImageAccess },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
     ...channelNavItems(),
@@ -828,7 +826,7 @@ const adminNavItems = computed((): NavItem[] => {
   }
   const baseItems: NavItem[] = [
     { path: '/admin/dashboard', label: t('nav.dashboard'), icon: DashboardIcon },
-    { path: '/admin/ops', label: t('nav.ops'), icon: ChartIcon, featureFlag: flagOpsMonitoring },
+    { path: '/admin/ops', label: t('nav.ops'), icon: SignalIcon, featureFlag: flagOpsMonitoring },
     { path: '/admin/users', label: t('nav.users'), icon: UsersIcon, hideInSimpleMode: true },
     { path: '/admin/groups', label: t('nav.groups'), icon: FolderIcon },
     {
@@ -898,7 +896,6 @@ const adminNavItems = computed((): NavItem[] => {
     const filtered = visible.filter(item => !item.hideInSimpleMode)
     if (flagChannelMonitor()) filtered.push(monitor)
     filtered.push({ path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon })
-    filtered.push({ path: '/arena', label: t('nav.arena'), icon: ArenaIcon })
     filtered.push(...applyFeatureFlags(channelNavItems()))
     if (flagMCP()) filtered.push({ path: '/settings/mcp', label: t('mcp.title'), icon: MCPIcon })
     filtered.push({ path: '/admin/settings', label: t('nav.settings'), icon: CogIcon })
@@ -1025,6 +1022,16 @@ onMounted(() => {
       }
     })
   }
+  // 当前页的菜单项若落在可视区外（或底部渐隐处），滚动到能看见的位置
+  void nextTick(() => {
+    const nav = sidebarNavRef.value
+    const current = nav?.querySelector<HTMLElement>('.sidebar-link-active')
+    if (!nav || !current) return
+    const box = nav.getBoundingClientRect()
+    const item = current.getBoundingClientRect()
+    if (item.bottom > box.bottom - 40) nav.scrollTop += item.bottom - box.bottom + 40
+    else if (item.top < box.top) nav.scrollTop -= box.top - item.top + 16
+  })
 })
 
 onBeforeUnmount(() => {

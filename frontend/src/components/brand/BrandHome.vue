@@ -49,7 +49,7 @@
               <router-link :to="entryPath" class="btn btn-lg bg-amber-400 font-semibold text-dark-950 hover:bg-amber-300">
                 {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
               </router-link>
-              <router-link to="/arena" class="btn btn-lg border border-dark-400 text-white hover:border-white">{{ t('brandHome.tryArena') }}</router-link>
+              <button type="button" class="btn btn-lg border border-dark-400 text-white hover:border-white" @click="showSteps">{{ t('brandHome.howTo') }}</button>
             </div>
           </div>
         </div>
@@ -57,47 +57,59 @@
     </div>
 
     <main>
-      <!-- 盲测示例：静态内容，仅演示玩法 -->
-      <section ref="stage" class="mx-auto max-w-7xl px-5 py-24 sm:px-10 lg:py-32">
-        <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 class="font-display text-4xl font-black tracking-tight sm:text-6xl">{{ t('brandHome.demo.title') }}</h2>
-          <span class="text-gray-500 dark:text-dark-300">{{ t('brandHome.demo.note') }}</span>
-        </div>
-        <p class="mt-6 text-xl text-gray-600 dark:text-dark-100 sm:text-2xl">{{ t('brandHome.demo.prompt') }}</p>
+      <!-- 故障切换演示：只表达调度机制，不含真实账号 -->
+      <section class="mx-auto max-w-7xl px-5 py-24 sm:px-10 lg:py-32">
+        <h2 class="font-display whitespace-pre-line text-balance text-4xl font-black !leading-[1.15] tracking-tight sm:text-6xl">{{ t('brandHome.failover.title') }}</h2>
+        <p class="mt-6 max-w-2xl text-xl leading-relaxed text-gray-600 dark:text-dark-100">{{ t('brandHome.failover.desc') }}</p>
 
-        <div class="mt-10 grid gap-4 md:grid-cols-2">
-          <button
-            v-for="(option, index) in demoOptions"
-            :key="option.label"
-            type="button"
-            class="flex min-h-[17rem] flex-col rounded-3xl p-7 text-left transition-[background-color,color,opacity,transform] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-950 sm:p-9"
-            :class="
-              picked === null
-                ? 'bg-gray-100 hover:-translate-y-1 hover:bg-primary-100 dark:bg-dark-900 dark:hover:bg-dark-800'
-                : picked === index
-                  ? 'bg-amber-400 text-dark-950'
-                  : 'bg-gray-100 opacity-60 hover:opacity-100 dark:bg-dark-900'
-            "
-            :aria-pressed="picked === index"
-            @click="pick(index)"
-          >
-            <span class="flex items-center justify-between font-semibold">
-              <span>{{ option.label }}</span>
-              <span v-if="picked === index">{{ t('brandHome.demo.picked') }}</span>
-            </span>
-            <span class="mt-6 block text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
-              <span>{{ option.answer.slice(0, typed[index]) }}</span><span class="opacity-0">{{ option.answer.slice(typed[index]) }}</span>
-            </span>
-            <span class="mt-auto block pt-6" :class="picked === null && 'invisible'">{{ option.style }}</span>
-          </button>
+        <div class="mt-12 grid grid-cols-[4.5rem_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div class="hidden items-center sm:flex">
+            <span class="rounded-2xl bg-primary-600 px-6 py-5 text-lg font-semibold text-white dark:bg-primary-500">{{ t('brandHome.failover.request') }}</span>
+          </div>
+          <div class="relative">
+            <svg viewBox="0 0 100 300" preserveAspectRatio="none" fill="none" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+              <path
+                v-for="(route, index) in ROUTES"
+                :key="route"
+                :d="route"
+                vector-effect="non-scaling-stroke"
+                stroke-linecap="round"
+                class="transition-[stroke,stroke-width] duration-300"
+                :class="[
+                  index === activeAccount ? 'route-active stroke-amber-500 dark:stroke-amber-400' : 'stroke-gray-300 dark:stroke-dark-600',
+                  offline[index] && 'opacity-40'
+                ]"
+                :stroke-width="index === activeAccount ? 5 : 2"
+              />
+            </svg>
+          </div>
+          <div class="grid grid-rows-3 gap-3">
+            <button
+              v-for="(isOffline, index) in offline"
+              :key="index"
+              type="button"
+              role="switch"
+              :aria-checked="!isOffline"
+              class="flex min-h-[6.5rem] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-3xl px-6 py-5 text-left transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-950 sm:px-9"
+              :class="
+                isOffline
+                  ? 'bg-gray-100 text-gray-500 dark:bg-dark-900 dark:text-dark-300'
+                  : index === activeAccount
+                    ? 'bg-amber-400 text-dark-950'
+                    : 'bg-primary-100 text-primary-950 hover:bg-primary-200 dark:bg-dark-800 dark:text-white dark:hover:bg-dark-700'
+              "
+              @click="offline[index] = !isOffline"
+            >
+              <span class="text-xl font-bold sm:text-2xl" :class="isOffline && 'line-through decoration-2'">{{ t('brandHome.failover.account', { name: 'ABC'[index] }) }}</span>
+              <span>{{ accountState(index) }}</span>
+            </button>
+          </div>
         </div>
-        <p class="mt-6 text-gray-600 dark:text-dark-200" aria-live="polite">
-          {{ picked === null ? t('brandHome.demo.hint') : t('brandHome.demo.after') }}
-        </p>
+        <p class="mt-6 text-gray-600 dark:text-dark-200" aria-live="polite">{{ failoverHint }}</p>
       </section>
 
       <!-- 三笔 = 三步 -->
-      <section class="dark">
+      <section ref="stepsSection" class="dark">
         <div class="overflow-hidden bg-dark-950 text-white">
           <div class="mx-auto grid max-w-7xl gap-8 px-5 py-20 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:py-28">
             <div class="relative h-72 lg:h-auto">
@@ -153,14 +165,13 @@
           </article>
           <article>
             <svg viewBox="0 0 320 160" fill="none" class="h-40 w-full" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
-              <path d="M10 80H90C130 80 130 32 170 32H196" class="stroke-gray-300 dark:stroke-dark-500" stroke-width="3" stroke-linecap="round" />
-              <path d="M200 22l20 20M220 22l-20 20" class="stroke-gray-500 dark:stroke-dark-300" stroke-width="3" stroke-linecap="round" />
-              <path d="M10 80H90C130 80 130 128 170 128H290" class="reroute stroke-amber-500 dark:stroke-amber-400" stroke-width="5" stroke-linecap="round" />
-              <circle cx="298" cy="128" r="10" class="fill-amber-500 dark:fill-amber-400" />
-              <circle cx="12" cy="80" r="10" class="fill-primary-600 dark:fill-primary-400" />
+              <path v-for="y in [24, 80, 136]" :key="y" :d="`M12 ${y}H70C130 ${y} 130 80 190 80H290`" class="stroke-gray-300 dark:stroke-dark-500" stroke-width="3" stroke-linecap="round" />
+              <path d="M190 80H290" class="stroke-amber-500 dark:stroke-amber-400" stroke-width="6" stroke-linecap="round" />
+              <circle v-for="y in [24, 80, 136]" :key="y" cx="12" :cy="y" r="10" class="fill-primary-600 dark:fill-primary-400" />
+              <circle cx="298" cy="80" r="12" class="fill-amber-500 dark:fill-amber-400" />
             </svg>
-            <h3 class="mt-6 text-2xl font-bold">{{ t('brandHome.facts.routing.title') }}</h3>
-            <p class="mt-3 leading-relaxed text-gray-600 dark:text-dark-200">{{ t('brandHome.facts.routing.desc') }}</p>
+            <h3 class="mt-6 text-2xl font-bold">{{ t('brandHome.facts.formats.title') }}</h3>
+            <p class="mt-3 leading-relaxed text-gray-600 dark:text-dark-200">{{ t('brandHome.facts.formats.desc') }}</p>
           </article>
           <article>
             <div class="flex h-40 items-end gap-4" aria-hidden="true">
@@ -177,7 +188,9 @@
       <section class="bg-amber-400 text-dark-950">
         <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 py-16 sm:px-10 lg:flex-row lg:items-center lg:py-20">
           <h2 class="font-display text-4xl font-black leading-tight tracking-tight sm:text-6xl">{{ t('brandHome.closing') }}</h2>
-          <router-link to="/arena" class="btn btn-lg shrink-0 bg-dark-950 text-white hover:bg-dark-800">{{ t('brandHome.tryArena') }}</router-link>
+          <router-link :to="entryPath" class="btn btn-lg shrink-0 bg-dark-950 text-white hover:bg-dark-800">
+            {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
+          </router-link>
         </div>
       </section>
     </main>
@@ -194,7 +207,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { buildGatewayUrl } from '@/api/url'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
@@ -223,60 +236,24 @@ const entryPath = computed(() => (props.isAuthenticated ? props.dashboardPath : 
 const year = new Date().getFullYear()
 const step = ref(0)
 
-const demoOptions = computed(() =>
-  (['a', 'b'] as const).map((key) => ({
-    label: t(`brandHome.demo.${key}.label`),
-    answer: t(`brandHome.demo.${key}.answer`),
-    style: t(`brandHome.demo.${key}.style`)
-  }))
-)
-
-// 两个回答以不同速度同时“作答”，滚动到可见时开始
-const TYPING_CHARS_PER_SECOND = [26, 19]
-const stage = ref<HTMLElement | null>(null)
-const picked = ref<number | null>(null)
-const typed = ref([0, 0])
-let typingFrame = 0
-let stageObserver: IntersectionObserver | null = null
-
-function finishTyping() {
-  cancelAnimationFrame(typingFrame)
-  typed.value = [Infinity, Infinity]
+const stepsSection = ref<HTMLElement | null>(null)
+function showSteps() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  stepsSection.value?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
 }
 
-function startTyping() {
-  const speedup = demoOptions.value[0].answer.length > 80 ? 2.4 : 1
-  const startedAt = performance.now()
-  const tick = (now: number) => {
-    const seconds = (now - startedAt) / 1000
-    typed.value = TYPING_CHARS_PER_SECOND.map((rate) => Math.floor(seconds * rate * speedup))
-    if (demoOptions.value.every((option, index) => typed.value[index] >= option.answer.length)) finishTyping()
-    else typingFrame = requestAnimationFrame(tick)
-  }
-  typingFrame = requestAnimationFrame(tick)
-}
-
-function pick(index: number) {
-  finishTyping()
-  picked.value = index
-}
-
-onMounted(() => {
-  if (!stage.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    finishTyping()
-    return
-  }
-  stageObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return
-    stageObserver?.disconnect()
-    if (picked.value === null) startTyping()
-  }, { threshold: 0.35 })
-  stageObserver.observe(stage.value)
+// 请求走第一个在线的账号；三条线的终点对齐右侧三行
+const ROUTES = ['M0 150C55 150 45 48 100 48', 'M0 150H100', 'M0 150C55 150 45 252 100 252']
+const offline = ref([false, false, false])
+const activeAccount = computed(() => offline.value.indexOf(false))
+const failoverHint = computed(() => {
+  if (activeAccount.value < 0) return t('brandHome.failover.allDown')
+  return offline.value.some(Boolean) ? t('brandHome.failover.switched') : t('brandHome.failover.hint')
 })
-onBeforeUnmount(() => {
-  cancelAnimationFrame(typingFrame)
-  stageObserver?.disconnect()
-})
+function accountState(index: number) {
+  if (offline.value[index]) return t('brandHome.failover.offline')
+  return t(index === activeAccount.value ? 'brandHome.failover.active' : 'brandHome.failover.standby')
+}
 
 const baseUrl = buildGatewayUrl('/v1')
 const steps = computed(() => [
@@ -298,15 +275,15 @@ client = OpenAI(
 )`
   },
   {
-    title: t('brandHome.steps.compare.title'),
-    desc: t('brandHome.steps.compare.desc'),
+    title: t('brandHome.steps.call.title'),
+    desc: t('brandHome.steps.call.desc'),
     caption: 'curl',
     code: `curl ${baseUrl}/chat/completions \\
   -H "Authorization: Bearer $API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "model": "${t('brandHome.steps.compare.model')}",
-    "messages": [{"role": "user", "content": "${t('brandHome.steps.compare.message')}"}]
+    "model": "${t('brandHome.steps.call.model')}",
+    "messages": [{"role": "user", "content": "${t('brandHome.steps.call.message')}"}]
   }'`
   }
 ])
@@ -316,7 +293,9 @@ client = OpenAI(
 .hero-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.06em;
+  /* 给 y、g 的下伸部分留出空间，再用负边距抵消，不改变行距 */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.18em;
 }
 .hero-line > span {
   display: block;
@@ -326,20 +305,14 @@ client = OpenAI(
 .silk-fade {
   mask-image: radial-gradient(closest-side, #000 62%, transparent);
 }
-.reroute {
-  stroke-dasharray: 340;
-  animation: reroute 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.route-active {
+  stroke-dasharray: 14 12;
+  animation: route-flow 0.9s linear infinite;
 }
 @keyframes hero-rise { from { transform: translateY(105%); } }
 @keyframes hero-fade { from { opacity: 0; } }
-@keyframes reroute {
-  0% { stroke-dashoffset: 340; }
-  45%, 100% { stroke-dashoffset: 0; }
-}
+@keyframes route-flow { to { stroke-dashoffset: -26; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-line > span, .hero-fade, .silk-fade {
-  mask-image: radial-gradient(closest-side, #000 62%, transparent);
-}
-.reroute { animation: none; }
+  .hero-line > span, .hero-fade, .route-active { animation: none; }
 }
 </style>

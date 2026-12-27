@@ -177,7 +177,7 @@ release:
   name_template: "小小科技 {{.Version}}"
   # 完全使用 tag 消息作为 release 内容（通过环境变量传入）
   header: |
-    > 先盲测，再选模型的 AI API 网关。基于 Sub2API 修改（LGPL-3.0）
+    > 一个密钥接入多家模型的 AI API 网关。基于 Sub2API 修改（LGPL-3.0）
 
     {{ .Env.TAG_MESSAGE }}
 

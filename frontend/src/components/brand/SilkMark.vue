@@ -119,7 +119,7 @@ function start(element: HTMLElement, surface: HTMLCanvasElement): (() => void) |
   let visible = true
 
   const placement = () => {
-    const narrow = surface.width < surface.height * 1.25
+    const narrow = surface.width < surface.height * 1.4
     return (narrow && props.narrowPlacement) || props.placement
   }
 

@@ -1,7 +1,5 @@
 export default {
   dashboard: {
-    compareModels: '模型竞技场',
-    compareModelsDesc: '同题对比，盲测选模型',
     title: '仪表盘',
     welcomeMessage: '欢迎回来！这是您账户的概览。',
     balance: '余额',
@@ -1048,6 +1046,8 @@ export default {
   errors: {
     somethingWentWrong: '出错了',
     pageNotFound: '页面未找到',
+    pageNotFoundDesc: '地址可能写错了，或者这个页面已经移除。',
+    goBack: '返回上一页',
     unauthorized: '未授权',
     forbidden: '禁止访问',
     serverError: '服务器错误',

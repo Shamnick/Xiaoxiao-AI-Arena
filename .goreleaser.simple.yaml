@@ -69,7 +69,7 @@ release:
   # 跳过上传二进制包
   skip_upload: true
   header: |
-    > 先盲测，再选模型的 AI API 网关。基于 Sub2API 修改（LGPL-3.0）
+    > 一个密钥接入多家模型的 AI API 网关。基于 Sub2API 修改（LGPL-3.0）
     > ⚡ Simple Release: 仅包含 x86_64 GHCR 镜像
 
     {{ .Env.TAG_MESSAGE }}

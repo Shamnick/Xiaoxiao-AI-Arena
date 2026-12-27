@@ -559,7 +559,8 @@
   }
 
   .sidebar-nav {
-    @apply flex-1 overflow-y-auto px-3 py-4;
+    @apply flex-1 overflow-y-auto px-3 pb-8 pt-4;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
   }
 
   .sidebar-link {
@@ -607,8 +608,8 @@
   }
 
   .empty-state-icon {
-    @apply mb-4 h-16 w-16;
-    @apply text-gray-300 dark:text-dark-600;
+    @apply h-12 w-12;
+    @apply text-primary-300 dark:text-dark-500;
   }
 
   .empty-state-title {

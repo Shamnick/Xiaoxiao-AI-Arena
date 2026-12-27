@@ -164,7 +164,6 @@ export default {
 
   // Navigation
   nav: {
-    arena: '模型竞技场',
     sections: {
       workspace: '工作台',
       service: '用量与服务',

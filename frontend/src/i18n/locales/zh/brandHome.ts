@@ -1,38 +1,32 @@
 export default {
   brandHome: {
-    titleLine1: '先盲测，',
-    titleLine2: '再选模型。',
-    lead: '让多个模型回答同一个问题，挑出你更喜欢的，再用一个密钥把它接进你的工具。',
-    tryArena: '进入竞技场',
+    titleLine1: '一个密钥，',
+    titleLine2: '多家模型。',
+    lead: '把多家 AI 模型接进你常用的工具，只需要改一个地址。每次调用都有账，账号出错自动切换。',
+    howTo: '怎么接入',
     basedOn: '基于 {name} 修改（LGPL-3.0）',
-    closing: '同一个问题，多问几个模型。',
-    demo: {
-      title: '哪个回答更好？',
-      note: '玩法示例',
-      prompt: '怎么跟 6 岁的孩子解释“利息”？',
-      hint: '选一个，看看两种回答的差别。',
-      picked: '你选了它',
-      after: '在竞技场里，投票后会揭晓模型名称、用时和实际扣费。',
-      a: {
-        label: '回答 A',
-        answer: '你把 10 颗糖借给小明，他明天还你 11 颗。多出来的那颗，就是谢谢你愿意等的利息。',
-        style: '用孩子熟悉的东西打比方'
-      },
-      b: {
-        label: '回答 B',
-        answer: '利息是使用别人的钱所付出的报酬，通常按本金、利率和时间计算。',
-        style: '定义准确，但更适合大人'
-      }
+    closing: '改一个地址，现在开始。',
+    failover: {
+      title: '一个账号出错，\n请求自己换条路。',
+      desc: '同一分组里放几个账号，其中一个不可用时，请求会换到下一个重试，你的工具不用改任何设置。',
+      request: '你的请求',
+      account: '账号 {name}',
+      active: '正在处理请求',
+      standby: '随时接手',
+      offline: '已断开，点击恢复',
+      hint: '点一下正在工作的账号，把它断开试试。',
+      switched: '请求已经换到可用的账号。点击断开的账号可以恢复它。',
+      allDown: '三个账号都断开了，这时请求才会报错。点击任意账号恢复。'
     },
     steps: {
       title: '三笔写成一个“小”，\n三步用上模型',
       key: { title: '创建密钥', desc: '在控制台生成密钥，可以单独设置额度和有效期。', caption: '保存到环境变量' },
       connect: { title: '替换接口地址', desc: '兼容 OpenAI 接口格式的工具，改一下地址就能用。' },
-      compare: { title: '指定模型', desc: '换模型只改一个参数，不确定就先去竞技场比一比。', model: '模型名称', message: '你好' }
+      call: { title: '指定模型', desc: '想换模型，只改这一个参数。', model: '模型名称', message: '你好' }
     },
     facts: {
       billing: { title: '每次调用都有账', desc: '模型、用量和扣费逐条可查，知道钱花在哪里。' },
-      routing: { title: '上游故障自动切换', desc: '同一分组有多个可用账号时，请求会自动换到其他账号重试。' },
+      formats: { title: '常用工具直接接入', desc: '支持 OpenAI 和 Anthropic 接口格式，Claude Code、Codex 和 Gemini CLI 都能用。' },
       control: { title: '额度由你控制', desc: '给每个密钥设置上限，用完即停，不影响其他密钥。' }
     }
   }

@@ -7,7 +7,6 @@ import channelMonitorV2 from './channelMonitorV2'
 import batchImage from './batchImage'
 import admin from './admin'
 import misc from './misc'
-import arena from './arena'
 import brandHome from './brandHome'
 
 export default {
@@ -20,6 +19,5 @@ export default {
   ...batchImage,
   admin,
   ...misc,
-  ...arena,
   ...brandHome,
 }
