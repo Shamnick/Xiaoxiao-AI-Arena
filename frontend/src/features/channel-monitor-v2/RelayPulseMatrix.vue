@@ -580,8 +580,8 @@ function formatBucketRange(value: string) {
   white-space: nowrap;
 }
 :global(.dark .pulse-tooltip) {
-  border-color: #3b3466;
-  background: #262149;
+  border-color: #22304f;
+  background: #101c36;
   color: #efedfa;
 }
 .pulse-tooltip-line {
@@ -627,8 +627,8 @@ function formatBucketRange(value: string) {
   white-space: nowrap;
 }
 :global(.dark .matrix-floating-tooltip) {
-  border-color: #3b3466;
-  background: #262149;
+  border-color: #22304f;
+  background: #101c36;
   color: #efedfa;
 }
 .matrix-floating-tooltip-line {

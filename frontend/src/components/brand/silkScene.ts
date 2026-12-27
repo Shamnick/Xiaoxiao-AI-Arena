@@ -3,6 +3,7 @@
  * 坐标约定：屏幕空间以画布中心为原点，纵向 -1~1，横向乘以宽高比，因此各方向比例一致。
  */
 import { buildSilkGeometry, FLOATS_PER_VERTEX } from './silkGeometry'
+import { buildNetworkGeometry, NODE_FLOATS } from './networkGeometry'
 
 export const SHAPE = { knot: 0, route: 1, ring: 2 } as const
 export type Shape = (typeof SHAPE)[keyof typeof SHAPE]
@@ -17,13 +18,15 @@ export interface SilkState {
   mix: number
   placeFrom: Placement
   placeTo: Placement
-  /** 三股各自是否点亮为琥珀色 */
+  /** 三股各自是否点亮为亮青色 */
   active: [number, number, number]
   /** 数据流：起点、终点横坐标、三个终点纵坐标（均为 NDC），以及当前接收请求的序号（-1 表示没有） */
   route: { x: number; y: number; endX: number; ends: [number, number, number]; online: [boolean, boolean, boolean]; target: number }
   ringTilt: number
   flow: number
   intensity: number
+  /** 背景粒子网络：亮度（0 为不画）、中心、半高和随滚动增加的转角 */
+  network: { intensity: number; place: Placement; turn: number }
 }
 
 export interface SilkScene {
@@ -48,9 +51,9 @@ const float EYE = 4.0;
 const float TURN = 6.2831853;
 // 三叶结第一个下穿点的参数；其余两个各隔三分之一圈
 const float UNDER = 0.27053;
-const vec3 BLUE = vec3(0.10, 0.22, 1.0);
-const vec3 VIOLET = vec3(0.50, 0.24, 1.0);
-const vec3 ROSE = vec3(1.0, 0.34, 0.72);
+const vec3 BLUE = vec3(0.0, 0.68, 1.0);
+const vec3 VIOLET = vec3(0.34, 0.28, 1.0);
+const vec3 ROSE = vec3(1.0, 0.13, 0.82);
 
 vec2 project(vec3 p, vec4 place, out float depth) {
   float k = EYE / max(EYE - p.z, 1.1);
@@ -59,7 +62,7 @@ vec2 project(vec3 p, vec4 place, out float depth) {
 }
 float pick(vec3 v, float i) { return i < 0.5 ? v.x : (i < 1.5 ? v.y : v.z); }
 
-// 每种形态返回 xy = 屏幕位置，z = 亮度，w = 琥珀色比例
+// 每种形态返回 xy = 屏幕位置，z = 亮度，w = 点亮比例
 vec3 knotAt(float a) {
   return vec3(sin(a) + 2.0 * sin(2.0 * a), 2.0 * cos(2.0 * a) - cos(a), -1.15 * sin(3.0 * a)) / 3.0;
 }
@@ -185,10 +188,10 @@ void main() {
   vec3 cool = mix(VIOLET, BLUE, smoothstep(-0.25, 0.85, side + (fract(seed * 3.7) - 0.5) * 0.5));
   cool = mix(cool, ROSE, lit * 0.5);
   r.z *= 0.42 + lit * 1.15 + gloss * 3.2;
-  vec3 amber = mix(vec3(1.0, 0.50, 0.06), vec3(1.0, 0.82, 0.38), seed);
+  vec3 hot = mix(vec3(0.02, 0.62, 0.95), vec3(0.45, 0.95, 1.0), seed);
   float packet = pow(fract(t * 2.4 - uPhase * (0.7 + seed * 0.6) + seed * 7.0), 30.0);
-  vec3 color = mix(cool, amber, r.w) * r.z;
-  color += mix(vec3(1.0, 0.78, 0.55), amber, 0.6) * packet * r.z * 3.4;
+  vec3 color = mix(cool, hot, r.w) * r.z;
+  color += mix(vec3(1.0, 0.72, 1.0), hot, 0.6) * packet * r.z * 3.4;
   color += mix(cool, vec3(1.0), 0.5) * r.z * (front * 5.0 + near * 1.6);
   vColor = color * uIntensity;
 }`
@@ -196,6 +199,49 @@ void main() {
 const FRAGMENT = `#version 300 es
 precision highp float; in vec3 vColor; out vec4 outColor;
 void main() { outColor = vec4(vColor, max(vColor.r, max(vColor.g, vColor.b))); }`
+
+// 粒子网络与光丝画进同一张缓冲，因此共用光晕、指针和涟漪
+const NETWORK_VERTEX = `#version 300 es
+in vec4 aNode; in float aEnd;
+uniform float uAspect; uniform float uTime; uniform float uIntensity; uniform float uPoint;
+uniform vec3 uPlace; uniform vec2 uTurn; uniform vec3 uPointer; uniform vec4 uShock;
+out vec3 vColor; out float vEnd; out float vSeed;
+void main() {
+  vec3 p = aNode.xyz + 0.035 * sin(uTime * 0.6 + aNode.www * vec3(40.0, 61.0, 83.0));
+  float cy = cos(uTurn.x); float sy = sin(uTurn.x);
+  p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
+  float cx = cos(uTurn.y); float sx = sin(uTurn.y);
+  p = vec3(p.x, p.y * cx - p.z * sx, p.z * cx + p.y * sx);
+  float depth = clamp(0.5 + p.z * 0.42, 0.0, 1.0);
+  vec2 at = p.xy * (3.4 / (3.4 - p.z)) * uPlace.z + vec2(uPlace.x * uAspect, uPlace.y);
+
+  vec2 away = at - uPointer.xy;
+  float near = exp(-dot(away, away) * 9.0) * uPointer.z;
+  vec2 wave = at - uShock.xy;
+  float front = exp(-pow((length(wave) - uShock.z) * 5.0, 2.0)) * uShock.w;
+  at += normalize(wave + 0.0001) * front * 0.05;
+
+  gl_Position = vec4(at.x / uAspect, at.y, 0.0, 1.0);
+  gl_PointSize = uPoint * mix(0.6, 1.5, depth) * (1.0 + near * 0.9 + front);
+  vec3 hue = fract(aNode.w * 13.7) > 0.78 ? vec3(1.0, 0.12, 0.90) : vec3(0.05, 0.72, 1.0);
+  vColor = mix(hue, vec3(1.0), 0.25 * near) * mix(0.16, 1.0, depth) * (1.0 + near * 5.0 + front * 7.0) * uIntensity;
+  vEnd = aEnd; vSeed = aNode.w;
+}`
+
+const NETWORK_FRAGMENT = `#version 300 es
+precision highp float;
+in vec3 vColor; in float vEnd; in float vSeed; out vec4 outColor;
+uniform bool uDots; uniform float uTime;
+void main() {
+  float light;
+  if (uDots) {
+    float r = length(gl_PointCoord - 0.5) * 2.0;
+    light = smoothstep(0.42, 0.18, r) * 1.7 + pow(max(0.0, 1.0 - r), 3.0) * 0.5;
+  } else {
+    light = 0.17 + 1.5 * pow(max(0.0, 1.0 - abs(vEnd - fract(uTime * 0.22 + vSeed * 0.4) * 1.6 + 0.3) * 7.0), 2.0) * step(0.55, fract(vSeed * 29.0));
+  }
+  outColor = vec4(vColor * light, 1.0);
+}`
 
 const SCREEN_VERTEX = `#version 300 es
 out vec2 vUv;
@@ -271,7 +317,8 @@ export function defaultSilkState(): SilkState {
     route: { x: -1.2, y: 0, endX: 0.2, ends: [0.4, 0, -0.4], online: [true, true, true], target: 0 },
     ringTilt: 0.55,
     flow: 1,
-    intensity: 1
+    intensity: 1,
+    network: { intensity: 1, place: { x: 0, y: 0, scale: 0.95 }, turn: 0 }
   }
 }
 
@@ -287,10 +334,11 @@ export function createSilkScene(
 ): SilkScene | null {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' })
   const program = gl && link(gl, VERTEX, FRAGMENT)
+  const net = gl && link(gl, NETWORK_VERTEX, NETWORK_FRAGMENT)
   const blur = gl && link(gl, SCREEN_VERTEX, BLUR)
   const shrink = gl && link(gl, SCREEN_VERTEX, SHRINK)
   const compose = gl && link(gl, SCREEN_VERTEX, COMPOSE)
-  if (!gl || !program || !blur || !shrink || !compose) return null
+  if (!gl || !program || !net || !blur || !shrink || !compose) return null
 
   const compact = window.innerWidth < 768
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -312,11 +360,27 @@ export function createSilkScene(
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, FLOATS_PER_VERTEX * 4, offset * 4)
     offset += size
   }
+  const { points, lines } = buildNetworkGeometry(compact ? 170 : 360)
+  const meshes = [lines, points].map((data) => {
+    const array = gl.createVertexArray()
+    gl.bindVertexArray(array)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    for (const [name, size, start] of [['aNode', 4, 0], ['aEnd', 1, 4]] as const) {
+      const location = gl.getAttribLocation(net, name)
+      gl.enableVertexAttribArray(location)
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, NODE_FLOATS * 4, start * 4)
+    }
+    return { array, count: data.length / NODE_FLOATS }
+  })
   const emptyVao = gl.createVertexArray()
 
   const u = uniforms(gl, program, [
     'uAspect', 'uTime', 'uPhase', 'uFocus', 'uIntensity', 'uFrom', 'uTo', 'uMix', 'uTilt', 'uPlaceFrom', 'uPlaceTo',
     'uRotation', 'uActive', 'uPointer', 'uShock', 'uRoute', 'uRouteEnds', 'uRouteOnline'
+  ] as const)
+  const n = uniforms(gl, net, [
+    'uAspect', 'uTime', 'uIntensity', 'uPoint', 'uPlace', 'uTurn', 'uPointer', 'uShock', 'uDots'
   ] as const)
   const b = uniforms(gl, blur, ['uStep'] as const)
   const d = uniforms(gl, shrink, ['uStep'] as const)
@@ -437,13 +501,31 @@ export function createSilkScene(
     gl!.uniform3f(u.uRouteOnline, online[0], online[1], online[2])
 
     // 线宽固定为 1 个物理像素，高分屏上覆盖面积更小，按像素密度补偿亮度
-    gl!.uniform1f(u.uIntensity, (state.intensity * canvas.width) / Math.max(1, canvas.clientWidth))
+    const density = canvas.width / Math.max(1, canvas.clientWidth)
+    gl!.uniform1f(u.uIntensity, state.intensity * density)
 
     const { width, height } = canvas
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, multisampled.buffer)
     gl!.viewport(0, 0, width, height)
     gl!.clear(gl!.COLOR_BUFFER_BIT)
     gl!.drawElements(gl!.LINES, drawCount, gl!.UNSIGNED_INT, 0)
+    if (state.network.intensity > 0) {
+      const { intensity, place: at, turn } = state.network
+      gl!.useProgram(net)
+      gl!.uniform1f(n.uAspect, aspect)
+      gl!.uniform1f(n.uTime, time)
+      gl!.uniform3f(n.uPlace, at.x, at.y, at.scale)
+      gl!.uniform2f(n.uTurn, time * 0.05 + turn + rotation.x * 0.4, 0.22 + rotation.y * 0.6)
+      gl!.uniform3f(n.uPointer, pointer.x, pointer.y, pointer.force)
+      gl!.uniform4f(n.uShock, shock.x, shock.y, shock.radius, shock.force)
+      gl!.uniform1f(n.uPoint, 9 * density)
+      meshes.forEach(({ array, count }, index) => {
+        gl!.uniform1i(n.uDots, index)
+        gl!.uniform1f(n.uIntensity, intensity * (index ? 1 : density))
+        gl!.bindVertexArray(array)
+        gl!.drawArrays(index ? gl!.POINTS : gl!.LINES, 0, count)
+      })
+    }
     gl!.bindFramebuffer(gl!.READ_FRAMEBUFFER, multisampled.buffer)
     gl!.bindFramebuffer(gl!.DRAW_FRAMEBUFFER, silk.buffer)
     gl!.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl!.COLOR_BUFFER_BIT, gl!.NEAREST)

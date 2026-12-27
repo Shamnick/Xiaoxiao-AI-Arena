@@ -19,7 +19,7 @@
       <div class="sidebar-brand" :class="{ 'sidebar-brand-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">
         <router-link
           :to="homePath"
-          class="sidebar-brand-title text-lg font-bold text-gray-900 transition-colors hover:text-primary-600 dark:text-white dark:hover:text-primary-400"
+          class="sidebar-brand-title text-neon text-lg font-bold"
           @click="handleMenuItemClick(homePath)"
         >
           {{ siteName }}
@@ -1108,7 +1108,7 @@ onBeforeUnmount(() => {
   right: 0.75rem;
   top: 50%;
   height: 1px;
-  background: #262149;
+  background: #101c36;
   opacity: 0;
   transform: translateY(-50%);
   transition: opacity 0.18s ease;

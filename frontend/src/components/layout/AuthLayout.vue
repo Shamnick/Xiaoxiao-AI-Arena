@@ -1,17 +1,20 @@
 <template>
   <!-- 登录相关页面固定为夜色：光丝铺满整屏，表单浮在右侧 -->
-  <div class="dark relative grid min-h-screen overflow-hidden bg-dark-950 text-white lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+  <div class="nebula dark relative grid min-h-screen overflow-hidden bg-dark-950 text-white lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
     <SilkMark class="!absolute inset-0" :placement="{ x: -0.3, y: 0.2, scale: 0.56 }" :narrow-placement="{ x: 0.1, y: 0.86, scale: 0.3 }" />
     <aside class="relative hidden flex-col justify-between p-12 lg:flex">
-      <router-link to="/home" class="relative text-lg font-semibold">{{ siteName }}</router-link>
+      <router-link to="/home" class="relative flex items-center gap-3">
+        <img :src="siteLogo || '/logo.svg'" alt="" class="h-11 w-11 rounded-xl object-contain shadow-glow" />
+        <span class="text-neon text-xl font-bold">{{ siteName }}</span>
+      </router-link>
       <div class="relative">
-        <p class="font-display text-5xl font-black !leading-[1.18] tracking-tight xl:text-6xl">{{ t('brandHome.titleLine1') }}<br />{{ t('brandHome.titleLine2') }}</p>
+        <p class="font-display text-5xl font-black !leading-[1.18] tracking-tight xl:text-6xl">{{ t('brandHome.titleLine1') }}<br /><span class="text-neon">{{ t('brandHome.titleLine2') }}</span></p>
         <p class="mt-5 max-w-md leading-relaxed text-dark-200">{{ t('brandHome.lead') }}</p>
       </div>
     </aside>
 
     <main class="relative flex min-w-0 items-center justify-center px-5 py-10 sm:px-8">
-      <div class="w-full max-w-md rounded-3xl bg-dark-900/90 p-6 sm:p-9">
+      <div class="w-full max-w-md rounded-3xl border border-primary-400/30 bg-dark-900/85 p-6 shadow-[0_0_70px_rgba(34,211,238,0.16)] backdrop-blur-xl sm:p-9">
         <div class="mb-8 flex min-h-12 items-center gap-3">
           <!-- Custom Logo or Default Logo -->
           <template v-if="settingsLoaded">

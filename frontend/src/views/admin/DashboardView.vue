@@ -8,7 +8,7 @@
 
       <template v-else-if="stats">
         <!-- 今日总览：光丝流速随当前 RPM 变化 -->
-        <section class="relative overflow-hidden rounded-3xl bg-dark-950 text-white dark:border dark:border-dark-800">
+        <section class="relative overflow-hidden nebula rounded-3xl bg-dark-950 text-white dark:border dark:border-primary-400/25">
           <SilkMark
             class="!absolute inset-0"
             :flow="silkFlow"
@@ -17,7 +17,7 @@
           />
           <div class="relative p-6 sm:p-8">
             <p class="text-sm text-dark-200">{{ t('admin.dashboard.billedToday') }}</p>
-            <p class="mt-2 break-all font-display text-5xl font-black !leading-none tracking-tight text-amber-300 sm:text-7xl">
+            <p class="mt-2 break-all font-display text-5xl font-black !leading-none tracking-tight text-neon-figure sm:text-7xl">
               {{ signedCost(stats.today_actual_cost) }}
             </p>
             <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
@@ -27,8 +27,8 @@
               </div>
             </dl>
           </div>
-          <dl class="relative grid grid-cols-2 gap-px border-t border-dark-800/80 bg-dark-800/60 lg:grid-cols-4">
-            <div v-for="item in load" :key="item.label" class="bg-dark-950/80 px-6 py-4 sm:px-8">
+          <dl class="relative grid grid-cols-2 gap-px border-t border-primary-400/20 bg-primary-400/15 lg:grid-cols-4">
+            <div v-for="item in load" :key="item.label" class="bg-dark-950/90 px-6 py-4 sm:px-8">
               <dt class="text-xs text-dark-300">{{ item.label }}</dt>
               <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ item.value }}</dd>
             </div>
@@ -55,8 +55,11 @@
 
           <section class="card flex flex-col justify-between gap-6 p-6">
             <dl class="grid grid-cols-2 gap-x-6 gap-y-7">
-              <div v-for="item in totals" :key="item.label" class="min-w-0">
-                <dt class="text-sm text-gray-500 dark:text-dark-300">{{ item.label }}</dt>
+              <div v-for="item in totals" :key="item.label" class="relative min-w-0 sm:pl-14">
+                <dt class="text-sm text-gray-500 dark:text-dark-300">
+                  <span class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl sm:absolute sm:left-0 sm:top-0.5 sm:mb-0" :class="item.tone" aria-hidden="true"><Icon :name="item.icon" size="md" /></span>
+                  {{ item.label }}
+                </dt>
                 <dd class="mt-1 text-3xl font-bold tabular-nums tracking-tight text-gray-900 dark:text-white">{{ item.value }}</dd>
                 <dd class="mt-1 text-xs text-gray-500 dark:text-dark-300">{{ item.detail }}</dd>
               </div>
@@ -457,14 +460,15 @@ const accountStatus = computed(() => {
   ]
 })
 
+const TONES = ['bg-primary-100 text-primary-700 dark:bg-primary-400/15 dark:text-primary-300', 'bg-neon-300/25 text-neon-700 dark:bg-neon-500/15 dark:text-neon-300']
 const totals = computed(() => {
   const s = stats.value!
   const total = (value: string) => `${t('common.total')} ${value}`
   return [
-    { label: t('admin.dashboard.todayRequests'), value: formatNumber(s.today_requests), detail: total(formatNumber(s.total_requests)) },
-    { label: t('admin.dashboard.todayTokens'), value: formatTokens(s.today_tokens), detail: `${total(formatTokens(s.total_tokens))} · ${t('admin.dashboard.actual')} $${formatCost(s.total_actual_cost)}` },
-    { label: t('admin.dashboard.newUsersToday'), value: formatNumber(s.today_new_users), detail: total(formatNumber(s.total_users)) },
-    { label: t('admin.dashboard.activeApiKeys'), value: formatNumber(s.active_api_keys), detail: total(formatNumber(s.total_api_keys)) }
+    { label: t('admin.dashboard.todayRequests'), icon: 'chart' as const, tone: TONES[0], value: formatNumber(s.today_requests), detail: total(formatNumber(s.total_requests)) },
+    { label: t('admin.dashboard.todayTokens'), icon: 'cpu' as const, tone: TONES[1], value: formatTokens(s.today_tokens), detail: `${total(formatTokens(s.total_tokens))} · ${t('admin.dashboard.actual')} $${formatCost(s.total_actual_cost)}` },
+    { label: t('admin.dashboard.newUsersToday'), icon: 'userPlus' as const, tone: TONES[0], value: formatNumber(s.today_new_users), detail: total(formatNumber(s.total_users)) },
+    { label: t('admin.dashboard.activeApiKeys'), icon: 'key' as const, tone: TONES[1], value: formatNumber(s.active_api_keys), detail: total(formatNumber(s.total_api_keys)) }
   ]
 })
 

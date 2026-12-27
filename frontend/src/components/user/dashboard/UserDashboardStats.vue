@@ -1,11 +1,11 @@
 <template>
   <section class="grid gap-4" :class="!isSimple && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'">
     <!-- 余额 -->
-    <div v-if="!isSimple" class="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-dark-800">
-      <SilkMark class="!absolute inset-0" :placement="{ x: 0.62, y: 0.3, scale: 0.42 }" />
+    <div v-if="!isSimple" class="relative flex flex-col justify-between overflow-hidden nebula rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-primary-400/25">
+      <SilkMark class="!absolute inset-0" :network="0.45" :placement="{ x: 0.62, y: 0.3, scale: 0.42 }" />
       <div class="relative">
         <p class="text-sm text-dark-200">{{ t('dashboard.balance') }}</p>
-        <p class="mt-2 break-all font-display text-5xl font-black tracking-tight text-amber-300">${{ formatBalance(balance) }}</p>
+        <p class="mt-2 break-all font-display text-5xl font-black tracking-tight text-neon-figure">${{ formatBalance(balance) }}</p>
       </div>
       <dl class="relative mt-8 space-y-2 text-sm">
         <div class="flex justify-between gap-4">
@@ -27,8 +27,11 @@
 
     <!-- 用量 -->
     <dl class="card grid grid-cols-2 gap-x-6 gap-y-7 p-6 sm:grid-cols-3">
-      <div v-for="item in summary" :key="item.label" class="min-w-0">
-        <dt class="text-sm text-gray-500 dark:text-dark-300">{{ item.label }}</dt>
+      <div v-for="(item, index) in summary" :key="item.label" class="relative min-w-0 sm:pl-14">
+        <dt class="text-sm text-gray-500 dark:text-dark-300">
+          <span class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl sm:absolute sm:left-0 sm:top-0.5 sm:mb-0" :class="index % 2 ? 'bg-neon-300/25 text-neon-700 dark:bg-neon-500/15 dark:text-neon-300' : 'bg-primary-100 text-primary-700 dark:bg-primary-400/15 dark:text-primary-300'" aria-hidden="true"><Icon :name="item.icon" size="md" /></span>
+          {{ item.label }}
+        </dt>
         <dd class="mt-1 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">{{ item.value }}</dd>
         <dd class="mt-1 text-xs leading-relaxed text-gray-500 dark:text-dark-300">{{ item.detail }}</dd>
       </div>
@@ -133,6 +136,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { PlatformDashboardStats, UserDashboardStats as UserStatsType } from '@/api/usage'
 import type { PlatformQuotaItem } from '@/types'
+import Icon from '@/components/icons/Icon.vue'
 
 interface FusedPlatformCard {
   platform: string
@@ -158,20 +162,20 @@ const tokenDetail = (input: number, output: number, cache: number) =>
 const summary = computed(() => {
   const s = props.stats
   return [
-    { label: t('dashboard.todayRequests'), value: formatNumber(s?.today_requests || 0), detail: `${t('common.total')} ${formatNumber(s?.total_requests || 0)}` },
+    { icon: 'chart' as const, label: t('dashboard.todayRequests'), value: formatNumber(s?.today_requests || 0), detail: `${t('common.total')} ${formatNumber(s?.total_requests || 0)}` },
     {
-      label: t('dashboard.todayTokens'),
+      icon: 'cpu' as const, label: t('dashboard.todayTokens'),
       value: formatTokens(s?.today_tokens || 0),
       detail: tokenDetail(s?.today_input_tokens || 0, s?.today_output_tokens || 0, (s?.today_cache_creation_tokens || 0) + (s?.today_cache_read_tokens || 0))
     },
     {
-      label: t('dashboard.totalTokens'),
+      icon: 'database' as const, label: t('dashboard.totalTokens'),
       value: formatTokens(s?.total_tokens || 0),
       detail: tokenDetail(s?.total_input_tokens || 0, s?.total_output_tokens || 0, (s?.total_cache_creation_tokens || 0) + (s?.total_cache_read_tokens || 0))
     },
-    { label: t('dashboard.apiKeys'), value: formatNumber(s?.total_api_keys || 0), detail: `${s?.active_api_keys || 0} ${t('common.active')}` },
-    { label: t('dashboard.performance'), value: `${formatTokens(s?.rpm || 0)} RPM`, detail: `${formatTokens(s?.tpm || 0)} TPM` },
-    { label: t('dashboard.avgResponse'), value: formatDuration(s?.average_duration_ms || 0), detail: t('dashboard.averageTime') }
+    { icon: 'key' as const, label: t('dashboard.apiKeys'), value: formatNumber(s?.total_api_keys || 0), detail: `${s?.active_api_keys || 0} ${t('common.active')}` },
+    { icon: 'bolt' as const, label: t('dashboard.performance'), value: `${formatTokens(s?.rpm || 0)} RPM`, detail: `${formatTokens(s?.tpm || 0)} TPM` },
+    { icon: 'clock' as const, label: t('dashboard.avgResponse'), value: formatDuration(s?.average_duration_ms || 0), detail: t('dashboard.averageTime') }
   ]
 })
 

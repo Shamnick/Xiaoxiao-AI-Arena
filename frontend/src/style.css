@@ -95,7 +95,56 @@
 
   .btn-primary {
     @apply bg-primary-700 text-white hover:bg-primary-800;
-    @apply dark:bg-primary-600 dark:hover:bg-primary-500;
+    @apply dark:bg-primary-400 dark:bg-gradient-to-br dark:from-primary-400 dark:to-primary-300 dark:font-semibold dark:text-dark-950;
+    @apply dark:hover:bg-primary-300 dark:hover:shadow-glow;
+  }
+
+  /* 品牌页面三种主按钮：实心青、描边青、品红渐变 */
+  .btn-neon {
+    @apply bg-gradient-to-br from-primary-400 to-primary-300 font-semibold text-dark-950;
+    @apply hover:-translate-y-0.5 focus-visible:ring-offset-dark-950;
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.42);
+  }
+  .btn-neon:hover {
+    box-shadow: 0 0 38px rgba(34, 211, 238, 0.7);
+  }
+
+  .btn-neon-line {
+    @apply border border-primary-400/50 bg-dark-950/60 font-semibold text-primary-300;
+    @apply hover:-translate-y-0.5 hover:border-primary-300 hover:bg-primary-400/10 hover:text-white focus-visible:ring-offset-dark-950;
+  }
+
+  .btn-neon-hot {
+    @apply font-semibold text-white hover:-translate-y-0.5 focus-visible:ring-offset-dark-950;
+    background: linear-gradient(110deg, #c21bd6, #7c3aed, #c21bd6) 0 0 / 220% 100%;
+    box-shadow: 0 0 24px rgba(194, 27, 214, 0.42);
+    transition: background-position 0.5s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .btn-neon-hot:hover {
+    background-position: 100% 0;
+    box-shadow: 0 0 38px rgba(194, 27, 214, 0.7);
+  }
+
+  /* 左上青、右下品红的星云底 */
+  .nebula {
+    background-image:
+      radial-gradient(60rem 42rem at 12% -6%, rgba(8, 95, 128, 0.4), transparent 70%),
+      radial-gradient(52rem 44rem at 96% 88%, rgba(112, 12, 130, 0.34), transparent 70%),
+      radial-gradient(46rem 34rem at 52% 40%, rgba(46, 38, 140, 0.2), transparent 72%);
+  }
+
+  /* 渐变字：深色底用霓虹色，浅色底用同色相的深一档保证可读 */
+  .text-neon {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(100deg, #0b7c98, #6d3fe0 55%, #b80fce);
+  }
+  .dark .text-neon {
+    background-image: linear-gradient(100deg, #22d3ee, #9b8cff 55%, #f03dff);
+  }
+  /* 数字用偏白的青，和文字渐变区分开 */
+  .text-neon-figure {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(115deg, #f4feff 10%, #67e8f9 55%, #8d8bff);
   }
 
   .btn-secondary {
@@ -171,7 +220,7 @@
   /* ============ 输入框样式 ============ */
   .input {
     @apply w-full rounded-xl px-4 py-2.5 text-sm;
-    @apply bg-white dark:bg-dark-800;
+    @apply bg-white dark:bg-dark-950/60;
     @apply border border-gray-200 dark:border-dark-600;
     @apply text-gray-900 dark:text-gray-100;
     @apply placeholder:text-gray-400 dark:placeholder:text-dark-400;
@@ -233,12 +282,19 @@
   .card {
     @apply bg-white dark:bg-dark-900;
     @apply rounded-2xl;
-    @apply border border-gray-200 dark:border-dark-800;
+    @apply border border-gray-200 dark:border-primary-400/15;
+  }
+  /* :where 不增加优先级，个别卡片自带的渐变仍然有效 */
+  :where(.dark) .card {
+    background-image: linear-gradient(150deg, rgba(34, 211, 238, 0.055), transparent 38%, rgba(225, 29, 245, 0.045));
   }
 
   .card-hover {
     @apply hover:-translate-y-0.5 hover:shadow-card-hover;
-    @apply hover:border-gray-200 dark:hover:border-dark-600;
+    @apply hover:border-gray-200 dark:hover:border-primary-400/40;
+  }
+  .dark .card-hover:hover {
+    box-shadow: 0 0 32px rgba(34, 211, 238, 0.14);
   }
 
   .card-glass {
@@ -338,7 +394,7 @@
 
   .table tbody tr {
     @apply transition-colors duration-150;
-    @apply hover:bg-gray-50 dark:hover:bg-dark-800/30;
+    @apply hover:bg-gray-50 dark:hover:bg-primary-400/5;
   }
 
   /* ============ 徽章样式 ============ */
@@ -374,9 +430,9 @@
   /* ============ 下拉菜单 ============ */
   .dropdown {
     @apply absolute z-50;
-    @apply bg-white dark:bg-dark-800;
+    @apply bg-white dark:bg-dark-900;
     @apply rounded-xl;
-    @apply border border-gray-200 dark:border-dark-700;
+    @apply border border-gray-200 dark:border-primary-400/30;
     @apply shadow-lg;
     @apply py-1;
     @apply origin-top-right animate-scale-in;
@@ -393,17 +449,21 @@
   /* ============ 模态框 ============ */
   .modal-overlay {
     @apply fixed inset-0 z-50;
-    @apply bg-dark-950/60 backdrop-blur-sm;
+    @apply bg-dark-950/70 backdrop-blur-sm;
     @apply flex items-center justify-center p-2 sm:p-4;
   }
 
   .modal-content {
     @apply w-full;
     @apply max-h-[95vh] sm:max-h-[90vh];
-    @apply bg-white dark:bg-dark-800;
+    @apply bg-white dark:bg-dark-900;
     @apply rounded-2xl shadow-2xl;
-    @apply border border-gray-200 dark:border-dark-700;
+    @apply border border-gray-200 dark:border-primary-400/30;
     @apply flex flex-col;
+  }
+  :where(.dark) .modal-content {
+    background-image: linear-gradient(160deg, rgba(34, 211, 238, 0.07), transparent 30%, rgba(225, 29, 245, 0.05));
+    box-shadow: 0 0 80px rgba(34, 211, 238, 0.14);
   }
 
   .modal-header {
@@ -493,7 +553,7 @@
   .dialog-container {
     @apply flex w-full flex-col;
     @apply max-h-[90vh];
-    @apply rounded-2xl bg-white dark:bg-dark-800;
+    @apply rounded-2xl bg-white dark:border dark:border-primary-400/30 dark:bg-dark-900;
     @apply shadow-xl;
   }
 
@@ -544,7 +604,7 @@
     @apply fixed inset-y-0 left-0 z-40;
     /* 两种主题下都是夜色；元素带 .dark，内部组件沿用深色样式 */
     @apply w-64 bg-dark-950 text-dark-200;
-    @apply border-r border-dark-950 dark:border-dark-800;
+    @apply border-r border-dark-950 dark:border-primary-400/15;
     @apply flex flex-col;
     @apply transition-transform duration-300;
     transition-property: width, transform;
@@ -569,13 +629,15 @@
     @apply text-sm font-medium text-dark-200;
     @apply transition-colors duration-200;
     @apply hover:bg-dark-900 hover:text-white;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400;
     padding-left: 1.0625rem;
     padding-right: 0.875rem;
   }
 
   .sidebar-link-active {
-    @apply bg-primary-700 text-white hover:bg-primary-600;
+    @apply text-primary-300 hover:text-primary-200;
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.2), rgba(225, 29, 245, 0.08));
+    box-shadow: inset 3px 0 0 #22d3ee, inset 0 0 0 1px rgba(34, 211, 238, 0.18);
   }
 
   .sidebar-section {

@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <section
       data-testid="profile-overview-hero"
-      class="dark relative overflow-hidden rounded-3xl border border-dark-800 bg-dark-950"
+      class="nebula dark relative overflow-hidden rounded-3xl border border-primary-400/25 bg-dark-950"
     >
       <SilkMark class="!absolute inset-0" :placement="{ x: 0.66, y: 0.05, scale: 0.6 }" :narrow-placement="{ x: 0.6, y: 0.6, scale: 0.28 }" />
       <div class="relative px-6 py-6 md:px-8">

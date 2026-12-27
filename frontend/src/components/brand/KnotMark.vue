@@ -12,7 +12,7 @@
       :d="strand"
       :mask="`url(#${id}-${index})`"
       class="transition-[stroke,opacity] duration-300"
-      :class="active === undefined ? '' : active === index ? 'stroke-amber-400' : 'opacity-25'"
+      :class="active === undefined ? '' : active === index ? 'stroke-primary-300' : 'opacity-25'"
     />
   </svg>
 </template>

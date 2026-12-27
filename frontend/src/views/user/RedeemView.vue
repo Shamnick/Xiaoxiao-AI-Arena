@@ -2,11 +2,11 @@
   <AppLayout>
     <div class="mx-auto max-w-2xl space-y-6">
       <!-- Current Balance Card -->
-      <div class="relative overflow-hidden rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-dark-800 sm:p-8">
+      <div class="relative overflow-hidden nebula rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-primary-400/25 sm:p-8">
         <SilkMark class="!absolute inset-0" :placement="{ x: 0.62, y: 0.02, scale: 0.6 }" :narrow-placement="{ x: 0.62, y: 0.1, scale: 0.5 }" />
         <div class="relative">
           <p class="text-sm text-dark-200">{{ t('redeem.currentBalance') }}</p>
-          <p class="mt-2 break-all font-display text-5xl font-black tracking-tight text-amber-300 sm:text-6xl">
+          <p class="mt-2 break-all font-display text-5xl font-black tracking-tight text-neon-figure sm:text-6xl">
             ${{ user?.balance?.toFixed(2) || '0.00' }}
           </p>
           <p class="mt-4 text-sm text-dark-200">

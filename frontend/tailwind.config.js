@@ -5,33 +5,33 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 主色调 - 小小科技紫罗兰色系
+        // 主色调 - 霓虹青
         primary: {
-          50: '#f5f3ff',
-          100: '#ede9fe',
-          200: '#ddd6fe',
-          300: '#c4b5fd',
-          400: '#a78bfa',
-          500: '#8b5cf6',
-          600: '#7c3aed',
-          700: '#6d28d9',
-          800: '#5b21b6',
-          900: '#4c1d95',
-          950: '#2e1065'
+          50: '#ecfeff',
+          100: '#cffafe',
+          200: '#a5f3fc',
+          300: '#67e8f9',
+          400: '#22d3ee',
+          500: '#06b6d4',
+          600: '#0b7c98',
+          700: '#0e6a84',
+          800: '#155468',
+          900: '#164557',
+          950: '#072f3f'
         },
-        // 中性灰统一带一点靛紫，浅色页面与夜色侧边栏才属于同一套颜色
+        // 中性灰统一带一点蓝，浅色页面与夜色侧边栏才属于同一套颜色
         gray: {
-          50: '#f8f7fc',
-          100: '#f1f0f8',
-          200: '#e4e2ef',
-          300: '#cfccdf',
-          400: '#9a96b0',
-          500: '#6b6784',
-          600: '#514d69',
-          700: '#3d3955',
-          800: '#282440',
-          900: '#171432',
-          950: '#0b0a1e'
+          50: '#f5f8fc',
+          100: '#ebf0f7',
+          200: '#dde5f0',
+          300: '#c3cede',
+          400: '#8b9ab3',
+          500: '#5c6b86',
+          600: '#45536c',
+          700: '#334059',
+          800: '#1c2740',
+          900: '#0a1226',
+          950: '#020617'
         },
         // 辅助色 - 深蓝灰
         accent: {
@@ -47,19 +47,27 @@ export default {
           900: '#0f172a',
           950: '#020617'
         },
-        // 深色模式背景 - 夜幕靛紫
+        // 深色模式背景 - 深空蓝黑
         dark: {
-          50: '#f7f6fd',
-          100: '#efedfa',
-          200: '#dcd8f3',
-          300: '#bcb5e3',
-          400: '#938ac8',
-          500: '#6f66a8',
-          600: '#524a85',
-          700: '#3b3466',
-          800: '#262149',
-          900: '#171432',
-          950: '#0b0a1e'
+          50: '#f4f8fd',
+          100: '#e6edf8',
+          200: '#cfdaec',
+          300: '#a9b9d6',
+          400: '#7f93b8',
+          500: '#566a90',
+          600: '#33456a',
+          700: '#22304f',
+          800: '#131e38',
+          900: '#0a1226',
+          950: '#020617'
+        },
+        // 霓虹品红：与主色成对使用，只做点缀
+        neon: {
+          300: '#f5a8ff',
+          400: '#ee5bff',
+          500: '#e11df5',
+          600: '#b80fce',
+          700: '#8f0ca3'
         }
       },
       fontFamily: {
@@ -83,20 +91,20 @@ export default {
       boxShadow: {
         glass: '0 8px 32px rgba(0, 0, 0, 0.08)',
         'glass-sm': '0 4px 16px rgba(0, 0, 0, 0.06)',
-        glow: '0 0 20px rgba(139, 92, 246, 0.28)',
-        'glow-lg': '0 0 40px rgba(139, 92, 246, 0.4)',
+        glow: '0 0 20px rgba(34, 211, 238, 0.28)',
+        'glow-lg': '0 0 40px rgba(34, 211, 238, 0.4)',
         card: '0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06)',
         'card-hover': '0 10px 40px rgba(0, 0, 0, 0.08)',
         'inner-glow': 'inset 0 1px 0 rgba(255, 255, 255, 0.1)'
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-primary': 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
-        'gradient-dark': 'linear-gradient(135deg, #262149 0%, #0b0a1e 100%)',
+        'gradient-primary': 'linear-gradient(135deg, #22d3ee 0%, #0b7c98 100%)',
+        'gradient-dark': 'linear-gradient(135deg, #131e38 0%, #020617 100%)',
         'gradient-glass':
           'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
         'mesh-gradient':
-          'radial-gradient(at 40% 20%, rgba(139, 92, 246, 0.14) 0px, transparent 50%), radial-gradient(at 80% 0%, rgba(192, 38, 211, 0.1) 0px, transparent 50%), radial-gradient(at 0% 50%, rgba(79, 70, 229, 0.1) 0px, transparent 50%)'
+          'radial-gradient(at 40% 20%, rgba(34, 211, 238, 0.14) 0px, transparent 50%), radial-gradient(at 80% 0%, rgba(225, 29, 245, 0.1) 0px, transparent 50%), radial-gradient(at 0% 50%, rgba(124, 92, 255, 0.1) 0px, transparent 50%)'
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
@@ -134,8 +142,8 @@ export default {
           '100%': { backgroundPosition: '200% 0' }
         },
         glow: {
-          '0%': { boxShadow: '0 0 20px rgba(139, 92, 246, 0.25)' },
-          '100%': { boxShadow: '0 0 30px rgba(139, 92, 246, 0.4)' }
+          '0%': { boxShadow: '0 0 20px rgba(34, 211, 238, 0.25)' },
+          '100%': { boxShadow: '0 0 30px rgba(34, 211, 238, 0.4)' }
         }
       },
       backdropBlur: {

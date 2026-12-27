@@ -21,12 +21,12 @@ if (root && typeof MutationObserver !== 'undefined') {
 
 const theme = computed(() => isDark.value
   ? {
-      series: PALETTES.dark, text: '#bcb5e3', grid: '#262149', surface: '#171432',
-      tooltip: { backgroundColor: '#262149', titleColor: '#ffffff', bodyColor: '#dcd8f3', borderColor: '#3b3466', borderWidth: 1 }
+      series: PALETTES.dark, text: '#a9b9d6', grid: '#17223d', surface: '#0a1226',
+      tooltip: { backgroundColor: '#131e38', titleColor: '#ffffff', bodyColor: '#cfdaec', borderColor: '#22566a', borderWidth: 1 }
     }
   : {
-      series: PALETTES.light, text: '#524a85', grid: '#efedfa', surface: '#ffffff',
-      tooltip: { backgroundColor: '#ffffff', titleColor: '#171432', bodyColor: '#3b3466', borderColor: '#dcd8f3', borderWidth: 1 }
+      series: PALETTES.light, text: '#45536c', grid: '#ebf0f7', surface: '#ffffff',
+      tooltip: { backgroundColor: '#ffffff', titleColor: '#0a1226', bodyColor: '#334059', borderColor: '#dde5f0', borderWidth: 1 }
     })
 
 export function useChartTheme() {

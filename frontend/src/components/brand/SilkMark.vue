@@ -15,6 +15,8 @@ const props = withDefaults(defineProps<{
   /** 亮点流速倍率 */
   flow?: number
   intensity?: number
+  /** 背景粒子网络的亮度 */
+  network?: number
   /** 图形中心（-1~1）与半高（相对画布半高） */
   placement?: Placement
   /** 竖屏画布使用的位置 */
@@ -22,6 +24,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   flow: 1,
   intensity: 1,
+  network: 0.7,
   placement: () => ({ x: 0, y: 0, scale: 0.6 })
 })
 
@@ -38,6 +41,8 @@ onMounted(() => {
         state.placeFrom = (aspect < 1.4 && props.narrowPlacement) || props.placement
         state.flow = props.flow
         state.intensity = props.intensity
+        state.network.intensity = props.network
+        state.network.place = { x: state.placeFrom.x * 0.6, y: 0, scale: Math.max(1, aspect * 0.5) * (canvas.value!.clientHeight < 480 ? 1.8 : 1) }
       },
       onLost: () => { supported.value = false }
     })

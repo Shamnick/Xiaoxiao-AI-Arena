@@ -949,11 +949,11 @@ defineExpose({
   position: sticky;
   top: 0;
   z-index: 200;
-  background-color: #f8f7fc;
+  background-color: #f5f8fc;
 }
 
 .dark .table-wrapper .table-header {
-  background-color: #262149;
+  background-color: #101c36;
 }
 
 /* 表体保持在表头下方 */
@@ -967,11 +967,11 @@ defineExpose({
   position: sticky;
   top: 0;
   z-index: 210; /* 必须高于所有表体内容 */
-  background-color: #f8f7fc;
+  background-color: #f5f8fc;
 }
 
 .dark .sticky-header-cell {
-  background-color: #262149;
+  background-color: #101c36;
 }
 
 /* Sticky 列基础样式 */
@@ -1011,16 +1011,16 @@ tbody .sticky-col {
 }
 
 .dark tbody .sticky-col {
-  background-color: #171432;
+  background-color: #0a1226;
 }
 
 /* hover 状态保持 */
 tbody tr:hover .sticky-col {
-  background-color: #f8f7fc;
+  background-color: #f5f8fc;
 }
 
 .dark tbody tr:hover .sticky-col {
-  background-color: #262149;
+  background-color: #101c36;
 }
 
 /* 阴影只在可滚动时显示 */
