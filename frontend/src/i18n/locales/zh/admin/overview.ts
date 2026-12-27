@@ -1,6 +1,15 @@
 export default {
     // Dashboard
     dashboard: {
+      billedToday: '今日扣费',
+      billedMinusCost: '扣费减成本',
+      requestsPerMinute: '每分钟请求（RPM）',
+      tokensPerMinute: '每分钟 Token（TPM）',
+      accountStatus: '账号状态',
+      accountNormal: '正常',
+      accountRateLimited: '限流中',
+      accountOverload: '过载',
+      accountError: '错误',
       title: '管理控制台',
       description: '系统概览与统计数据',
       apiKeys: 'API 密钥',

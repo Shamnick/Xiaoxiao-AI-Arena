@@ -5,6 +5,7 @@ export default {
     lead: '让多个模型回答同一个问题，挑出你更喜欢的，再用一个密钥把它接进你的工具。',
     tryArena: '进入竞技场',
     basedOn: '基于 {name} 修改（LGPL-3.0）',
+    closing: '同一个问题，多问几个模型。',
     demo: {
       title: '哪个回答更好？',
       note: '玩法示例',
@@ -24,7 +25,7 @@ export default {
       }
     },
     steps: {
-      title: '三笔写成一个“小”，三步用上模型',
+      title: '三笔写成一个“小”，\n三步用上模型',
       key: { title: '创建密钥', desc: '在控制台生成密钥，可以单独设置额度和有效期。', caption: '保存到环境变量' },
       connect: { title: '替换接口地址', desc: '兼容 OpenAI 接口格式的工具，改一下地址就能用。' },
       compare: { title: '指定模型', desc: '换模型只改一个参数，不确定就先去竞技场比一比。', model: '模型名称', message: '你好' }

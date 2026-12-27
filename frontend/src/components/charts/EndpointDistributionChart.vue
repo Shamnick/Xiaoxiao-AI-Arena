@@ -71,49 +71,50 @@
     <div v-if="loading" class="flex h-48 items-center justify-center">
       <LoadingSpinner />
     </div>
-    <div v-else-if="displayEndpointStats.length > 0 && chartData" class="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-      <div class="h-48 w-48 shrink-0">
+    <div v-else-if="displayEndpointStats.length > 0 && chartData" class="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
+      <div class="h-40 w-40 shrink-0">
         <Doughnut :data="chartData" :options="doughnutOptions" />
       </div>
-      <div class="max-h-48 w-full min-w-0 flex-1 overflow-auto">
+      <div class="max-h-72 w-full min-w-0 flex-1 overflow-auto">
         <table class="w-full text-xs">
           <thead>
             <tr class="text-gray-500 dark:text-gray-400">
               <th class="pb-2 text-left">{{ t('usage.endpoint') }}</th>
-              <th class="pb-2 text-right">{{ t('admin.dashboard.requests') }}</th>
-              <th class="pb-2 text-right">{{ t('admin.dashboard.tokens') }}</th>
-              <th class="pb-2 text-right">{{ t('admin.dashboard.actual') }}</th>
-              <th v-if="showAccountCost" class="pb-2 text-right">{{ t('admin.dashboard.accountCost') }}</th>
-              <th class="pb-2 text-right">{{ t('admin.dashboard.standard') }}</th>
+              <th class="whitespace-nowrap pb-2 pl-2.5 text-right">{{ t('admin.dashboard.requests') }}</th>
+              <th class="whitespace-nowrap pb-2 pl-2.5 text-right">{{ t('admin.dashboard.tokens') }}</th>
+              <th class="whitespace-nowrap pb-2 pl-2.5 text-right">{{ t('admin.dashboard.actual') }}</th>
+              <th v-if="showAccountCost" class="whitespace-nowrap pb-2 pl-2.5 text-right">{{ t('admin.dashboard.accountCost') }}</th>
+              <th class="whitespace-nowrap pb-2 pl-2.5 text-right">{{ t('admin.dashboard.standard') }}</th>
             </tr>
           </thead>
           <tbody>
-            <template v-for="item in displayEndpointStats" :key="item.endpoint">
+            <template v-for="(item, index) in displayEndpointStats" :key="item.endpoint">
               <tr
                 class="border-t border-gray-100 transition-colors dark:border-dark-700"
                 :class="enableBreakdown ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-700/40' : ''"
                 @click="enableBreakdown && toggleBreakdown(item.endpoint)"
               >
-                <td class="max-w-[180px] truncate py-1.5 font-medium" :class="enableBreakdown ? 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300' : 'text-gray-900 dark:text-white'" :title="item.endpoint">
-                  <span class="inline-flex items-center gap-1">
+                <td class="max-w-[180px] truncate py-1.5 font-medium" :class="enableBreakdown ? 'text-primary-700 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200' : 'text-gray-900 dark:text-white'" :title="item.endpoint">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="h-2 w-2 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(index) }"></span>
                     <svg v-if="enableBreakdown && expandedKey === item.endpoint" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     <svg v-else-if="enableBreakdown" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     {{ item.endpoint }}
                   </span>
                 </td>
-                <td class="py-1.5 text-right text-gray-600 dark:text-gray-400">
+                <td class="whitespace-nowrap py-1.5 pl-2.5 text-right text-gray-600 dark:text-gray-400">
                   {{ formatNumber(item.requests) }}
                 </td>
-                <td class="py-1.5 text-right text-gray-600 dark:text-gray-400">
+                <td class="whitespace-nowrap py-1.5 pl-2.5 text-right text-gray-600 dark:text-gray-400">
                   {{ formatTokens(item.total_tokens) }}
                 </td>
-                <td class="py-1.5 text-right text-green-600 dark:text-green-400">
+                <td class="whitespace-nowrap py-1.5 pl-2.5 text-right font-medium text-gray-900 dark:text-white">
                   ${{ formatCost(item.actual_cost) }}
                 </td>
-                <td v-if="showAccountCost" class="py-1.5 text-right text-orange-500 dark:text-orange-400">
+                <td v-if="showAccountCost" class="whitespace-nowrap py-1.5 pl-2.5 text-right text-gray-600 dark:text-gray-400">
                   ${{ formatCost(item.account_cost ?? 0) }}
                 </td>
-                <td class="py-1.5 text-right text-gray-400 dark:text-gray-500">
+                <td class="whitespace-nowrap py-1.5 pl-2.5 text-right text-gray-400 dark:text-gray-500">
                   ${{ formatCost(item.cost) }}
                 </td>
               </tr>
@@ -142,6 +143,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
 import { Doughnut } from 'vue-chartjs'
+import { foldTail, useChartTheme } from '@/composables/useChartTheme'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UserBreakdownSubTable from './UserBreakdownSubTable.vue'
 import type { EndpointStat, UserBreakdownItem } from '@/types'
@@ -218,20 +220,7 @@ const toggleBreakdown = async (endpoint: string) => {
   }
 }
 
-const chartColors = [
-  '#3b82f6',
-  '#10b981',
-  '#f59e0b',
-  '#ef4444',
-  '#8b5cf6',
-  '#ec4899',
-  '#d946ef',
-  '#f97316',
-  '#6366f1',
-  '#84cc16',
-  '#06b6d4',
-  '#a855f7'
-]
+const { theme, seriesColor } = useChartTheme()
 
 const displayEndpointStats = computed(() => {
   const sourceStats = props.source === 'upstream'
@@ -248,15 +237,19 @@ const displayEndpointStats = computed(() => {
 const chartData = computed(() => {
   if (!displayEndpointStats.value?.length) return null
 
+  const folded = foldTail(
+    displayEndpointStats.value.map((item) => item.endpoint),
+    displayEndpointStats.value.map((item) => (props.metric === 'actual_cost' ? item.actual_cost : item.total_tokens)),
+    t('admin.dashboard.spendingRankingOther')
+  )
   return {
-    labels: displayEndpointStats.value.map((item) => item.endpoint),
+    labels: folded.labels,
     datasets: [
       {
-        data: displayEndpointStats.value.map((item) =>
-          props.metric === 'actual_cost' ? item.actual_cost : item.total_tokens
-        ),
-        backgroundColor: chartColors.slice(0, displayEndpointStats.value.length),
-        borderWidth: 0
+        data: folded.values,
+        backgroundColor: folded.labels.map((_, index) => seriesColor(index)),
+        borderColor: theme.value.surface,
+        borderWidth: 2
       }
     ]
   }

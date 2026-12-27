@@ -1,12 +1,13 @@
 <template>
   <section class="grid gap-4" :class="!isSimple && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'">
     <!-- 余额 -->
-    <div v-if="!isSimple" class="flex flex-col justify-between rounded-2xl bg-dark-900 p-6 text-white dark:border dark:border-dark-700">
-      <div>
+    <div v-if="!isSimple" class="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-dark-950 p-6 text-white dark:border dark:border-dark-800">
+      <SilkMark class="!absolute inset-0" :placement="{ x: 0.62, y: 0.3, scale: 0.42 }" />
+      <div class="relative">
         <p class="text-sm text-dark-200">{{ t('dashboard.balance') }}</p>
-        <p class="mt-2 break-all text-4xl font-bold tabular-nums">${{ formatBalance(balance) }}</p>
+        <p class="mt-2 break-all font-display text-5xl font-black tracking-tight text-amber-300">${{ formatBalance(balance) }}</p>
       </div>
-      <dl class="mt-8 space-y-2 text-sm">
+      <dl class="relative mt-8 space-y-2 text-sm">
         <div class="flex justify-between gap-4">
           <dt class="text-dark-200">{{ t('dashboard.todayCost') }}</dt>
           <dd class="tabular-nums">
@@ -127,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import SilkMark from '@/components/brand/SilkMark.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { PlatformDashboardStats, UserDashboardStats as UserStatsType } from '@/api/usage'

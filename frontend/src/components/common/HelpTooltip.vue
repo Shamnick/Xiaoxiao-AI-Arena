@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
         v-show="show"
         role="tooltip"
         :class="[
-          'fixed z-[99999] rounded-lg bg-gray-900 p-3 text-xs leading-relaxed text-white shadow-xl ring-1 ring-white/10 selection:bg-primary-200 selection:text-gray-900 before:absolute before:inset-x-0 before:h-3 dark:bg-gray-800 dark:selection:bg-primary-200 dark:selection:text-gray-900',
+          'fixed z-[99999] rounded-lg bg-gray-900 p-3 text-xs leading-relaxed text-white shadow-xl ring-1 ring-white/10 selection:bg-primary-200 selection:text-gray-900 before:absolute before:inset-x-0 before:h-3 dark:bg-dark-800 dark:selection:bg-primary-200 dark:selection:text-gray-900',
           placeBelow ? 'before:bottom-full' : 'before:top-full',
           props.widthClass,
         ]"
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
         </button>
         <slot>{{ content }}</slot>
         <div
-          :class="['absolute h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900 dark:bg-gray-800', placeBelow ? '-top-1' : '-bottom-1']"
+          :class="['absolute h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900 dark:bg-dark-800', placeBelow ? '-top-1' : '-bottom-1']"
           :style="{ left: arrowLeft }"
         ></div>
       </div>

@@ -49,8 +49,8 @@ describe('TokenUsageTrend', () => {
       },
     })
 
-    const chartData = JSON.parse(wrapper.find('.chart-data').text())
-    const hitRateDataset = chartData.datasets.find(
+    const datasets = wrapper.findAll('.chart-data').flatMap((chart) => JSON.parse(chart.text()).datasets)
+    const hitRateDataset = datasets.find(
       (ds: any) => ds.yAxisID === 'yPercent'
     )
     // Hit rate = 1500 / (500 + 1500 + 0) * 100 = 75%
@@ -80,8 +80,8 @@ describe('TokenUsageTrend', () => {
       },
     })
 
-    const chartData = JSON.parse(wrapper.find('.chart-data').text())
-    const hitRateDataset = chartData.datasets.find(
+    const datasets = wrapper.findAll('.chart-data').flatMap((chart) => JSON.parse(chart.text()).datasets)
+    const hitRateDataset = datasets.find(
       (ds: any) => ds.yAxisID === 'yPercent'
     )
     expect(hitRateDataset.data[0]).toBe(0)
@@ -110,8 +110,8 @@ describe('TokenUsageTrend', () => {
       },
     })
 
-    const chartData = JSON.parse(wrapper.find('.chart-data').text())
-    const hitRateDataset = chartData.datasets.find(
+    const datasets = wrapper.findAll('.chart-data').flatMap((chart) => JSON.parse(chart.text()).datasets)
+    const hitRateDataset = datasets.find(
       (ds: any) => ds.yAxisID === 'yPercent'
     )
     // Hit rate = 500 / (200 + 500 + 300) * 100 = 50%

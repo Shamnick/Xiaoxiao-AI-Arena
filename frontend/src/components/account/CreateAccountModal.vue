@@ -492,8 +492,8 @@
             :class="[
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               accountCategory === 'oauth-based'
-                ? 'border-zinc-800 bg-zinc-50 dark:bg-zinc-900/30'
-                : 'border-gray-200 hover:border-zinc-400 dark:border-dark-600 dark:hover:border-zinc-600'
+                ? 'border-zinc-800 bg-zinc-50 dark:bg-dark-900/30'
+                : 'border-gray-200 hover:border-zinc-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -552,7 +552,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               openCodeAccountMode === 'zen'
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -575,7 +575,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               openCodeAccountMode === 'go'
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -605,7 +605,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               ollamaAccountMode === 'ollama_legacy'
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -630,7 +630,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               ollamaAccountMode === 'ollama_credits'
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -729,7 +729,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               accountMode === mode
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -757,7 +757,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               accountMode === 'payg'
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -784,7 +784,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               accountMode === 'coding'
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -818,7 +818,7 @@
               'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
               apiProtocol === opt.value
                 ? cnAccentActiveClass
-                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
             ]"
           >
             <div
@@ -2902,7 +2902,7 @@
                         'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
                         rule.scope === option.value
                           ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                          : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-gray-600'
+                          : 'border-gray-200 hover:border-gray-400 dark:border-dark-600 dark:hover:border-dark-600'
                       ]"
                     >
                       <span

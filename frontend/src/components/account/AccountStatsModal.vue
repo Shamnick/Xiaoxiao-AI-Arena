@@ -29,7 +29,7 @@
             'rounded-full px-2.5 py-1 text-xs font-semibold',
             account.status === 'active'
               ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400'
-              : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
+              : 'bg-gray-100 text-gray-600 dark:bg-dark-700 dark:text-gray-400'
           ]"
         >
           {{ account.status }}
@@ -499,6 +499,7 @@ import {
 } from 'chart.js'
 import { Line } from 'vue-chartjs'
 import BaseDialog from '@/components/common/BaseDialog.vue'
+import { LEGEND_LABELS, useChartTheme } from '@/composables/useChartTheme'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ModelDistributionChart from '@/components/charts/ModelDistributionChart.vue'
 import EndpointDistributionChart from '@/components/charts/EndpointDistributionChart.vue'
@@ -531,16 +532,7 @@ const emit = defineEmits<{
 const loading = ref(false)
 const stats = ref<AccountUsageStatsResponse | null>(null)
 
-// Dark mode detection
-const isDarkMode = computed(() => {
-  return document.documentElement.classList.contains('dark')
-})
-
-// Chart colors
-const chartColors = computed(() => ({
-  text: isDarkMode.value ? '#e5e7eb' : '#374151',
-  grid: isDarkMode.value ? '#374151' : '#e5e7eb'
-}))
+const { theme, seriesColor } = useChartTheme()
 
 // Line chart data
 const trendChartData = computed(() => {
@@ -552,8 +544,8 @@ const trendChartData = computed(() => {
       {
         label: t('usage.accountBilled') + ' (USD)',
         data: stats.value.history.map((h) => h.actual_cost),
-        borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        borderColor: seriesColor(0),
+        backgroundColor: `${seriesColor(0)}1a`,
         fill: true,
         tension: 0.3,
         yAxisID: 'y'
@@ -561,8 +553,8 @@ const trendChartData = computed(() => {
       {
         label: t('usage.userBilled') + ' (USD)',
         data: stats.value.history.map((h) => h.user_cost),
-        borderColor: '#10b981',
-        backgroundColor: 'rgba(16, 185, 129, 0.08)',
+        borderColor: seriesColor(2),
+        backgroundColor: seriesColor(2),
         fill: false,
         tension: 0.3,
         borderDash: [5, 5],
@@ -571,8 +563,8 @@ const trendChartData = computed(() => {
       {
         label: t('admin.accounts.stats.requests'),
         data: stats.value.history.map((h) => h.requests),
-        borderColor: '#f97316',
-        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+        borderColor: seriesColor(1),
+        backgroundColor: seriesColor(1),
         fill: false,
         tension: 0.3,
         yAxisID: 'y1'
@@ -593,13 +585,8 @@ const lineChartOptions = computed(() => ({
     legend: {
       position: 'top' as const,
       labels: {
-        color: chartColors.value.text,
-        usePointStyle: true,
-        pointStyle: 'circle',
-        padding: 15,
-        font: {
-          size: 11
-        }
+        color: theme.value.text,
+        ...LEGEND_LABELS
       }
     },
     tooltip: {
@@ -618,10 +605,10 @@ const lineChartOptions = computed(() => ({
   scales: {
     x: {
       grid: {
-        color: chartColors.value.grid
+        color: theme.value.grid
       },
       ticks: {
-        color: chartColors.value.text,
+        color: theme.value.text,
         font: {
           size: 10
         },
@@ -634,10 +621,10 @@ const lineChartOptions = computed(() => ({
       display: true,
       position: 'left' as const,
       grid: {
-        color: chartColors.value.grid
+        color: theme.value.grid
       },
       ticks: {
-        color: '#3b82f6',
+        color: theme.value.text,
         font: {
           size: 10
         },
@@ -646,7 +633,7 @@ const lineChartOptions = computed(() => ({
       title: {
         display: true,
         text: t('usage.accountBilled') + ' (USD)',
-        color: '#3b82f6',
+        color: theme.value.text,
         font: {
           size: 11
         }
@@ -660,7 +647,7 @@ const lineChartOptions = computed(() => ({
         drawOnChartArea: false
       },
       ticks: {
-        color: '#f97316',
+        color: theme.value.text,
         font: {
           size: 10
         },
@@ -669,7 +656,7 @@ const lineChartOptions = computed(() => ({
       title: {
         display: true,
         text: t('admin.accounts.stats.requests'),
-        color: '#f97316',
+        color: theme.value.text,
         font: {
           size: 11
         }

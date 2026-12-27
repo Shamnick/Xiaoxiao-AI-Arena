@@ -1,13 +1,12 @@
 <template>
   <div class="grid min-h-screen bg-white dark:bg-dark-950 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-    <aside class="hidden flex-col justify-between bg-dark-900 p-12 text-white lg:flex">
-      <router-link to="/home" class="text-lg font-semibold">{{ siteName }}</router-link>
-      <div>
-        <XiaoMark class="h-28 w-36 text-primary-300" />
-        <p class="mt-10 text-4xl font-bold leading-tight">{{ t('brandHome.titleLine1') }}<br />{{ t('brandHome.titleLine2') }}</p>
+    <aside class="relative hidden flex-col justify-between overflow-hidden bg-dark-950 p-12 text-white lg:flex">
+      <SilkMark class="!absolute inset-0" :placement="{ x: 0.1, y: 0.26, scale: 0.42 }" />
+      <router-link to="/home" class="relative text-lg font-semibold">{{ siteName }}</router-link>
+      <div class="relative">
+        <p class="font-display text-5xl font-black !leading-[1.18] tracking-tight xl:text-6xl">{{ t('brandHome.titleLine1') }}<br />{{ t('brandHome.titleLine2') }}</p>
         <p class="mt-5 max-w-md leading-relaxed text-dark-200">{{ t('brandHome.lead') }}</p>
       </div>
-      <p class="text-sm text-dark-300">&copy; {{ currentYear }} {{ siteName }}</p>
     </aside>
 
     <main class="flex min-w-0 items-center justify-center px-5 py-10 sm:px-8">
@@ -33,7 +32,7 @@
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
-import XiaoMark from '@/components/brand/XiaoMark.vue'
+import SilkMark from '@/components/brand/SilkMark.vue'
 import { sanitizeUrl } from '@/utils/url'
 
 const { t } = useI18n()
@@ -44,7 +43,6 @@ const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRela
 const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || '小小科技 · AI 服务中转平台')
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
 
-const currentYear = computed(() => new Date().getFullYear())
 
 onMounted(() => {
   appStore.fetchPublicSettings()

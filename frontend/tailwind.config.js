@@ -19,6 +19,20 @@ export default {
           900: '#4c1d95',
           950: '#2e1065'
         },
+        // 中性灰统一带一点靛紫，浅色页面与夜色侧边栏才属于同一套颜色
+        gray: {
+          50: '#f8f7fc',
+          100: '#f1f0f8',
+          200: '#e4e2ef',
+          300: '#cfccdf',
+          400: '#9a96b0',
+          500: '#6b6784',
+          600: '#514d69',
+          700: '#3d3955',
+          800: '#282440',
+          900: '#171432',
+          950: '#0b0a1e'
+        },
         // 辅助色 - 深蓝灰
         accent: {
           50: '#f8fafc',
@@ -62,6 +76,8 @@ export default {
           'Microsoft YaHei',
           'sans-serif'
         ],
+        // 只用于品牌大标题；字库为子集，缺字时退回系统黑体
+        display: ['XX Display', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
       },
       boxShadow: {

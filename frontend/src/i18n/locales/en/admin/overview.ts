@@ -1,6 +1,15 @@
 export default {
     // Dashboard
     dashboard: {
+      billedToday: 'Billed today',
+      billedMinusCost: 'Billed minus cost',
+      requestsPerMinute: 'Requests per minute',
+      tokensPerMinute: 'Tokens per minute',
+      accountStatus: 'Account status',
+      accountNormal: 'Healthy',
+      accountRateLimited: 'Rate limited',
+      accountOverload: 'Overloaded',
+      accountError: 'Error',
       title: 'Admin Dashboard',
       description: 'System overview and real-time statistics',
       apiKeys: 'API Keys',

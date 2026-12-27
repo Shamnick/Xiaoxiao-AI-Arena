@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 思源黑体 Black 子集（OFL，见 assets/fonts/OFL.txt），仅含 brandHome 文案用字。
+   修改大标题文案后用 pyftsubset 重新生成，否则新字会退回系统黑体。 */
+@font-face {
+  font-family: 'XX Display';
+  src: url('./assets/fonts/xx-display.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
 @layer base {
   * {
     @apply border-gray-200 dark:border-dark-700;
@@ -19,6 +28,11 @@
   body {
     @apply bg-gray-50 text-gray-900 dark:bg-dark-950 dark:text-gray-100;
     @apply min-h-screen;
+  }
+
+  /* 首页首尾都是夜色，滚动条槽跟着用夜色，避免右侧露出一条浅边 */
+  body:has([data-testid='default-home']) {
+    @apply bg-dark-950;
   }
 
   /* 自定义滚动条 - 仅针对 Firefox，避免 Chrome 取消 webkit 的全局定制 */
@@ -98,23 +112,16 @@
   }
 
   .btn-danger {
-    @apply bg-gradient-to-r from-red-500 to-red-600;
-    @apply text-white shadow-md shadow-red-500/25;
-    @apply hover:from-red-600 hover:to-red-700 hover:shadow-lg hover:shadow-red-500/30;
+    @apply bg-red-600 text-white hover:bg-red-700;
   }
 
   .btn-success {
-    @apply bg-gradient-to-r from-emerald-500 to-emerald-600;
-    @apply text-white shadow-md shadow-emerald-500/25;
-    @apply hover:from-emerald-600 hover:to-emerald-700 hover:shadow-lg hover:shadow-emerald-500/30;
-    @apply dark:shadow-emerald-500/20;
+    @apply bg-emerald-700 text-white hover:bg-emerald-800;
+    @apply dark:bg-emerald-600 dark:hover:bg-emerald-700;
   }
 
   .btn-warning {
-    @apply bg-gradient-to-r from-amber-500 to-amber-600;
-    @apply text-white shadow-md shadow-amber-500/25;
-    @apply hover:from-amber-600 hover:to-amber-700 hover:shadow-lg hover:shadow-amber-500/30;
-    @apply dark:shadow-amber-500/20;
+    @apply bg-amber-400 text-dark-950 hover:bg-amber-300;
   }
 
   .btn-stripe {
@@ -210,7 +217,7 @@
 
   /* ============ 玻璃效果 ============ */
   .glass {
-    @apply bg-white/80 backdrop-blur-xl dark:bg-dark-800/80;
+    @apply bg-gray-50/85 backdrop-blur-xl dark:bg-dark-950/85;
   }
 
   .glass-card {
@@ -224,9 +231,9 @@
 
   /* ============ 卡片样式 ============ */
   .card {
-    @apply bg-white dark:bg-dark-800/50;
+    @apply bg-white dark:bg-dark-900;
     @apply rounded-2xl;
-    @apply border border-gray-200 dark:border-dark-700/50;
+    @apply border border-gray-200 dark:border-dark-800;
   }
 
   .card-hover {
@@ -313,10 +320,10 @@
   }
 
   .table th {
-    @apply px-4 py-3 text-left font-medium;
-    @apply text-gray-600 dark:text-dark-300;
-    @apply bg-gray-50 dark:bg-dark-800/50;
-    @apply border-b border-gray-200 dark:border-dark-700;
+    @apply px-4 py-3 text-left text-xs font-medium;
+    @apply text-gray-500 dark:text-dark-300;
+    @apply bg-gray-50 dark:bg-dark-900;
+    @apply border-b border-gray-200 dark:border-dark-800;
   }
 
   .table td {
@@ -386,7 +393,7 @@
   /* ============ 模态框 ============ */
   .modal-overlay {
     @apply fixed inset-0 z-50;
-    @apply bg-black/50 backdrop-blur-sm;
+    @apply bg-dark-950/60 backdrop-blur-sm;
     @apply flex items-center justify-center p-2 sm:p-4;
   }
 
@@ -479,7 +486,7 @@
   /* ============ Dialog ============ */
   .dialog-overlay {
     @apply fixed inset-0 z-50;
-    @apply bg-black/40 dark:bg-black/60;
+    @apply bg-dark-950/60;
     @apply flex items-center justify-center p-4;
   }
 
@@ -535,8 +542,9 @@
   /* ============ 侧边栏 ============ */
   .sidebar {
     @apply fixed inset-y-0 left-0 z-40;
-    @apply w-64 bg-white dark:bg-dark-900;
-    @apply border-r border-gray-200 dark:border-dark-800;
+    /* 两种主题下都是夜色；元素带 .dark，内部组件沿用深色样式 */
+    @apply w-64 bg-dark-950 text-dark-200;
+    @apply border-r border-dark-950 dark:border-dark-800;
     @apply flex flex-col;
     @apply transition-transform duration-300;
     transition-property: width, transform;
@@ -545,7 +553,6 @@
   .sidebar-header {
     @apply h-16 px-6;
     @apply flex items-center gap-3;
-    @apply border-b border-gray-100 dark:border-dark-800;
     transition:
       padding 0.2s ease,
       gap 0.2s ease;
@@ -558,18 +565,16 @@
   .sidebar-link {
     @apply flex items-center gap-3 rounded-xl py-2.5;
     @apply overflow-hidden;
-    @apply text-sm font-medium;
-    @apply text-gray-600 dark:text-dark-300;
-    @apply transition-all duration-200;
-    @apply hover:bg-gray-100 dark:hover:bg-dark-800;
-    @apply hover:text-gray-900 dark:hover:text-white;
+    @apply text-sm font-medium text-dark-200;
+    @apply transition-colors duration-200;
+    @apply hover:bg-dark-900 hover:text-white;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400;
     padding-left: 1.0625rem;
     padding-right: 0.875rem;
   }
 
   .sidebar-link-active {
-    @apply bg-primary-700 text-white dark:bg-primary-700 dark:text-white;
-    @apply hover:bg-primary-800 hover:text-white dark:hover:bg-primary-600;
+    @apply bg-primary-700 text-white hover:bg-primary-600;
   }
 
   .sidebar-section {
@@ -579,7 +584,7 @@
   .sidebar-section-title {
     @apply mb-1.5 px-3;
     @apply text-xs font-medium;
-    @apply text-gray-500 dark:text-dark-300;
+    @apply text-dark-400;
   }
 
   /* ============ 页面头部 ============ */
@@ -746,11 +751,6 @@
   /* 文字渐变 */
   .text-gradient {
     @apply bg-gradient-to-r from-primary-600 via-primary-500 to-fuchsia-500 bg-clip-text text-transparent;
-  }
-
-  /* 玻璃效果 */
-  .glass {
-    @apply bg-white/80 backdrop-blur-xl dark:bg-dark-800/80;
   }
 
   /* 隐藏滚动条 */

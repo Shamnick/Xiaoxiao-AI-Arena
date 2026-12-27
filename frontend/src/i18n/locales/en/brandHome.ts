@@ -5,6 +5,7 @@ export default {
     lead: 'Ask several models the same question, pick the answer you prefer, and connect that model to your tools with one key.',
     tryArena: 'Open the arena',
     basedOn: 'Modified from {name} (LGPL-3.0)',
+    closing: 'One question. Several models.',
     demo: {
       title: 'Which answer is better?',
       note: 'Example',
