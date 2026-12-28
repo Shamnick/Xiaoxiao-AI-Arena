@@ -61,7 +61,8 @@ function mountTable(
   }
 ) {
   return mount(PlazaModelPricingTable, {
-    props: { models, rateMultiplier, userRateMultiplier: userRateMultiplier ?? null, ...extraProps }
+    props: { models, rateMultiplier, userRateMultiplier: userRateMultiplier ?? null, ...extraProps },
+    global: { stubs: { RouterLink: true } }
   })
 }
 
@@ -571,7 +572,8 @@ describe('PlazaModelPricingTable', () => {
         models: [anthropic, openai],
         platform: 'composite',
         rateMultiplier: 1
-      }
+      },
+      global: { stubs: { RouterLink: true } }
     })
 
     const rows = wrapper.findAll('tbody tr')

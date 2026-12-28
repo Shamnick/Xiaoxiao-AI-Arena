@@ -668,7 +668,11 @@ export default {
     title: '模型广场',
     description: '按分组浏览可用模型与价格',
     loading: '加载中...',
-    empty: '暂无可展示的分组',
+    empty: '还没有公布模型和价格',
+    emptyUser: '管理员还没有公布可用的模型。可以先看看文档，了解怎么接入。',
+    emptyAdmin: '给渠道配置模型价格并关联分组后，会自动显示在这里。',
+    setPricing: '配置渠道价格',
+    noFilterResult: '没有符合条件的模型',
     loadFailed: '加载模型广场失败',
     noSearchResult: '没有匹配的模型',
     anonymousHint: '登录后可查看你的专属分组与专属倍率',
@@ -691,6 +695,7 @@ export default {
       longContextDisabledNote: '该分组未启用长上下文阶梯计费，超阈值请求仍按基础档计费，官方阶梯仅供参考'
     },
     table: {
+      tryModel: '试用',
       model: '模型',
       copyModelId: '复制模型 ID {model}',
       input: '输入',
@@ -719,10 +724,6 @@ export default {
       perUnitImage: '/ 张',
       perRequest: '按次计费',
       perImage: '按图片计费'
-    },
-    nav: {
-      login: '登录',
-      backToDashboard: '回到后台'
     }
   },
 

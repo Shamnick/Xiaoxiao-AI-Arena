@@ -68,8 +68,6 @@ const messages: Record<string, string> = {
   'keyUsage.queryFailed': 'Query failed',
   'keyUsage.queryFailedRetry': 'Query failed, please try again later',
   'home.viewDocs': 'Docs',
-  'home.switchToLight': 'Light',
-  'home.switchToDark': 'Dark',
   'home.footer.allRightsReserved': 'All rights reserved.',
 }
 

@@ -19,6 +19,9 @@ declare module 'vue-router' {
      */
     requiresAdmin?: boolean
 
+    /** 公开页面是否使用共用的动态背景；需要登录的页面默认使用 */
+    backdrop?: boolean
+
     /**
      * Page title for this route
      */

@@ -71,6 +71,9 @@ var requiredCSPDirectiveValues = []struct {
 	{"frame-src", TencentCaptchaGlobalDomain},
 	{"frame-src", TencentCaptchaPrehandleDomain},
 	{"worker-src", TencentCaptchaWorkerSource},
+	// 创作台播放生成的视频：网关返回的内容转成 blob:，上游返回的签名地址是 https。
+	{"media-src", "blob:"},
+	{"media-src", "https:"},
 	{"script-src", StripeDomain},
 	{"frame-src", StripeDomain},
 	{"script-src", AirwallexStaticDomain},

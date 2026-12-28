@@ -13,13 +13,13 @@ vi.mock('@/composables/useClipboard', () => ({
   useClipboard: () => ({ copied: false, copyToClipboard: vi.fn() })
 }))
 
-function mountHome() {
+function mountHome(showModelPlaza = false) {
   return mount(BrandHome, {
     props: {
-      siteName: '小小科技', siteLogo: '', siteSubtitle: '', docUrl: '',
-      isAuthenticated: false, dashboardPath: '/dashboard', showModelPlaza: false
+      siteName: '小小科技', siteSubtitle: '',
+      isAuthenticated: false, dashboardPath: '/dashboard', showModelPlaza
     },
-    global: { stubs: { RouterLink: RouterLinkStub, LocaleSwitcher: true } }
+    global: { stubs: { RouterLink: RouterLinkStub, SiteHeader: true } }
   })
 }
 
@@ -62,5 +62,14 @@ describe('BrandHome content', () => {
 
   it('labels the terminal as an illustration', () => {
     expect(mountHome().findComponent(HeroTerminal).text()).toContain('brandHome.terminal.note')
+  })
+
+  it('links to every studio mode, the docs and the plaza when it is open', () => {
+    const targets = (showModelPlaza: boolean) => mountHome(showModelPlaza).findAllComponents(RouterLinkStub).map((link) => link.props('to'))
+    expect(targets(true)).toEqual(expect.arrayContaining([
+      '/studio', '/docs', '/model-plaza',
+      ...['text', 'image', 'video'].map((mode) => ({ path: '/studio', query: { mode } }))
+    ]))
+    expect(targets(false)).not.toContain('/model-plaza')
   })
 })

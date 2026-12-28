@@ -6,39 +6,7 @@
       <KnotMark v-if="!supported" class="absolute right-[8%] top-[12%] h-1/2 w-1/2 text-primary-500/30" />
     </div>
 
-    <header class="fixed inset-x-0 top-0 z-20 border-b transition-colors duration-300" :class="scrolled ? 'border-primary-400/20 bg-dark-950/60 backdrop-blur-md' : 'border-transparent'">
-      <div class="absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-primary-400 via-[#8d8bff] to-neon-400" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true"></div>
-      <nav class="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-5 py-4 sm:px-10">
-        <button type="button" class="flex min-w-0 items-center gap-3 text-left" @click="goTo('top')">
-          <img :src="siteLogo || '/logo.svg'" alt="" class="logo-glow h-11 w-11 shrink-0 object-contain" />
-          <span class="min-w-0">
-            <span class="text-neon block truncate text-xl font-bold leading-tight">{{ siteName }}</span>
-            <span class="block font-mono text-[10px] tracking-[0.32em] text-primary-400" aria-hidden="true">AI GATEWAY</span>
-          </span>
-        </button>
-        <div class="hidden items-center gap-1 lg:flex">
-          <button
-            v-for="item in NAV"
-            :key="item"
-            type="button"
-            class="nav-link relative rounded-lg px-4 py-2 text-[15px] transition-colors"
-            :class="current === item ? 'nav-link-active text-white' : 'text-dark-200 hover:text-white'"
-            :aria-current="current === item ? 'true' : undefined"
-            @click="goTo(item)"
-          >
-            {{ t(`brandHome.nav.${item}`) }}
-          </button>
-          <router-link v-if="showModelPlaza" to="/model-plaza" class="px-4 py-2 text-[15px] text-dark-200 hover:text-white">{{ t('nav.modelPlaza') }}</router-link>
-          <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="px-4 py-2 text-[15px] text-dark-200 hover:text-white">{{ t('home.docs') }}</a>
-        </div>
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-          <LocaleSwitcher />
-          <router-link :to="entryPath" class="btn btn-neon !rounded-full sm:px-7">
-            {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
-          </router-link>
-        </div>
-      </nav>
-    </header>
+    <SiteHeader overlay />
 
     <main class="relative z-10">
       <section id="top" class="flex min-h-[100svh] flex-col justify-center overflow-hidden pb-14 pt-28">
@@ -52,14 +20,9 @@
             <p class="hero-fade hero-tagline relative mt-3 font-display text-[clamp(1.75rem,3.5vw,3.35rem)] font-black leading-tight">{{ tagline }}</p>
             <p class="hero-fade relative mt-6 max-w-xl text-lg leading-relaxed text-dark-200">{{ t('brandHome.lead') }}</p>
             <div class="hero-fade relative mt-9 flex flex-wrap gap-4">
-              <router-link :to="entryPath" class="btn btn-lg btn-neon">
-                {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
-              </router-link>
-              <button type="button" class="btn btn-lg btn-neon-line" @click="showStep(0)">{{ t('brandHome.howTo') }}</button>
-              <button type="button" class="btn btn-lg btn-neon-hot relative" @click="goTo('failover')">
-                {{ t('brandHome.tryFailover') }}
-                <span class="absolute -right-3 -top-3 rotate-6 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-bold text-dark-950">{{ t('brandHome.interactive') }}</span>
-              </button>
+              <router-link to="/studio" class="btn btn-lg btn-neon"><Icon name="sparkles" />{{ t('brandHome.create') }}</router-link>
+              <router-link v-if="showModelPlaza" to="/model-plaza" class="btn btn-lg btn-neon-line">{{ t('siteNav.models') }}</router-link>
+              <router-link to="/docs" class="btn btn-lg btn-neon-line">{{ t('siteNav.docs') }}</router-link>
             </div>
             <ul class="hero-fade relative mt-9 hidden flex-wrap gap-x-7 gap-y-2 text-sm text-dark-300 lg:flex">
               <li v-for="hint in ['scroll', 'click', 'hover']" :key="hint"><span class="mr-2 text-primary-400">{{ t(`brandHome.hints.${hint}.action`) }}</span>{{ t(`brandHome.hints.${hint}.effect`) }}</li>
@@ -77,6 +40,21 @@
             <dd class="figure text-neon-figure font-display text-6xl font-black leading-none sm:text-7xl">{{ figure.value }}</dd>
           </div>
         </dl>
+      </section>
+
+      <!-- 创作台：三种用途各有入口 -->
+      <section class="mx-auto max-w-[88rem] px-5 pt-24 sm:px-10 sm:pt-32">
+        <BrandHeading :eyebrow="'STUDIO'" :title="t('brandHome.studio.title')" :accent="t('brandHome.studio.accent')" :desc="t('brandHome.studio.desc')" />
+        <div class="mt-14 grid gap-5 lg:grid-cols-3">
+          <router-link v-for="item in STUDIO" :key="item.mode" :to="{ path: '/studio', query: { mode: item.mode } }" class="rise group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300">
+            <NeonCard class="h-full">
+              <span class="flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110" :class="item.tone"><Icon :name="item.icon" class="!h-7 !w-7" /></span>
+              <h3 class="mt-6 text-2xl font-bold">{{ t(`brandHome.studio.${item.mode}.title`) }}</h3>
+              <p class="mt-3 leading-relaxed text-dark-200">{{ t(`brandHome.studio.${item.mode}.desc`) }}</p>
+              <span class="mt-6 inline-flex items-center gap-2 font-semibold text-primary-300">{{ t('brandHome.studio.enter') }}<Icon name="arrowRight" size="sm" class="transition-transform group-hover:translate-x-1.5" /></span>
+            </NeonCard>
+          </router-link>
+        </div>
       </section>
 
       <section id="platforms" ref="platformsSection" class="overflow-hidden py-24 sm:py-32">
@@ -223,7 +201,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { buildGatewayUrl } from '@/api/url'
-import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import Icon from '@/components/icons/Icon.vue'
 import PlatformIcon from '@/components/common/PlatformIcon.vue'
 import { CONCRETE_PLATFORM_OPTIONS } from '@/constants/platforms'
@@ -232,15 +209,14 @@ import BrandHeading from './BrandHeading.vue'
 import HeroTerminal from './HeroTerminal.vue'
 import KnotMark from './KnotMark.vue'
 import NeonCard from './NeonCard.vue'
+import SiteHeader from './SiteHeader.vue'
 import { createSilkScene, SHAPE, type Placement, type Shape, type SilkScene, type SilkState } from './silkScene'
 import { useClipboard } from '@/composables/useClipboard'
 import { UPSTREAM_NAME, UPSTREAM_URL } from '@/constants/upstream'
 
 const props = defineProps<{
   siteName: string
-  siteLogo: string
   siteSubtitle: string
-  docUrl: string
   isAuthenticated: boolean
   dashboardPath: string
   showModelPlaza: boolean
@@ -249,10 +225,13 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 const { copied, copyToClipboard } = useClipboard()
 
-const NAV = ['top', 'platforms', 'features', 'failover', 'steps', 'security'] as const
-type Anchor = (typeof NAV)[number]
 const CYAN = 'bg-primary-400/15 text-primary-300'
 const MAGENTA = 'bg-neon-500/15 text-neon-300'
+const STUDIO = [
+  { mode: 'text', icon: 'chat', tone: CYAN },
+  { mode: 'image', icon: 'sparkles', tone: MAGENTA },
+  { mode: 'video', icon: 'play', tone: CYAN }
+] as const
 const FEATURES = [
   { key: 'billing', icon: 'dollar', tone: CYAN },
   { key: 'formats', icon: 'link', tone: MAGENTA },
@@ -313,9 +292,6 @@ const featuresSection = ref<HTMLElement | null>(null)
 const securitySection = ref<HTMLElement | null>(null)
 const closingSection = ref<HTMLElement | null>(null)
 const step = ref(0)
-const scrolled = ref(false)
-const progress = ref(0)
-const current = ref<Anchor>('top')
 let scene: SilkScene | null = null
 let reducedMotion = false
 /** 平滑后的整页进度：整数部分是所在段落，小数部分是到下一段的过渡 */
@@ -396,21 +372,12 @@ function pinnedRange() {
   return Math.max(0, section.offsetHeight - window.innerHeight * 1.2)
 }
 function onScroll() {
-  scrolled.value = window.scrollY > 40
-  progress.value = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-  current.value = [...NAV].reverse().find((id) => {
-    const top = document.getElementById(id)?.getBoundingClientRect().top
-    return top !== undefined && top < window.innerHeight * 0.4
-  }) ?? 'top'
   const range = pinnedRange()
   if (range > window.innerHeight * 0.5) {
     const passed = -stepsSection.value!.getBoundingClientRect().top / range
     step.value = Math.min(2, Math.floor(clamp01(passed) * 3))
   }
   if (reducedMotion) scene?.invalidate()
-}
-function goTo(anchor: Anchor) {
-  document.getElementById(anchor)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
 }
 function showStep(index: number) {
   step.value = index
@@ -476,17 +443,6 @@ client = OpenAI(
 </script>
 
 <style scoped>
-.nav-link::after {
-  content: '';
-  position: absolute;
-  inset: auto 1rem 0.1rem;
-  height: 2px;
-  background: linear-gradient(90deg, #22d3ee, #ee5bff);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-}
-.nav-link:hover::after, .nav-link-active::after { transform: scaleX(1); }
-
 .ghost-word {
   position: absolute;
   left: -0.03em;

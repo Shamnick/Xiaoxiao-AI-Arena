@@ -56,7 +56,8 @@ function mountHome(settings: Record<string, unknown> = {}) {
 }
 
 function compactDestination(wrapper: ReturnType<typeof mountHome>) {
-  return wrapper.get('[data-testid="compact-home"]').findComponent(RouterLinkStub).props('to')
+  // 模型广场默认开放，它的入口排在前面
+  return wrapper.get('[data-testid="compact-home"]').findAllComponents(RouterLinkStub).map((link) => link.props('to')).find((to) => to !== '/model-plaza')
 }
 
 function modelPlazaDestination(wrapper: ReturnType<typeof mountHome>) {

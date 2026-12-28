@@ -164,6 +164,7 @@ export default {
 
   // Navigation
   nav: {
+    studio: 'Studio',
     sections: {
       workspace: 'Workspace',
       service: 'Usage & Service',
@@ -201,8 +202,6 @@ export default {
     promoCodes: 'Promo Codes',
     settings: 'Settings',
     myAccount: 'My Account',
-    lightMode: 'Light Mode',
-    darkMode: 'Dark Mode',
     collapse: 'Collapse',
     expand: 'Expand',
     logout: 'Logout',

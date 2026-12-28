@@ -164,6 +164,7 @@ export default {
 
   // Navigation
   nav: {
+    studio: '创作台',
     sections: {
       workspace: '工作台',
       service: '用量与服务',
@@ -201,8 +202,6 @@ export default {
     promoCodes: '优惠码',
     settings: '系统设置',
     myAccount: '我的账户',
-    lightMode: '浅色模式',
-    darkMode: '深色模式',
     collapse: '收起',
     expand: '展开',
     logout: '退出登录',

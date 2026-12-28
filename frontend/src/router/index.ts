@@ -36,7 +36,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/HomeView.vue'),
     meta: {
       requiresAuth: false,
-      title: 'Home'
+      title: 'Home',
+      titleKey: 'siteNav.home'
     }
   },
   {
@@ -181,8 +182,32 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/ModelPlazaView.vue'),
     meta: {
       requiresAuth: false,
+      backdrop: true,
       title: 'Model Plaza',
       titleKey: 'modelPlaza.title'
+    }
+  },
+  {
+    // 不登录也能看到界面和参数，提交时才需要登录和密钥
+    path: '/studio',
+    name: 'Studio',
+    component: () => import('@/views/StudioView.vue'),
+    meta: {
+      requiresAuth: false,
+      backdrop: true,
+      title: 'Studio',
+      titleKey: 'studio.title'
+    }
+  },
+  {
+    path: '/docs',
+    name: 'ApiDocs',
+    component: () => import('@/views/ApiDocsView.vue'),
+    meta: {
+      requiresAuth: false,
+      backdrop: true,
+      title: 'API Docs',
+      titleKey: 'apiDocs.title'
     }
   },
 
@@ -755,11 +780,13 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  scrollBehavior(_to, _from, savedPosition) {
+  scrollBehavior(to, _from, savedPosition) {
     // Scroll to saved position when using browser back/forward
     if (savedPosition) {
       return savedPosition
     }
+    // 文档内的锚点；留出顶部导航的高度
+    if (to.hash) return { el: to.hash, top: 96 }
     // Scroll to top for new routes
     return { top: 0 }
   }

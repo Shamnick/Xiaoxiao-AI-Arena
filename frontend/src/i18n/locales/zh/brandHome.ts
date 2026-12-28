@@ -3,12 +3,18 @@ export default {
     titleLine1: '一个密钥，',
     titleLine2: '多家模型。',
     lead: '把多家 AI 模型接进你常用的工具，只需要改一个地址。每次调用都有账，账号出错自动切换。',
-    howTo: '怎么接入',
-    tryFailover: '断开账号试试',
-    interactive: '可互动',
     basedOn: '基于 {name} 修改（LGPL-3.0）',
     copyHint: '点击复制接口地址',
-    nav: { top: '首页', platforms: '平台', features: '能力', failover: '故障切换', steps: '接入', security: '安全' },
+    create: '开始创作',
+    studio: {
+      title: '不写代码，',
+      accent: '直接生成',
+      desc: '打开网页就能用。文本、图像和视频共用一个密钥，参考图放进去就行。',
+      enter: '去试试',
+      text: { title: '对话', desc: '和不同模型聊天，附上图片让它看，随时换模型对比。' },
+      image: { title: '画图', desc: '用文字出图，或放上参考图修改局部、保持同一个主体。' },
+      video: { title: '做视频', desc: '用文字生成，让图片动起来，也能参考素材、编辑和延长视频。' }
+    },
     hints: {
       scroll: { action: '滚动', effect: '光丝变换形态' },
       click: { action: '点击', effect: '激起一圈涟漪' },

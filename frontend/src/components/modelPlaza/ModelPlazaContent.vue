@@ -2,21 +2,21 @@
   <div class="space-y-5">
     <!-- 页头(独立形态下展示标题;后台形态 AppHeader 已有页面标题) -->
     <div v-if="!embedded">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">{{ t('modelPlaza.title') }}</h1>
-      <p class="mt-1.5 text-sm text-gray-500 dark:text-dark-400">{{ t('modelPlaza.description') }}</p>
+      <h1 class="text-neon w-fit text-3xl font-black sm:text-4xl">{{ t('modelPlaza.title') }}</h1>
+      <p class="mt-2 text-gray-600 dark:text-dark-200">{{ t('modelPlaza.description') }}</p>
     </div>
 
     <!-- 全局价格说明(管理员配置,Markdown) -->
     <div
       v-if="descriptionHtml"
-      class="plaza-description rounded-2xl border border-gray-100 bg-white px-5 py-4 text-sm shadow-card dark:border-dark-700/50 dark:bg-dark-800/50"
+      class="plaza-description card px-5 py-4 text-sm"
       v-html="descriptionHtml"
     ></div>
 
     <!-- 未登录提示 -->
     <p
       v-if="!isAuthenticated"
-      class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-dark-500"
+      class="flex items-center gap-1.5 text-sm text-gray-500 dark:text-dark-300"
     >
       <Icon name="infoCircle" size="xs" class="h-3.5 w-3.5" />
       {{ t('modelPlaza.anonymousHint') }}
@@ -31,6 +31,12 @@
       class="rounded-2xl border border-red-200 bg-red-50 px-5 py-8 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
     >
       {{ t('modelPlaza.loadFailed') }}
+    </div>
+    <!-- 还没有可展示的内容时，不显示筛选区，直接说明原因和下一步 -->
+    <div v-else-if="!platforms.length" class="card flex flex-col items-center px-6 py-16 text-center">
+      <p class="text-xl font-bold text-gray-900 dark:text-white">{{ t('modelPlaza.empty') }}</p>
+      <p class="mt-2 max-w-lg leading-relaxed text-gray-600 dark:text-dark-200">{{ t(authStore.isAdmin ? 'modelPlaza.emptyAdmin' : 'modelPlaza.emptyUser') }}</p>
+      <router-link :to="authStore.isAdmin ? '/admin/channels/pricing' : '/docs'" class="btn btn-primary mt-6">{{ t(authStore.isAdmin ? 'modelPlaza.setPricing' : 'siteNav.docs') }}</router-link>
     </div>
     <template v-else>
       <!-- 筛选区:平台 → 分组 → 倍率 -->
@@ -56,7 +62,7 @@
         v-else
         class="rounded-2xl border border-dashed border-gray-300 px-5 py-12 text-center text-sm text-gray-500 dark:border-dark-600 dark:text-dark-400"
       >
-        {{ searchActive ? t('modelPlaza.noSearchResult') : t('modelPlaza.empty') }}
+        {{ t(searchActive ? 'modelPlaza.noSearchResult' : 'modelPlaza.noFilterResult') }}
       </div>
     </template>
   </div>

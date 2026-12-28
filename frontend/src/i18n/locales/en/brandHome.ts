@@ -3,12 +3,18 @@ export default {
     titleLine1: 'One key.',
     titleLine2: 'Many models.',
     lead: 'Bring models from several providers into the tools you already use by changing one address. Every call is itemized, and failed accounts are switched automatically.',
-    howTo: 'How to connect',
-    tryFailover: 'Disconnect an account',
-    interactive: 'Interactive',
     basedOn: 'Modified from {name} (LGPL-3.0)',
     copyHint: 'Click to copy the base URL',
-    nav: { top: 'Home', platforms: 'Platforms', features: 'Features', failover: 'Failover', steps: 'Setup', security: 'Security' },
+    create: 'Start creating',
+    studio: {
+      title: 'No code, ',
+      accent: 'just create',
+      desc: 'It works right in your browser. Text, images and video share one key, and references are one drop away.',
+      enter: 'Try it',
+      text: { title: 'Chat', desc: 'Talk to different models, attach images, and switch models to compare.' },
+      image: { title: 'Images', desc: 'Create from words, or add references to edit details and keep a subject consistent.' },
+      video: { title: 'Video', desc: 'Start from text or animate an image. Use references, and edit or extend videos.' }
+    },
     hints: {
       scroll: { action: 'Scroll', effect: 'to reshape the strands' },
       click: { action: 'Click', effect: 'to send a ripple' },

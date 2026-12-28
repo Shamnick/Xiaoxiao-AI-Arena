@@ -1,36 +1,21 @@
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 /**
- * 图表统一配色。顺序固定且不循环：已校验色弱区分度与两种底色下的对比度，
+ * 图表统一配色。顺序固定且不循环：已校验色弱区分度与深色底上的对比度，
  * 超出 7 个类别时合并为「其他」（见 foldTail），不要另加颜色。
  */
-const PALETTES = {
-  light: ['#6a4ce2', '#f47230', '#00b894', '#f2a600', '#257de0', '#ee7fac', '#008a17'],
-  dark: ['#9887ef', '#e76624', '#00a888', '#d28e05', '#338ced', '#e24d8b', '#0aac23']
-}
+const SERIES = ['#9887ef', '#e76624', '#00a888', '#d28e05', '#338ced', '#e24d8b', '#0aac23']
 
-export const MAX_SERIES = PALETTES.light.length
+export const MAX_SERIES = SERIES.length
 export const OTHER_COLOR = '#94a3b8'
 
-const root = typeof document === 'undefined' ? null : document.documentElement
-const isDark = ref(root?.classList.contains('dark') ?? false)
-if (root && typeof MutationObserver !== 'undefined') {
-  new MutationObserver(() => { isDark.value = root.classList.contains('dark') })
-    .observe(root, { attributes: true, attributeFilter: ['class'] })
-}
-
-const theme = computed(() => isDark.value
-  ? {
-      series: PALETTES.dark, text: '#a9b9d6', grid: '#17223d', surface: '#0a1226',
-      tooltip: { backgroundColor: '#131e38', titleColor: '#ffffff', bodyColor: '#cfdaec', borderColor: '#22566a', borderWidth: 1 }
-    }
-  : {
-      series: PALETTES.light, text: '#45536c', grid: '#ebf0f7', surface: '#ffffff',
-      tooltip: { backgroundColor: '#ffffff', titleColor: '#0a1226', bodyColor: '#334059', borderColor: '#dde5f0', borderWidth: 1 }
-    })
+const theme = computed(() => ({
+  series: SERIES, text: '#a9b9d6', grid: '#17223d', surface: '#0a1226',
+  tooltip: { backgroundColor: '#131e38', titleColor: '#ffffff', bodyColor: '#cfdaec', borderColor: '#22566a', borderWidth: 1 }
+}))
 
 export function useChartTheme() {
-  return { isDark, theme, seriesColor: (index: number) => theme.value.series[index] ?? OTHER_COLOR }
+  return { theme, seriesColor: (index: number) => theme.value.series[index] ?? OTHER_COLOR }
 }
 
 /** 时间轴刻度：小时只显示时刻，日期只显示月日，完整时间留给提示框 */

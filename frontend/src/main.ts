@@ -22,18 +22,6 @@ function initIOSViewportZoomFix() {
   viewport.setAttribute('content', `${content}, maximum-scale=1.0`)
 }
 
-function initThemeClass() {
-  // 霓虹改版以深色为准：旧版存下的浅色选择只重置一次，之后仍可自行切换
-  if (localStorage.getItem('theme_version') !== 'neon') {
-    localStorage.removeItem('theme')
-    localStorage.setItem('theme_version', 'neon')
-  }
-  const savedTheme = localStorage.getItem('theme')
-  const shouldUseDark =
-    savedTheme !== 'light'
-  document.documentElement.classList.toggle('dark', shouldUseDark)
-}
-
 function initVitePreloadErrorRecovery() {
   // 热升级/滚动发版后，已打开的旧标签页按需加载已被新版本替换的静态资源时，
   // 后端对缺失的 /assets/* 返回 404 + no-store，此处与 router.onError 共享
@@ -51,8 +39,6 @@ function initVitePreloadErrorRecovery() {
 }
 
 async function bootstrap() {
-  // Apply theme class globally before app mount to keep all routes consistent.
-  initThemeClass()
   initIOSViewportZoomFix()
   initVitePreloadErrorRecovery()
 

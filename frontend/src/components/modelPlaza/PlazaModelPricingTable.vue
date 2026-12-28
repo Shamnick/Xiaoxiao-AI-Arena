@@ -76,6 +76,12 @@
                 >
                   <Icon name="copy" size="sm" aria-hidden="true" />
                 </button>
+                <router-link
+                  v-if="modelMode(m.name)"
+                  :to="{ path: '/studio', query: { mode: modelMode(m.name), model: m.name } }"
+                  class="shrink-0 rounded-md border border-primary-400/40 px-2 py-0.5 text-xs text-primary-700 transition-colors hover:border-neon-400 dark:text-primary-300 dark:hover:text-white"
+                  :aria-label="`${t('modelPlaza.table.tryModel')} ${m.name}`"
+                >{{ t('modelPlaza.table.tryModel') }}</router-link>
               </span>
               <!-- 时段徽章紧跟模型名,其余徽章排在后面,空间不足时先换行的是它们 -->
               <span
@@ -333,6 +339,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
 import { useClipboard } from '@/composables/useClipboard'
+import { modelMode } from '@/studio/capabilities'
 import { formatScaled, resolveIntervalPrices } from '@/utils/pricing'
 import { platformAccentColor, platformBadgeLightClass, platformLabel } from '@/utils/platformColors'
 import {

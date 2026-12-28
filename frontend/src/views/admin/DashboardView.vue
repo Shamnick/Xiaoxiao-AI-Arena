@@ -11,7 +11,7 @@
         <section class="relative overflow-hidden nebula rounded-3xl bg-dark-950 text-white dark:bg-dark-950/30 dark:bg-none dark:border dark:border-primary-400/25">
           <SilkMark
             class="!absolute inset-0"
-            :network="isDark ? 0 : 0.7"
+            :network="0"
             :flow="silkFlow"
             :placement="{ x: 0.55, y: 0.27, scale: 0.52 }"
             :narrow-placement="{ x: 0.7, y: 0.74, scale: 0.17 }"
@@ -246,7 +246,7 @@ const granularityOptions = computed(() => [
   { value: 'hour', label: t('admin.dashboard.hour') }
 ])
 
-const { isDark, theme, seriesColor } = useChartTheme()
+const { theme, seriesColor } = useChartTheme()
 
 // Line chart options (for user trend chart)
 const lineOptions = computed(() => ({

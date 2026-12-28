@@ -663,7 +663,11 @@ export default {
     title: 'Model Plaza',
     description: 'Browse available models and pricing by group',
     loading: 'Loading...',
-    empty: 'No groups to display',
+    empty: 'No models published yet',
+    emptyUser: 'Your administrator has not published any models yet. The docs show how to connect in the meantime.',
+    emptyAdmin: 'Set model prices on a channel and link it to a group, and they will show up here.',
+    setPricing: 'Set channel prices',
+    noFilterResult: 'No models match these filters',
     loadFailed: 'Failed to load model plaza',
     noSearchResult: 'No matching models',
     anonymousHint: 'Sign in to see your exclusive groups and personal rates',
@@ -686,6 +690,7 @@ export default {
       longContextDisabledNote: 'Long-context tier pricing is disabled for this group: requests above the threshold are billed at the base tier; official tiers are for reference only'
     },
     table: {
+      tryModel: 'Try',
       model: 'Model',
       copyModelId: 'Copy model ID {model}',
       input: 'Input',
@@ -715,10 +720,6 @@ export default {
       perUnitImage: '/ image',
       perRequest: 'Per request',
       perImage: 'Per image'
-    },
-    nav: {
-      login: 'Sign In',
-      backToDashboard: 'Back to Console'
     }
   },
 
