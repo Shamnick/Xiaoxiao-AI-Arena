@@ -143,7 +143,7 @@ model = ${JSON.stringify(config.model)}
 web_search = "live"
 
 [model_providers.xiaoxiao]
-name = "小小科技"
+name = "Xiaoxiao Tech"
 base_url = ${JSON.stringify(config.endpoint)}
 wire_api = "responses"
 ${transport}${buildCodexApiKeyAuthConfig(input.apiKey)}

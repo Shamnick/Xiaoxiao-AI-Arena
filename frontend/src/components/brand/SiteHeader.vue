@@ -11,10 +11,10 @@
   >
     <div v-if="overlay" class="absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-primary-400 via-[#8d8bff] to-neon-400" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true"></div>
     <nav class="mx-auto flex max-w-[96rem] items-center justify-between gap-3 px-4 py-3 sm:px-8" :aria-label="t('siteNav.label')">
-      <router-link to="/home" class="flex min-w-0 items-center gap-3">
-        <img :src="siteLogo || '/logo.svg'" alt="" class="logo-glow h-10 w-10 shrink-0 object-contain" />
+      <router-link to="/home" class="flex min-w-0 items-center gap-2 sm:gap-3">
+        <img :src="siteLogo || '/logo.svg'" alt="" class="logo-glow h-8 w-8 shrink-0 sm:h-10 sm:w-10 object-contain" />
         <span class="min-w-0">
-          <span class="text-neon block truncate text-lg font-bold leading-tight sm:text-xl">{{ siteName }}</span>
+          <span class="text-neon line-clamp-2 text-base font-bold leading-tight sm:text-xl">{{ siteName }}</span>
           <span class="hidden font-mono text-[10px] tracking-[0.32em] text-primary-700 dark:text-primary-400 sm:block" aria-hidden="true">AI GATEWAY</span>
         </span>
       </router-link>
@@ -47,6 +47,7 @@ import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import Icon from '@/components/icons/Icon.vue'
 import { useAppStore, useAuthStore } from '@/stores'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
+import { localizeSiteName } from '@/utils/brand'
 import { sanitizeUrl } from '@/utils/url'
 
 /** overlay：浮在首屏画面上，滚动后才出现底色，并显示阅读进度 */
@@ -61,7 +62,7 @@ const progress = ref(0)
 const menuOpen = ref(false)
 
 const settings = computed(() => appStore.cachedPublicSettings)
-const siteName = computed(() => settings.value?.site_name || appStore.siteName || '小小科技')
+const siteName = computed(() => localizeSiteName(settings.value?.site_name || appStore.siteName, t))
 const siteLogo = computed(() => sanitizeUrl(settings.value?.site_logo || appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
 const showPlaza = computed(() =>
   isFeatureFlagEnabled(FeatureFlags.modelPlaza) && (authStore.isAuthenticated || settings.value?.model_plaza_require_auth !== true))

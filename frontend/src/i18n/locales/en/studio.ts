@@ -46,8 +46,9 @@ export default {
       'images-async': { name: 'Images (async)', desc: 'Submits first, then checks for the result. Good for large images. Needs object storage set up by an administrator.' },
       'responses-image': { name: 'Responses image', desc: 'Uses the image tool in the Responses format.' },
       'gemini-image': { name: 'Gemini image', desc: 'The native format of Gemini image models.' },
-      'grok-video': { name: 'Grok video', desc: 'Text or images to video. Can also edit and extend videos.' },
-      seedance: { name: 'Seedance', desc: 'First and last frames, plus image, video and audio references.' }
+      'openai-video': { name: 'Videos', desc: 'One task format for every video model. Settings adapt to the model you pick.' },
+      'grok-video': { name: 'Grok native', desc: 'Text or images to video. Can also edit and extend videos.' },
+      seedance: { name: 'Volcengine Ark', desc: 'The official Seedance format. Needs an Ark account set up by an administrator.' }
     },
     params: {
       title: 'Settings',
@@ -113,7 +114,11 @@ export default {
       firstFrame: 'First frame',
       framesHint: 'The first image opens the video and the second closes it. One image sets only the opening.',
       references: 'References',
-      referencesHint: 'Images and audio can be uploaded. Videos need a public URL.',
+      referencesHint: 'These need a public URL: {kinds}. Everything else can be uploaded.',
+      kindJoiner: ', ',
+      urlOnly: 'This model only accepts public URLs, not uploads.',
+      needMore: 'This model needs at least {n} reference images.',
+      needUrl: 'This model only accepts public URLs. Replace the uploaded files or pick another model.',
       source: 'Source video',
       needAsset: 'Add the asset this method needs.',
       placeholder: 'Describe the scene, action and camera: who does what, how the camera moves…',

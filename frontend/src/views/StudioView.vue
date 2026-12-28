@@ -42,7 +42,7 @@
             <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-gray-900 dark:text-white">
               {{ t('studio.params.title') }}<Icon name="chevronDown" size="sm" class="transition-transform group-open:rotate-180" />
             </summary>
-            <StudioParams v-model:text="textOptions" v-model:image="imageOptions" v-model:video="videoOptions" class="mt-4" :mode="mode" :protocol="protocol" :family="family" />
+            <StudioParams v-model:text="textOptions" v-model:image="imageOptions" v-model:video="videoOptions" class="mt-4" :mode="mode" :protocol="protocol" :family="family" :profile="profile" />
           </details>
         </aside>
 
@@ -61,6 +61,7 @@
           :protocol="mediaProtocol"
           :image-options="imageOptions"
           :intents="intents"
+          :profile="profile"
           :blocker="blocker"
           @reuse="reuse"
         />
@@ -70,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import SiteHeader from '@/components/brand/SiteHeader.vue'
@@ -82,10 +83,11 @@ import StudioSetup from '@/components/studio/StudioSetup.vue'
 import TextStudio from '@/components/studio/TextStudio.vue'
 import { useAuthStore } from '@/stores'
 import { createAsset, readDataUrl } from '@/studio/assets'
-import { defaultProtocol, IMAGE_CHOICES, imageFamily, modelMode, protocolsFor, videoIntents, VIDEO_CHOICES } from '@/studio/capabilities'
+import { defaultProtocol, IMAGE_CHOICES, imageFamily, MAX_IMAGE_REFERENCES, modelMode, protocolsFor, videoIntents } from '@/studio/capabilities'
 import { restoreJobs } from '@/studio/mediaJobs'
 import type { ImageOptions, ImageProtocol, StudioAsset, StudioMode, StudioOutput, StudioProtocol, TextOptions, TextProtocol, VideoOptions, VideoProtocol } from '@/studio/types'
 import { useStudioKeys } from '@/studio/useStudioKeys'
+import { fitVideoAssets, fitVideoOptions, videoProfile } from '@/studio/videoProfiles'
 
 const MODES = [
   { mode: 'text', icon: 'chat' },
@@ -126,27 +128,17 @@ watch([modeModels, mode], ([list]) => {
   if (list.length && !list.includes(model.value) && !(typeof route.query.model === 'string' && route.query.model === model.value)) model.value = list[0]
 }, { immediate: true })
 
-const protocols = computed(() => protocolsFor(mode.value, group.value))
+const protocols = computed(() => protocolsFor(mode.value, group.value, model.value))
 const protocol = ref<StudioProtocol | null>(null)
 watch([mode, group, model], () => { protocol.value = defaultProtocol(mode.value, group.value, model.value) }, { immediate: true })
 const textProtocol = computed(() => protocol.value as TextProtocol | null)
 const mediaProtocol = computed(() => protocol.value as ImageProtocol | VideoProtocol | null)
-const intents = computed(() => videoIntents(protocol.value, group.value))
+const intents = computed(() => videoIntents(protocol.value, group.value, model.value))
 const family = computed(() => imageFamily(protocol.value, model.value))
 
 const textOptions = ref<TextOptions>({ system: '', temperature: null, maxTokens: null })
 const imageOptions = ref<ImageOptions>({ size: 'auto', aspect: 'auto', resolution: 'auto', quality: 'auto', background: 'auto', format: 'png', count: 1 })
 const videoOptions = ref<VideoOptions>({ intent: 'text', aspect: '16:9', resolution: '720p', duration: 5, audio: true })
-// 换到不支持当前选项的格式时退回可用的值
-watch([protocol, family, intents], () => {
-  const resolutions = IMAGE_CHOICES.resolutions[family.value]
-  if (resolutions.length && !resolutions.includes(imageOptions.value.resolution)) imageOptions.value.resolution = 'auto'
-  if (protocol.value !== 'seedance' && protocol.value !== 'grok-video') return
-  const choices = VIDEO_CHOICES[protocol.value]
-  if (!intents.value.includes(videoOptions.value.intent)) videoOptions.value.intent = 'text'
-  if (!choices.aspects.includes(videoOptions.value.aspect)) videoOptions.value.aspect = '16:9'
-})
-
 const blocker = computed(() => {
   if (!authStore.isAuthenticated) return t('studio.blockers.login')
   if (loadingKeys.value) return t('common.loading')
@@ -159,11 +151,21 @@ const blocker = computed(() => {
 const prompts = reactive({ image: '', video: '' })
 const assets = reactive<{ image: StudioAsset[]; video: StudioAsset[] }>({ image: [], video: [] })
 const mask = ref<StudioAsset[]>([])
-// 换用途时素材类型不同，不能沿用
-watch(() => videoOptions.value.intent, (intent, previous) => {
-  const video = (value: string) => value === 'edit' || value === 'extend'
-  if (video(intent) !== video(previous)) assets.video = []
-  else if (intent === 'frames') assets.video = assets.video.filter((asset) => asset.kind === 'image').slice(0, protocol.value === 'seedance' ? 2 : 1)
+const videoReference = computed(() => videoOptions.value.intent === 'reference' && assets.video.some(({ kind }) => kind === 'video'))
+const profile = computed(() => videoProfile(protocol.value, model.value, videoReference.value))
+// 换到不支持当前选项或素材的模型时，退回可用的值
+watch([family, profile, intents], () => {
+  const { sizes, resolutions } = IMAGE_CHOICES
+  const image = imageOptions.value
+  if (sizes[family.value].length && !sizes[family.value].includes(image.size)) image.size = sizes[family.value][0]
+  if (resolutions[family.value].length && !resolutions[family.value].includes(image.resolution)) image.resolution = 'auto'
+  if (family.value === 'seedream') image.count = 1
+  assets.image = assets.image.slice(0, MAX_IMAGE_REFERENCES[family.value])
+  if (profile.value) videoOptions.value = fitVideoOptions(videoOptions.value, profile.value, intents.value)
+}, { immediate: true })
+watch([profile, () => videoOptions.value.intent], ([current, intent]) => {
+  // 切到“文字生成”时先留着素材，换回来还能用
+  if (current && intent !== 'text') assets.video = fitVideoAssets(assets.video, current.intents[intent])
 }, { flush: 'sync' })
 
 /** 把生成结果接着用：当参考图、做成视频、编辑或延长视频 */
@@ -173,9 +175,14 @@ async function reuse(output: StudioOutput, target: ReuseTarget) {
   const asset = createAsset(output.kind, t(`studio.media.reuse.${target}`), url)
   if (target === 'reference') assets.image = [...assets.image, asset]
   else {
-    videoOptions.value.intent = target === 'animate' ? 'frames' : target
-    assets.video = [asset]
     mode.value = 'video'
+    // 等视频模型和格式就绪再放素材；这个模型不支持时由页面提示
+    await nextTick()
+    const intent = target === 'animate' ? 'frames' : target
+    if (intents.value.includes(intent)) videoOptions.value.intent = intent
+    // 有的模型只收网址，结果还带着原网址时优先用它
+    const remote = profile.value?.intents[intent]?.uploads.length === 0 && /^https?:/.test(output.url ?? '')
+    assets.video = [remote ? { ...asset, url: output.url! } : asset]
   }
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }

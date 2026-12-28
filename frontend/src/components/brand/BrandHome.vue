@@ -264,7 +264,7 @@ const tagline = computed(() => [t('brandHome.titleLine1'), t('brandHome.titleLin
 const titleSize = computed(() => {
   const width = [...props.siteName].reduce((sum, char) => sum + (char > '\u2e80' ? 1 : 0.58), 0)
   if (width <= 4.2) return 'text-[clamp(4.6rem,10.6vw,10.5rem)] leading-[1.12]'
-  return width <= 7 ? 'text-[clamp(3rem,6.4vw,6.5rem)] leading-tight' : 'text-[clamp(2.25rem,4.4vw,4.5rem)] leading-tight'
+  return width <= 7.6 ? 'text-[clamp(3rem,6.4vw,6.5rem)] leading-tight' : 'text-[clamp(2.25rem,4.4vw,4.5rem)] leading-tight'
 })
 const entryPath = computed(() => (props.isAuthenticated ? props.dashboardPath : '/login'))
 const year = new Date().getFullYear()

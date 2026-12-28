@@ -167,8 +167,39 @@ export const DOC_SECTIONS: DocSection[] = [
     title: L('视频', 'Video'),
     endpoints: [
       {
+        id: 'video-create', studio: 'video',
+        title: L('创建视频', 'Create a video'),
+        desc: L('所有视频模型共用的任务接口，先提交再查询。', 'One task endpoint for every video model. Submit, then poll.'),
+        group: L('OpenAI 或组合分组，且分组里有启用了视频任务能力的账号。', 'OpenAI or composite groups that include an account with video tasks enabled.'),
+        spec: buildVideoRequest('openai-video', { model: 'wan3.0-video', prompt: scene, assets: [], options: { ...videoOptions, resolution: '720P' } }),
+        params: [
+          MODEL, PROMPT,
+          P('metadata', 'object', '生成参数，按模型原样转发。Wan 和 HappyWan 用 resolution、ratio、duration、audio 和 media；Kling 用 output_config 和 file_infos；Seedance 用 resolution、ratio、duration 和 generate_audio。', 'Settings, forwarded unchanged. Wan and HappyWan use resolution, ratio, duration, audio and media. Kling uses output_config and file_infos. Seedance uses resolution, ratio, duration and generate_audio.'),
+          P('content', 'array', 'Seedance 的素材列表，每项用 role 注明用途：first_frame、last_frame、reference_image 等。', 'Seedance media. Each item states its role: first_frame, last_frame, reference_image and so on.'),
+          P('images', 'array', 'MiniMax H3 的图片：1 张是首帧，2 张是首尾帧，3 张起是参考图。', 'MiniMax H3 images: one is the first frame, two are first and last, three or more are references.'),
+          P('duration / seconds', 'integer | string', '时长，单位为秒。字段名因模型而异。', 'Length in seconds. The field name depends on the model.')
+        ],
+        response: json({ id: 'task_…', object: 'video', model: 'wan3.0-video', status: 'queued', progress: 0, created_at: 1767000000 }),
+        notes: [
+          MEDIA_PERMISSION,
+          L('各模型的参数名不同。在创作台选好模型和素材后点「查看代码」，可以得到对应模型的完整请求。', 'Field names differ between models. Pick a model and assets in the studio, then choose View code to get the exact request.'),
+          L('只接受 JSON。图片可以用网址或 data URL，Kling 和 PixVerse 只接受公开网址。', 'JSON only. Images can be URLs or data URLs, but Kling and PixVerse accept public URLs only.')
+        ]
+      },
+      {
+        id: 'video-poll',
+        title: L('查询和下载视频', 'Check and download a video'),
+        desc: L('用提交时的密钥查询。status 为 completed 时，从 video_url 下载。', 'Use the key that submitted the job. When status is completed, download from video_url.'),
+        spec: buildPollRequest('openai-video', 'TASK_ID'),
+        response: json({ id: 'TASK_ID', object: 'video', model: 'wan3.0-video', status: 'completed', progress: 100, seconds: '5', video_url: '/v1/videos/TASK_ID/content' }),
+        notes: [
+          L('status 依次为 queued、in_progress，最后是 completed 或 failed。', 'status moves through queued and in_progress, then ends as completed or failed.'),
+          L('video_url 是网关地址，下载时同样需要带上密钥。视频在首次查询到完成时计费，失败的任务不收费。', 'video_url points at this gateway, so downloading it needs the key too. A video is charged when it is first seen as completed. Failed tasks are free.')
+        ]
+      },
+      {
         id: 'video-grok', studio: 'video',
-        title: L('Grok 视频', 'Grok video'),
+        title: L('Grok 原生格式', 'Grok native format'),
         desc: L('文字、首帧图片或参考图生成视频，先提交再查询。', 'Create video from text, a first frame or reference images. Submit, then poll.'),
         group: L('Grok 或组合分组。', 'Grok or composite groups.'),
         spec: buildVideoRequest('grok-video', { model: 'grok-imagine-video', prompt: scene, assets: [], options: videoOptions }), aliases: ['/v1/videos'],
@@ -196,7 +227,7 @@ export const DOC_SECTIONS: DocSection[] = [
       },
       {
         id: 'video-seedance', studio: 'video',
-        title: L('Seedance 视频', 'Seedance video'),
+        title: L('火山方舟格式', 'Volcengine Ark format'),
         desc: L('火山方舟原生任务格式，支持首尾帧和多种参考素材。', 'The native Volcengine Ark task format, with first and last frames and mixed references.'),
         group: L('OpenAI 或组合分组，且分组里有启用了 Seedance 能力的账号。', 'OpenAI or composite groups that include an account with Seedance enabled.'),
         spec: buildVideoRequest('seedance', { model: 'seedance-video', prompt: scene, assets: [], options: videoOptions }),

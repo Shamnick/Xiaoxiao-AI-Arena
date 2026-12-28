@@ -1,10 +1,11 @@
 import { getPlatformSpec } from '@/constants/platformCatalog'
 import type { ImageProtocol, StudioMode, StudioProtocol, TextProtocol, VideoIntent, VideoProtocol } from './types'
+import { videoProfile } from './videoProfiles'
 
-const VIDEO_MODEL = /video|seedance|\bsora|\bveo|kling|hailuo|\bwan\d/i
+const VIDEO_MODEL = /video|seedance|\bsora|\bveo|kling|hailuo|\bwan\d|happywan|pixverse|^omni_|minimax-h3/i
 const IMAGE_MODEL = /^gpt-image|^chatgpt-image|^dall-e|imagine|nano-banana|^imagen|seedream|[-_]image(?:[-_.]|$)/i
 /** 这些模型不能用来对话，也不生成图像或视频 */
-const HIDDEN_MODEL = /embed|whisper|\btts\b|-tts|transcribe|moderation|realtime|auto-review/i
+const HIDDEN_MODEL = /embed|whisper|\btts\b|-tts|transcribe|moderation|realtime|auto-review|^eleven_|scribe|^music_|lyria|seed-audio|seedance-asset|context-ir/i
 
 /** /v1/models 不返回模型用途，这里按名称判断；自定义名称可以在页面里手动填写 */
 export function modelMode(model: string): StudioMode | null {
@@ -24,7 +25,21 @@ export interface StudioGroup {
 }
 
 /** 分组决定网关开放哪些接口，与 backend/internal/server/routes/gateway.go 的分发规则对应 */
-export function protocolsFor(mode: StudioMode, group: StudioGroup | null | undefined): StudioProtocol[] {
+export function protocolsFor(mode: StudioMode, group: StudioGroup | null | undefined, model = ''): StudioProtocol[] {
+  // 组合分组按模型名选平台，Gemini 模型不会进入 OpenAI 的图像接口
+  const geminiOnly = mode === 'image' && group?.platform === 'composite' && isGeminiModel(model)
+  return groupProtocols(mode, group).filter((protocol) => (geminiOnly ? protocol === 'gemini-image' : !FOREIGN_MODEL[protocol]?.test(model)))
+}
+
+/** 能认出厂商的模型，不显示一定用不了的格式 */
+const FOREIGN_MODEL: Partial<Record<StudioProtocol, RegExp>> = {
+  'responses-image': /^grok|^gemini|nano-banana|seedream|^qwen/i,
+  'gemini-image': /^gpt|^chatgpt|^dall-e|^grok|seedream|^qwen/i,
+  'grok-video': /seedance|kling|wan|minimax|pixverse|^omni_|^muse|sora/i,
+  seedance: /^grok|kling|wan|minimax|pixverse|^omni_|^muse|sora/i
+}
+
+function groupProtocols(mode: StudioMode, group: StudioGroup | null | undefined): StudioProtocol[] {
   if (!group) return []
   const { platform } = group
   const composite = platform === 'composite'
@@ -42,6 +57,7 @@ export function protocolsFor(mode: StudioMode, group: StudioGroup | null | undef
     return protocols
   }
   const protocols: VideoProtocol[] = []
+  if (composite || platform === 'openai') protocols.push('openai-video')
   if (composite || platform === 'grok') protocols.push('grok-video')
   if (composite || platform === 'openai') protocols.push('seedance')
   return protocols
@@ -49,7 +65,7 @@ export function protocolsFor(mode: StudioMode, group: StudioGroup | null | undef
 
 /** 按模型挑一个最合适的格式；用户可以在页面里改 */
 export function defaultProtocol(mode: StudioMode, group: StudioGroup | null | undefined, model: string): StudioProtocol | null {
-  const available = protocolsFor(mode, group)
+  const available = protocolsFor(mode, group, model)
   const prefer = (protocol: StudioProtocol) => (available.includes(protocol) ? protocol : null)
   let choice: StudioProtocol | null = null
   if (mode === 'text') {
@@ -58,47 +74,38 @@ export function defaultProtocol(mode: StudioMode, group: StudioGroup | null | un
   } else if (mode === 'image') {
     choice = isGeminiModel(model) ? prefer('gemini-image') : prefer('images')
   } else {
-    choice = /seedance|^ep-/i.test(model) ? prefer('seedance') : prefer('grok-video')
+    choice = /^ep-/i.test(model) ? prefer('seedance') : null
   }
   return choice ?? available[0] ?? null
 }
 
-export type ImageFamily = 'gpt' | 'grok' | 'gemini'
+export type ImageFamily = 'gpt' | 'grok' | 'gemini' | 'seedream' | 'qwen'
 export function imageFamily(protocol: StudioProtocol | null, model: string): ImageFamily {
   if (protocol === 'gemini-image' || isGeminiModel(model)) return 'gemini'
+  if (/seedream/i.test(model)) return 'seedream'
+  if (/^qwen/i.test(model)) return 'qwen'
   return /^grok/i.test(model) ? 'grok' : 'gpt'
 }
 
 const RATIOS = ['1:1', '3:2', '2:3', '4:3', '3:4', '16:9', '9:16']
 export const IMAGE_CHOICES = {
-  sizes: ['auto', '1024x1024', '1536x1024', '1024x1536', '2048x2048', '2048x1152', '1152x2048', '3840x2160', '2160x3840'],
+  sizes: {
+    gpt: ['auto', '1024x1024', '1536x1024', '1024x1536', '2048x2048', '2048x1152', '1152x2048', '3840x2160', '2160x3840'],
+    seedream: ['2048x2048', '2560x1440', '1440x2560', '2304x1728', '1728x2304', '2496x1664', '1664x2496', '3024x1296'],
+    qwen: ['auto', '1024x1024', '1536x1024', '1024x1536', '1664x928', '928x1664', '2048x2048'],
+    grok: [], gemini: []
+  } as Record<ImageFamily, string[]>,
   aspects: ['auto', ...RATIOS],
   qualities: ['auto', 'low', 'medium', 'high'],
   backgrounds: ['auto', 'opaque', 'transparent'],
   formats: ['png', 'jpeg', 'webp'],
-  resolutions: { gpt: [], grok: ['auto', '1k', '2k'], gemini: ['auto', '1K', '2K', '4K'] } as Record<ImageFamily, string[]>
+  resolutions: { gpt: [], seedream: [], qwen: [], grok: ['auto', '1k', '2k'], gemini: ['auto', '1K', '2K', '4K'] } as Record<ImageFamily, string[]>
 }
 /** Grok 改图最多 5 张原图，与后端限制一致 */
-export const MAX_IMAGE_REFERENCES: Record<ImageFamily, number> = { gpt: 16, grok: 5, gemini: 14 }
+export const MAX_IMAGE_REFERENCES: Record<ImageFamily, number> = { gpt: 16, grok: 5, gemini: 14, seedream: 10, qwen: 3 }
 
-export const VIDEO_CHOICES: Record<VideoProtocol, { intents: VideoIntent[]; aspects: string[]; resolutions: string[]; durations: number[] }> = {
-  'grok-video': {
-    intents: ['text', 'frames', 'reference', 'edit', 'extend'],
-    aspects: ['auto', ...RATIOS],
-    resolutions: ['480p', '720p', '1080p'],
-    durations: [4, 5, 6, 8, 10, 12, 15]
-  },
-  seedance: {
-    intents: ['text', 'frames', 'reference'],
-    aspects: ['adaptive', '16:9', '9:16', '1:1', '4:3', '3:4', '21:9'],
-    resolutions: ['480p', '720p', '1080p'],
-    durations: [4, 5, 6, 8, 10, 12, 15]
-  }
-}
-
-/** 编辑和延长视频只有 Grok 分组能用，组合分组不支持 */
-export function videoIntents(protocol: StudioProtocol | null, group: StudioGroup | null | undefined): VideoIntent[] {
-  if (protocol !== 'grok-video' && protocol !== 'seedance') return []
-  const { intents } = VIDEO_CHOICES[protocol]
-  return group?.platform === 'grok' ? intents : intents.filter((intent) => intent !== 'edit' && intent !== 'extend')
+/** Grok 原生格式的编辑和延长只有 Grok 分组能用，组合分组不支持 */
+export function videoIntents(protocol: StudioProtocol | null, group: StudioGroup | null | undefined, model = ''): VideoIntent[] {
+  const intents = Object.keys(videoProfile(protocol, model)?.intents ?? {}) as VideoIntent[]
+  return protocol !== 'grok-video' || group?.platform === 'grok' ? intents : intents.filter((intent) => intent !== 'edit' && intent !== 'extend')
 }

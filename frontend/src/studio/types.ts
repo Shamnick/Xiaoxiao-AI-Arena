@@ -2,7 +2,7 @@ export type StudioMode = 'text' | 'image' | 'video'
 
 export type TextProtocol = 'chat' | 'responses' | 'messages' | 'gemini'
 export type ImageProtocol = 'images' | 'images-async' | 'responses-image' | 'gemini-image'
-export type VideoProtocol = 'grok-video' | 'seedance'
+export type VideoProtocol = 'openai-video' | 'grok-video' | 'seedance'
 export type StudioProtocol = TextProtocol | ImageProtocol | VideoProtocol
 
 /** 参考素材：本地文件以 data URL 保存，远程素材保存网址 */

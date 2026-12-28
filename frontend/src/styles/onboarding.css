@@ -95,6 +95,8 @@
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important; /* Push Left and Right apart */
+  flex-wrap: wrap !important; /* 英文文案较长，放不下时按钮换到下一行 */
+  gap: 12px !important;
   padding: 16px 24px !important;
   background-color: transparent !important;
   border-top: 1px solid rgba(34, 211, 238, 0.2) !important;
@@ -111,6 +113,7 @@
 /* Right Container: Buttons */
 .footer-right {
   display: flex !important;
+  margin-left: auto !important;
   align-items: center !important;
   gap: 8px !important;
 }

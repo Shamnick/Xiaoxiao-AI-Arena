@@ -1,6 +1,7 @@
 import type {
   ChatTurn, FormFile, ImageOptions, ImageProtocol, RequestSpec, StudioAsset, TextOptions, TextProtocol, VideoOptions, VideoProtocol
 } from './types'
+import { openAIVideoBody, seedanceContent } from './videoProfiles'
 
 /** Messages 格式要求必须给出输出上限 */
 const DEFAULT_MESSAGES_MAX_TOKENS = 8192
@@ -125,9 +126,10 @@ export function buildImageRequest(protocol: ImageProtocol, input: ImageRequestIn
   }
 
   const grok = /^grok/i.test(model)
+  const qwen = /^qwen/i.test(model)
   const shared = compact(grok
     ? { aspect_ratio: drop(options.aspect), resolution: drop(options.resolution) }
-    : { size: drop(options.size), quality: drop(options.quality), background: drop(options.background), output_format: options.format === 'png' ? undefined : options.format })
+    : qwen ? { size: drop(options.size) } : { size: drop(options.size), quality: drop(options.quality), background: drop(options.background), output_format: options.format === 'png' ? undefined : options.format })
 
   if (protocol === 'responses-image') {
     return {
@@ -143,6 +145,13 @@ export function buildImageRequest(protocol: ImageProtocol, input: ImageRequestIn
 
   const suffix = protocol === 'images-async' ? '/async' : ''
   const count = options.count > 1 ? options.count : undefined
+  if (/seedream/i.test(model)) {
+    // 参考图和文生图用同一个接口；直接返回图片内容，避免外链过期或所在地区打不开
+    return {
+      method: 'POST', path: `/v1/images/generations${suffix}`, auth: 'bearer',
+      json: compact({ model, prompt, size: drop(options.size), image: references.length ? references.map(({ url }) => url) : undefined, response_format: 'b64_json' })
+    }
+  }
   if (!references.length) {
     return {
       method: 'POST', path: `/v1/images/generations${suffix}`, auth: 'bearer',
@@ -152,6 +161,18 @@ export function buildImageRequest(protocol: ImageProtocol, input: ImageRequestIn
   }
   // 只要有一张图是网址，就不能用表单上传
   if (grok || [...references, ...(mask ? [mask] : [])].some(({ url }) => !splitDataUrl(url))) {
+    if (qwen) {
+      // 通义只从原生结构里读网址图片；images 供网关审核和计费
+      const size = drop(options.size)?.replace('x', '*')
+      return {
+        method: 'POST', path: `/v1/images/edits${suffix}`, auth: 'bearer',
+        json: compact({
+          model, prompt, images: references.map(({ url }) => ({ image_url: url })), n: count, size: drop(options.size),
+          input: { messages: [{ role: 'user', content: [...references.map(({ url }) => ({ image: url })), { text: prompt }] }] },
+          parameters: compact({ size, n: count })
+        })
+      }
+    }
     const images = references.map(({ url }) => (grok ? { type: 'image_url', url } : { image_url: url }))
     return {
       method: 'POST', path: `/v1/images/edits${suffix}`, auth: 'bearer',
@@ -182,21 +203,15 @@ export interface VideoRequestInput {
 
 export function buildVideoRequest(protocol: VideoProtocol, input: VideoRequestInput): RequestSpec {
   const { model, prompt, assets, options } = input
-  const images = assets.filter((asset) => asset.kind === 'image')
-
+  if (protocol === 'openai-video') return { method: 'POST', path: '/v1/videos', auth: 'bearer', json: compact(openAIVideoBody(input)) }
   if (protocol === 'seedance') {
-    const content: Array<Record<string, unknown>> = prompt ? [{ type: 'text', text: prompt }] : []
-    if (options.intent === 'frames') {
-      images.slice(0, 2).forEach(({ url }, index) => content.push({ type: 'image_url', image_url: { url }, role: index ? 'last_frame' : 'first_frame' }))
-    } else if (options.intent === 'reference') {
-      for (const { kind, url } of assets) content.push({ type: `${kind}_url`, [`${kind}_url`]: { url }, role: `reference_${kind}` })
-    }
     return {
       method: 'POST', path: '/api/v3/contents/generations/tasks', auth: 'bearer',
-      json: { model, content, ratio: options.aspect, resolution: options.resolution, duration: options.duration, generate_audio: options.audio }
+      json: { model, content: seedanceContent(input), ratio: options.aspect, resolution: options.resolution, duration: options.duration, generate_audio: options.audio }
     }
   }
 
+  const images = assets.filter((asset) => asset.kind === 'image')
   const source = assets.find((asset) => asset.kind === 'video')
   if (options.intent === 'edit') {
     return { method: 'POST', path: '/v1/videos/edits', auth: 'bearer', json: { model, prompt, video: { url: source?.url ?? '' } } }

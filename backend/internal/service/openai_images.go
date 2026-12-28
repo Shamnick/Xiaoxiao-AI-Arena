@@ -655,8 +655,20 @@ func isGeminiCompatibleImageModel(model string) bool {
 		(strings.HasSuffix(model, "-image") || strings.Contains(model, "-image-"))
 }
 
+// isThirdPartyImageModel 识别通过 OpenAI 图像接口提供的其他厂商图像模型（API Key 账号专用）。
+// 与上面的判断分开，避免改变 Gemini 原生图像请求的权限和计费规则。
+func isThirdPartyImageModel(model string) bool {
+	model = strings.ToLower(strings.TrimSpace(model))
+	return strings.Contains(model, "seedream") || strings.HasPrefix(model, "qwen-image") ||
+		strings.HasPrefix(model, "gemini-nano-banana-")
+}
+
+func isAPIKeyOnlyImageModel(model string) bool {
+	return isGeminiCompatibleImageModel(model) || isThirdPartyImageModel(model)
+}
+
 func validateCompatibleImagesModel(model string) error {
-	if isGeminiCompatibleImageModel(model) {
+	if isAPIKeyOnlyImageModel(model) {
 		return nil
 	}
 	return validateOpenAIImagesModel(model)
@@ -665,7 +677,7 @@ func validateCompatibleImagesModel(model string) error {
 // RequiredCapabilityForModel also applies the API-key-only fence when channel
 // mapping introduces a compatible provider model after request parsing.
 func (req *OpenAIImagesRequest) RequiredCapabilityForModel(model string) OpenAIImagesCapability {
-	if isGeminiCompatibleImageModel(model) {
+	if isAPIKeyOnlyImageModel(model) {
 		return OpenAIImagesCapabilityAPIKey
 	}
 	return req.RequiredCapability
@@ -687,7 +699,7 @@ func classifyOpenAIImagesCapability(req *OpenAIImagesRequest) OpenAIImagesCapabi
 	if req == nil {
 		return OpenAIImagesCapabilityNative
 	}
-	if isGeminiCompatibleImageModel(req.Model) {
+	if isAPIKeyOnlyImageModel(req.Model) {
 		return OpenAIImagesCapabilityAPIKey
 	}
 	if req.ExplicitModel || req.ExplicitSize {

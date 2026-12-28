@@ -1,4 +1,5 @@
 export default {
+  brand: { name: 'Xiaoxiao Tech', subtitle: 'AI API gateway' },
   common: {
     loading: 'Loading...',
     retry: 'Retry',

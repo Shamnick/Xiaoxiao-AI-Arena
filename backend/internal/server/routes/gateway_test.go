@@ -302,8 +302,31 @@ func TestGatewayRoutesCompositeChatCompletionsWithGrokModelUsesOpenAIGateway(t *
 	}
 }
 
-func TestGatewayRoutesNonGrokVideosAreRejectedAtPlatformGate(t *testing.T) {
+func TestGatewayRoutesOpenAIVideosUseVideoTaskHandler(t *testing.T) {
 	router := newGatewayRoutesTestRouter(service.PlatformOpenAI)
+	for _, tc := range []struct{ method, path, body string }{
+		{http.MethodPost, "/v1/videos", `{"model":"wan3.0-video","prompt":"waves"}`},
+		{http.MethodGet, "/v1/videos/request-123", ""},
+		{http.MethodGet, "/v1/videos/request-123/content", ""},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		require.NotEqual(t, http.StatusNotFound, w.Code, "method=%s path=%s", tc.method, tc.path)
+	}
+	// 编辑和延长是 xAI 专有接口
+	for _, path := range []string{"/v1/videos/edits", "/v1/videos/extensions"} {
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{"model":"wan3.0-video","prompt":"waves"}`))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		require.Equal(t, http.StatusNotFound, w.Code, path)
+	}
+}
+
+func TestGatewayRoutesNonGrokVideosAreRejectedAtPlatformGate(t *testing.T) {
+	router := newGatewayRoutesTestRouter(service.PlatformAnthropic)
 
 	for _, tc := range []struct {
 		method string

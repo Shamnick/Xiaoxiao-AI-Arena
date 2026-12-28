@@ -120,7 +120,9 @@ export async function materialize(output: StudioOutput, key: string): Promise<St
   try {
     const response = await fetch(url, local ? { headers: authHeaders('bearer', key) } : { credentials: 'omit' })
     if (!response.ok) throw new GatewayError(response.statusText, response.status)
-    return { kind: output.kind, blob: await response.blob(), url: local ? undefined : output.url }
+    const blob = await response.blob()
+    // 有的视频模型返回 GIF，要按图片显示
+    return { kind: blob.type.startsWith('image/') ? 'image' : output.kind, blob, url: local ? undefined : output.url }
   } catch (error) {
     // 网关地址离开密钥就打不开，保留网址没有意义
     if (local) throw error

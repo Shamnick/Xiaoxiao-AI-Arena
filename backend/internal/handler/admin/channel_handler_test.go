@@ -683,3 +683,11 @@ func TestGetModelDefaultPricing_OmitsUnsupportedCache1hPrice(t *testing.T) {
 	require.True(t, body.Data.Found)
 	require.Nil(t, body.Data.CacheWrite1hPrice)
 }
+
+func TestPricingRequestAcceptsVideoBillingMode(t *testing.T) {
+	validate := binding.Validator
+	for mode, ok := range map[string]bool{"": true, "token": true, "per_request": true, "image": true, "video": true, "minute": false} {
+		err := validate.ValidateStruct(channelModelPricingRequest{Models: []string{"m1"}, BillingMode: mode})
+		require.Equal(t, ok, err == nil, "%s: %v", mode, err)
+	}
+}

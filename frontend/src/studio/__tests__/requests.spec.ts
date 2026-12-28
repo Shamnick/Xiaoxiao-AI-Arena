@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultProtocol, modelMode, protocolsFor, videoIntents } from '../capabilities'
 import { buildImageRequest, buildPollRequest, buildTextRequest, buildVideoRequest } from '../requests'
 import { buildSnippet } from '../snippets'
+import { fitVideoAssets, fitVideoOptions, needsPublicUrl, videoProfile } from '../videoProfiles'
 import type { ChatTurn, ImageOptions, StudioAsset, VideoOptions } from '../types'
 
 const PNG = 'data:image/png;base64,AAAA'
@@ -19,14 +20,22 @@ const turns: ChatTurn[] = [
 describe('model classification', () => {
   it.each([
     ['gpt-5.2', 'text'], ['claude-opus-4-8', 'text'], ['gpt-image-1', 'image'], ['gemini-3-pro-image-preview', 'image'],
-    ['grok-imagine-image', 'image'], ['grok-imagine-video', 'video'], ['doubao-seedance-2-0', 'video'], ['text-embedding-3-large', null]
+    ['grok-imagine-image', 'image'], ['grok-imagine-video', 'video'], ['doubao-seedance-2-0', 'video'], ['text-embedding-3-large', null],
+    ['happywan-prime', 'video'], ['wan3.0-video', 'video'], ['MiniMax-H3', 'video'], ['MiniMax-M4', 'text'], ['omni_1_2_flash-fl', 'video'], ['pixverse-v6-720p-audio', 'video'],
+    ['doubao-seedream-5-5-261028', 'image'], ['qwen-image-3.0', 'image'], ['gemini-nano-banana-3', 'image'],
+    ['eleven_v3', null], ['scribe_v3', null], ['music_v2', null], ['lyria-3-pro-preview', null], ['seed-audio-1-5', null], ['seedance-asset', null]
   ])('%s → %s', (model, mode) => expect(modelMode(model)).toBe(mode))
 
   it('only offers protocols the group platform can serve', () => {
     expect(protocolsFor('text', { platform: 'anthropic' })).not.toContain('gemini')
     expect(protocolsFor('image', { platform: 'anthropic' })).toEqual([])
     expect(protocolsFor('video', { platform: 'grok' })).toEqual(['grok-video'])
-    expect(protocolsFor('video', { platform: 'openai' })).toEqual(['seedance'])
+    expect(protocolsFor('video', { platform: 'openai' })).toEqual(['openai-video', 'seedance'])
+    expect(protocolsFor('video', { platform: 'composite' }, 'kling-2.5')).toEqual(['openai-video'])
+    expect(protocolsFor('video', { platform: 'composite' }, 'doubao-seedance-2.5')).toEqual(['openai-video', 'seedance'])
+    expect(protocolsFor('image', { platform: 'composite' }, 'qwen-image-3.0')).toEqual(['images', 'images-async'])
+    expect(protocolsFor('image', { platform: 'composite' }, 'gemini-nano-banana-3')).toEqual(['gemini-image'])
+    expect(protocolsFor('image', { platform: 'openai' }, 'gemini-nano-banana-3')).toEqual(['images', 'images-async'])
     expect(protocolsFor('image', undefined)).toEqual([])
     expect(protocolsFor('text', { platform: 'openai' })).not.toContain('messages')
     expect(protocolsFor('text', { platform: 'openai', allow_messages_dispatch: true })).toContain('messages')
@@ -39,7 +48,9 @@ describe('model classification', () => {
     expect(defaultProtocol('text', { platform: 'composite' }, 'claude-opus-4-8')).toBe('messages')
     expect(defaultProtocol('text', { platform: 'composite' }, 'gemini-3-pro')).toBe('gemini')
     expect(defaultProtocol('image', { platform: 'composite' }, 'gemini-3-pro-image')).toBe('gemini-image')
-    expect(defaultProtocol('video', { platform: 'composite' }, 'doubao-seedance-2-0')).toBe('seedance')
+    expect(defaultProtocol('video', { platform: 'composite' }, 'doubao-seedance-2-0')).toBe('openai-video')
+    expect(defaultProtocol('video', { platform: 'openai' }, 'ep-2026')).toBe('seedance')
+    expect(defaultProtocol('video', { platform: 'grok' }, 'grok-imagine-video')).toBe('grok-video')
     expect(defaultProtocol('video', { platform: 'anthropic' }, 'x')).toBeNull()
   })
 })
@@ -115,6 +126,15 @@ describe('image requests', () => {
     expect(buildImageRequest('images', { ...base, model: 'grok-imagine-image', references: [asset(PNG)] }).json).toMatchObject({ image: { type: 'image_url', url: PNG } })
   })
 
+  it('sends Seedream and Qwen references the way each one reads them', () => {
+    const seedream = buildImageRequest('images', { ...base, model: 'doubao-seedream-5-5-261028', references: [asset(PNG)], options: { ...image, size: '2048x2048', quality: 'high', count: 3 } })
+    expect(seedream).toMatchObject({ path: '/v1/images/generations', json: { size: '2048x2048', image: [PNG], response_format: 'b64_json' } })
+    expect(Object.keys(seedream.json!)).toEqual(['model', 'prompt', 'size', 'image', 'response_format'])
+    const qwen = (url: string) => buildImageRequest('images', { ...base, model: 'qwen-image-3.0', references: [asset(url)], options: { ...image, size: '1024x1024', quality: 'high' } })
+    expect(qwen(PNG).form!.map(([name]) => name)).toEqual(['model', 'prompt', 'size', 'image'])
+    expect(qwen('https://x/a.png').json).toMatchObject({ input: { messages: [{ content: [{ image: 'https://x/a.png' }, { text: '猫' }] }] }, parameters: { size: '1024*1024' } })
+  })
+
   it('Responses tool and Gemini', () => {
     expect(buildImageRequest('responses-image', { ...base, references: [asset(PNG)] }).json).toMatchObject({
       tools: [{ type: 'image_generation' }], input: [{ content: [{ type: 'input_image' }, { type: 'input_text', text: '猫' }] }]
@@ -148,7 +168,69 @@ describe('video requests', () => {
     ])
   })
 
+  describe('/v1/videos sends what each model family reads', () => {
+    const web = asset('https://x/a.png')
+    const body = (model: string, intent: VideoOptions['intent'], assets: StudioAsset[] = [], options: Partial<VideoOptions> = {}) => {
+      const spec = buildVideoRequest('openai-video', { model, prompt: '海', assets, options: { ...video, intent, ...options } })
+      expect(spec.path).toBe('/v1/videos')
+      return JSON.parse(JSON.stringify(spec.json))
+    }
+    it.each([
+      ['wan3.0-video', 'frames', { metadata: { duration: 5, ratio: 'adaptive', media: [{ type: 'first_frame', url: PNG }, { type: 'last_frame', url: web.url }] } }],
+      ['happywan', 'reference', { metadata: { ratio: '16:9', reference_task_type: 'reference', media: [{ type: 'reference_image', url: PNG }, { type: 'reference_image', url: web.url }] } }],
+      ['MiniMax-H3', 'frames', { size: '720p', images: [PNG, web.url] }],
+      ['minimax-h3-20261009', 'reference', { resolution: '720p', content: [{ type: 'text' }, { role: 'reference_image' }, { role: 'reference_image' }] }],
+      ['minimax-h3-20261009', 'frames', { ratio: 'adaptive', content: [{ type: 'text' }, { role: 'first_frame' }, { role: 'last_frame' }] }],
+      ['doubao-seedance-2.5-pro-20261009', 'frames', { content: [{ type: 'text' }, { role: 'first_frame' }, { role: 'last_frame' }] }],
+      ['doubao-seedance-2-0-mini', 'frames', { prompt: '海', content: [{ type: 'text' }, { role: 'first_frame' }, { role: 'last_frame' }], metadata: { generate_audio: true } }],
+      ['kling-3.0-omni', 'frames', { metadata: { output_config: { audio_generation: 'Enabled' }, file_infos: [{ Usage: 'FirstFrame', Url: PNG }, { Usage: 'LastFrame' }] } }],
+      ['kling-2.5-720p', 'frames', { image: PNG, metadata: { output_config: { duration: 5 } } }],
+      ['grok-imagine-video-1.5', 'frames', { image: PNG, last_frame: web.url, aspect_ratio: '16:9' }],
+      ['omni_1_2_flash-fl', 'frames', { seconds: '5', input_reference: PNG }],
+      ['muse-video', 'frames', { input_reference: [PNG, web.url] }],
+      ['pixverse-v6-720p-audio', 'frames', { image: PNG, seconds: '5' }],
+      ['sora-2', 'frames', { size: '1280x720', input_reference: PNG }]
+    ] as const)('%s %s', (model, intent, expected) => expect(body(model, intent, [asset(PNG), web])).toMatchObject(expected))
+
+    it('lets the first frame decide the ratio on dated Seedance models', () => {
+      expect(body('doubao-seedance-2.5-pro-20261009', 'frames', [web])).not.toHaveProperty('ratio')
+      expect(body('doubao-seedance-2.5-pro-20261009', 'text', [])).toHaveProperty('ratio', '16:9')
+    })
+
+    it('leaves media out of text-only requests', () => {
+      for (const model of ['wan3.0-video', 'MiniMax-H3', 'kling-3.0-omni', 'kling-2.5', 'grok-imagine-video-1.5', 'omni_1_2_flash', 'muse-video', 'pixverse-v6-720p-audio', 'sora-2']) {
+        expect(JSON.stringify(body(model, 'text'))).not.toMatch(/media|images|file_infos|"image"|input_reference/)
+      }
+    })
+
+    it('edits and extends from the source video', () => {
+      expect(body('happywan', 'edit', [clip]).metadata).toMatchObject({ duration: -1, ratio: 'adaptive', reference_task_type: 'edit', media: [{ type: 'reference_video' }] })
+      expect(body('doubao-seedance-2.5', 'extend', [clip]).metadata).toMatchObject({ duration: 5, ratio: 'adaptive', omni_reference_task_type: 'extend' })
+      expect(videoIntents('openai-video', { platform: 'composite' }, 'happywan')).toContain('edit')
+      expect(videoIntents('openai-video', { platform: 'composite' }, 'wan3.0-video')).not.toContain('edit')
+      expect(videoIntents('openai-video', { platform: 'composite' }, 'omni_1_2_flash-fl')).toEqual(['frames'])
+    })
+
+    it('keeps options and assets within what the model supports', () => {
+      const h3 = videoProfile('openai-video', 'MiniMax-H3')!
+      expect(fitVideoOptions({ ...video, intent: 'edit', aspect: 'adaptive', duration: 45 }, h3, ['text', 'frames'])).toMatchObject({ intent: 'text', aspect: '16:9', resolution: '768P', duration: 15 })
+      expect(fitVideoOptions(video, videoProfile('openai-video', 'wan3.0-video')!, ['text'])).toMatchObject({ resolution: '720P', duration: 5 })
+      const mute = videoProfile('openai-video', 'kling-3.0-omni-2k-noref-mute')!
+      expect([mute.resolutions, mute.audio]).toEqual([['2k'], false])
+      expect(fitVideoAssets([asset(PNG), clip, web, asset(PNG)], h3.intents.frames)).toEqual([asset(PNG), web])
+      expect(needsPublicUrl([asset(PNG)], mute.intents.frames)).toBe(true)
+      expect(needsPublicUrl([web], mute.intents.frames)).toBe(false)
+      expect(needsPublicUrl([asset(PNG)], h3.intents.frames)).toBe(false)
+      expect(videoProfile('openai-video', 'doubao-seedance-2-0-mini')!.durations[0]).toBe(4)
+      expect(videoProfile('openai-video', 'doubao-seedance-2-0-mini', true)!.durations[0]).toBe(5)
+      for (const model of ['minimax-h3-20261009', 'doubao-seedance-2.5-pro-20261009']) {
+        expect(needsPublicUrl([asset(PNG)], videoProfile('openai-video', model)!.intents.frames), model).toBe(true)
+      }
+    })
+  })
+
   it('polls the endpoint that matches the protocol', () => {
+    expect(buildPollRequest('openai-video', 'task_1').path).toBe('/v1/videos/task_1')
     expect(buildPollRequest('grok-video', 'a/b').path).toBe('/v1/videos/a%2Fb')
     expect(buildPollRequest('seedance', '1').path).toBe('/api/v3/contents/generations/tasks/1')
     expect(buildPollRequest('images-async', '1').path).toBe('/v1/images/tasks/1')

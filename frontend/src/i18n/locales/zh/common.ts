@@ -1,4 +1,5 @@
 export default {
+  brand: { name: '小小科技', subtitle: 'AI 服务中转平台' },
   common: {
     loading: '加载中...',
     retry: '重试',

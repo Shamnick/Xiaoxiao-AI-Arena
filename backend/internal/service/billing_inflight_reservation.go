@@ -707,6 +707,10 @@ func (d inflightEstimateDeps) estimateOne(ctx context.Context, apiKey *APIKey, m
 	case InflightEstimateVideo:
 		if perRequestMode {
 			cost = maxPerRequestPrice(resolved) * float64(units) * math.Max(textRate, imageRate)
+			// 视频模式的单价按秒计
+			if resolved.Mode == BillingModeVideo && req.VideoDurationSeconds > 0 {
+				cost *= float64(req.VideoDurationSeconds)
+			}
 		}
 		if d.billing != nil {
 			if b := d.billing.CalculateVideoCost(model, req.VideoResolution, units, req.VideoDurationSeconds, videoPriceConfigFromAPIKey(apiKey), math.Max(textRate, imageRate)); b != nil && b.ActualCost > cost {

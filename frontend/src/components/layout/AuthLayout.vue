@@ -37,14 +37,15 @@ import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
 import SilkMark from '@/components/brand/SilkMark.vue'
+import { localizeSiteName, localizeSiteSubtitle } from '@/utils/brand'
 import { sanitizeUrl } from '@/utils/url'
 
 const { t } = useI18n()
 const appStore = useAppStore()
 
-const siteName = computed(() => appStore.siteName || '小小科技')
+const siteName = computed(() => localizeSiteName(appStore.siteName, t))
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
-const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'AI 服务中转平台')
+const siteSubtitle = computed(() => localizeSiteSubtitle(appStore.cachedPublicSettings?.site_subtitle, t))
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
 
 

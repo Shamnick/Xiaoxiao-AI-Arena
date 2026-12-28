@@ -115,6 +115,9 @@ func RegisterGatewayRoutes(
 		if platform := getGroupPlatform(c); platform == service.PlatformGrok || platform == service.PlatformComposite {
 			h.OpenAIGateway.GrokVideoGeneration(c)
 			return
+		} else if platform == service.PlatformOpenAI {
+			h.OpenAIGateway.OpenAIVideoCreate(c)
+			return
 		}
 		service.MarkOpsClientBusinessLimited(c, service.OpsClientBusinessLimitedReasonLocalFeatureGate)
 		c.JSON(http.StatusNotFound, gin.H{
@@ -124,7 +127,16 @@ func RegisterGatewayRoutes(
 			},
 		})
 	}
+	// 查询和下载不带模型名：组合分组按任务归属区分 OpenAI 视频协议与 xAI 协议。
+	isOpenAIVideoLookup := func(c *gin.Context) bool {
+		platform := getGroupPlatform(c)
+		return platform == service.PlatformOpenAI || (platform == service.PlatformComposite && h.OpenAIGateway.OwnsOpenAIVideo(c))
+	}
 	videoStatusHandler := func(c *gin.Context) {
+		if isOpenAIVideoLookup(c) {
+			h.OpenAIGateway.OpenAIVideoStatus(c)
+			return
+		}
 		// Video status requests do not carry a model, so composite groups cannot
 		// be resolved by compositeTargetPlatformMiddleware. Route them through
 		// the Grok handler and let scheduler/account selection enforce capacity.
@@ -141,6 +153,10 @@ func RegisterGatewayRoutes(
 		})
 	}
 	videoContentHandler := func(c *gin.Context) {
+		if isOpenAIVideoLookup(c) {
+			h.OpenAIGateway.OpenAIVideoContent(c)
+			return
+		}
 		// Video content requests do not carry a model, so composite groups cannot
 		// be resolved by compositeTargetPlatformMiddleware. Route them through
 		// the Grok handler just like video status lookups.

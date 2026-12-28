@@ -1031,7 +1031,7 @@ const endpointBase = computed(() => {
   const configured = appStore.apiBaseUrl?.trim()
   if (configured) return configured.replace(/\/+$/, '')
   if (typeof window !== 'undefined') return window.location.origin.replace(/\/+$/, '')
-  return '<你的小小科技 API 端点>'
+  return 'https://YOUR_API_HOST'
 })
 
 const selectedModelReferenceLimit = computed(() => referenceImageLimitForModel(form.model))

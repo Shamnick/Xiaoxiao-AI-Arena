@@ -46,8 +46,9 @@ export default {
       'images-async': { name: '图像接口（异步）', desc: '先提交再查询结果，适合耗时长的大图。需要管理员配置对象存储。' },
       'responses-image': { name: 'Responses 画图', desc: '通过 Responses 的画图工具生成。' },
       'gemini-image': { name: 'Gemini 画图', desc: 'Gemini 图像模型的原生格式。' },
-      'grok-video': { name: 'Grok 视频', desc: '支持文字、图片生成视频，也能编辑和延长已有视频。' },
-      seedance: { name: 'Seedance', desc: '支持首尾帧，也能同时参考图片、视频和音频。' }
+      'openai-video': { name: '视频接口', desc: '统一的视频任务格式，参数会按所选模型自动调整。' },
+      'grok-video': { name: 'Grok 原生', desc: '支持文字、图片生成视频，也能编辑和延长已有视频。' },
+      seedance: { name: '火山方舟', desc: 'Seedance 的官方格式，需要管理员接入方舟账号。' }
     },
     params: {
       title: '参数',
@@ -113,7 +114,11 @@ export default {
       firstFrame: '首帧图片',
       framesHint: '第一张是开头，第二张是结尾。只放一张就只定开头。',
       references: '参考素材',
-      referencesHint: '图片和音频可以上传，视频需要填写公开的网址。',
+      referencesHint: '{kinds}需要填写公开的网址，其余可以上传。',
+      kindJoiner: '和',
+      urlOnly: '这个模型只接受公开的网址，不能上传本地文件。',
+      needMore: '这个模型至少要 {n} 张参考图。',
+      needUrl: '这个模型只接受公开的网址，请换掉上传的文件，或换一个模型。',
       source: '原视频',
       needAsset: '先放上需要的素材。',
       placeholder: '描述画面、动作和镜头：谁在做什么，镜头怎么动……',

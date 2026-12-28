@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HelpTooltip from '@/components/common/HelpTooltip.vue'
+import { localizeSiteName } from '@/utils/brand'
 
 const props = defineProps<{
   platform?: string
@@ -30,7 +31,7 @@ const examples = computed<HeaderExample[]>(() => {
   const items: HeaderExample[] = []
   if (props.type === 'apikey') {
     items.push({
-      label: '小小科技',
+      label: localizeSiteName(null, t),
       header: 'X-Client-Request-ID',
       note: t('admin.accounts.upstreamRequestIdHeaderHelp.sub2apiNote')
     })

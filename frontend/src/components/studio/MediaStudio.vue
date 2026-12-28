@@ -5,20 +5,16 @@
 
       <AssetPicker v-if="mode === 'image'" ref="picker" v-model="references" :label="t('studio.image.references')" :hint="t('studio.image.referencesHint')" :max="maxReferences" />
       <AssetPicker v-if="canMask" v-model="mask" :label="t('studio.image.mask')" :hint="t('studio.image.maskHint')" />
-      <template v-if="mode === 'video' && options.intent === 'frames'">
-        <AssetPicker ref="picker" v-model="references" :label="t(protocol === 'seedance' ? 'studio.video.frames' : 'studio.video.firstFrame')" :hint="protocol === 'seedance' ? t('studio.video.framesHint') : undefined" :max="protocol === 'seedance' ? 2 : 1" />
-      </template>
       <AssetPicker
-        v-else-if="mode === 'video' && options.intent === 'reference'"
+        v-if="inputs?.max"
         ref="picker"
         v-model="references"
-        :label="t('studio.video.references')"
-        :hint="protocol === 'seedance' ? t('studio.video.referencesHint') : undefined"
-        :max="protocol === 'seedance' ? 12 : 7"
-        :kinds="protocol === 'seedance' ? ['image', 'video', 'audio'] : ['image']"
-        :uploads="protocol === 'seedance' ? ['image', 'audio'] : ['image']"
+        :label="inputLabel"
+        :hint="inputHint"
+        :max="inputs.max"
+        :kinds="inputs.kinds"
+        :uploads="inputs.uploads"
       />
-      <AssetPicker v-else-if="mode === 'video' && options.intent !== 'text'" ref="picker" v-model="references" :label="t('studio.video.source')" :kinds="['video']" :uploads="['video']" />
 
       <textarea v-model="prompt" rows="4" class="input text-base" :placeholder="t(`studio.${mode}.placeholder`)" :aria-label="t(`studio.${mode}.placeholder`)" @keydown.enter="onEnter"></textarea>
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -31,7 +27,7 @@
     </form>
 
     <div v-if="shown.length" class="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-      <JobCard v-for="job in shown" :key="job.id" :job="job" :outputs="job.outputs" :status="job.status" :editable="intents.includes('edit')" @zoom="zoomed = $event" @prompt="prompt = $event" @remove="removing = job" @reuse="(output, target) => emit('reuse', output, target)" />
+      <JobCard v-for="job in shown" :key="job.id" :job="job" :outputs="job.outputs" :status="job.status" :editable="Boolean(profile?.intents.edit?.uploads.length)" @zoom="zoomed = $event" @prompt="prompt = $event" @remove="removing = job" @reuse="(output, target) => emit('reuse', output, target)" />
     </div>
     <StudioWelcome v-else class="card" :title="t(`studio.${mode}.empty`)" :desc="t(`studio.${mode}.emptyDesc`)" :examples="examples" @pick="prompt = $event" />
 
@@ -52,6 +48,7 @@ import Icon from '@/components/icons/Icon.vue'
 import { imageFamily, MAX_IMAGE_REFERENCES } from '@/studio/capabilities'
 import { mediaJobs, removeJob, startJob } from '@/studio/mediaJobs'
 import { buildImageRequest, buildVideoRequest } from '@/studio/requests'
+import { needsPublicUrl, type VideoProfile } from '@/studio/videoProfiles'
 import type { ImageOptions, ImageProtocol, RequestSpec, StudioAsset, StudioJob, StudioOutput, VideoIntent, VideoOptions, VideoProtocol } from '@/studio/types'
 import AssetPicker from './AssetPicker.vue'
 import ChoiceRow from './ChoiceRow.vue'
@@ -69,6 +66,8 @@ const props = defineProps<{
   imageOptions: ImageOptions
   /** 当前格式和分组支持的视频制作方式，画图时为空 */
   intents: VideoIntent[]
+  /** 当前视频模型支持的素材和参数，画图时为空 */
+  profile: VideoProfile | null
   blocker: string
 }>()
 const options = defineModel<VideoOptions>('videoOptions', { required: true })
@@ -81,13 +80,31 @@ const { t } = useI18n()
 const picker = ref<InstanceType<typeof AssetPicker> | null>(null)
 const family = computed(() => imageFamily(props.protocol, props.model))
 const maxReferences = computed(() => MAX_IMAGE_REFERENCES[family.value])
-const canMask = computed(() => props.mode === 'image' && family.value !== 'gemini' && references.value.length > 0)
+const canMask = computed(() => props.mode === 'image' && (family.value === 'gpt' || family.value === 'grok') && references.value.length > 0)
+const inputs = computed(() => (props.mode === 'video' ? props.profile?.intents[options.value.intent] : undefined))
+const inputLabel = computed(() => {
+  if (options.value.intent === 'reference') return t('studio.video.references')
+  if (options.value.intent !== 'frames') return t('studio.video.source')
+  return t(inputs.value!.max > 1 ? 'studio.video.frames' : 'studio.video.firstFrame')
+})
+const inputHint = computed(() => {
+  const { kinds, uploads, max } = inputs.value!
+  if (!uploads.length) return t('studio.video.urlOnly')
+  if (options.value.intent === 'frames') return max > 1 ? t('studio.video.framesHint') : undefined
+  const remote = kinds.filter((kind) => !uploads.includes(kind)).map((kind) => t(`studio.assets.kinds.${kind}`))
+  return remote.length ? t('studio.video.referencesHint', { kinds: remote.join(t('studio.video.kindJoiner')) }) : undefined
+})
 const examples = computed(() => [1, 2, 3].map((n) => t(`studio.${props.mode}.examples.${n}`)))
 const shown = computed(() => mediaJobs.value.filter((job) => job.mode === props.mode && job.userId === props.userId))
 
 /** 还缺什么才能提交 */
 const missing = computed(() => {
-  if (props.mode === 'video' && options.value.intent !== 'text' && !references.value.length) return t('studio.video.needAsset')
+  const rule = inputs.value
+  if (rule?.max) {
+    if (!references.value.length) return t('studio.video.needAsset')
+    if (references.value.length < rule.min) return t('studio.video.needMore', { n: rule.min })
+    if (needsPublicUrl(references.value, rule)) return t('studio.video.needUrl')
+  }
   // 图生视频可以不写描述，其余都需要
   return prompt.value.trim() || (props.mode === 'video' && options.value.intent === 'frames') ? '' : t('studio.media.needPrompt')
 })

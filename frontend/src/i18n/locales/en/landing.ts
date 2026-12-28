@@ -190,8 +190,8 @@ export default {
 
   // Setup Wizard
   setup: {
-    title: '小小科技 Setup',
-    description: 'Configure your 小小科技 instance',
+    title: 'Xiaoxiao Tech Setup',
+    description: 'Configure your Xiaoxiao Tech instance',
     database: {
       title: 'Database Configuration',
       description: 'Connect to your PostgreSQL database',
