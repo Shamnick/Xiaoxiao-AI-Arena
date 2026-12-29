@@ -1,7 +1,7 @@
-import { shallowRef, triggerRef } from 'vue'
-import { GatewayError, materialize, submitMedia, waitForTask, type MediaResult } from './client'
-import { deleteJob, loadJobs, saveJob } from './store'
-import { INTERRUPTED, type RequestSpec, type StudioJob } from './types'
+import { shallowRef } from 'vue'
+import { GatewayError, materialize, submitAudio, submitMedia, waitForTask, type MediaResult } from './client'
+import { deleteJob, deleteJobs, loadJobs, saveJob } from './store'
+import { INTERRUPTED, type AudioProtocol, type RequestSpec, type StudioJob } from './types'
 
 /**
  * 生成任务列表：提交、查询、取回内容并保存在浏览器里。
@@ -22,9 +22,11 @@ function claim(userId: number): boolean {
 
 function update(job: StudioJob, patch: Partial<StudioJob>) {
   Object.assign(job, patch)
-  triggerRef(mediaJobs)
-  // 已被移除的任务不再写回
-  if (mediaJobs.value.includes(job)) void saveJob({ ...job })
+  // 换成新对象，页面上对应的卡片才会跟着刷新
+  const index = mediaJobs.value.findIndex((item) => item.id === job.id)
+  if (index < 0) return
+  mediaJobs.value = mediaJobs.value.map((item, i) => (i === index ? { ...job } : item))
+  void saveJob({ ...job })
 }
 
 async function finish(job: StudioJob, result: MediaResult, key: string) {
@@ -37,7 +39,7 @@ async function follow(job: StudioJob, key: string) {
   const controller = new AbortController()
   waiting.set(job.id, controller)
   try {
-    await finish(job, await waitForTask(job.protocol, job.taskId!, key, controller.signal), key)
+    await finish(job, await waitForTask(job.protocol as Parameters<typeof waitForTask>[0], job.taskId!, key, controller.signal), key)
   } finally {
     waiting.delete(job.id)
   }
@@ -53,7 +55,7 @@ async function settle(job: StudioJob, work: () => Promise<void>) {
   }
 }
 
-export type NewJob = Pick<StudioJob, 'userId' | 'mode' | 'protocol' | 'model' | 'prompt' | 'keyId'>
+export type NewJob = Pick<StudioJob, 'userId' | 'mode' | 'protocol' | 'model' | 'prompt' | 'keyId' | 'params'>
 
 export function startJob(input: NewJob, spec: RequestSpec, key: string): Promise<void> {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -61,7 +63,9 @@ export function startJob(input: NewJob, spec: RequestSpec, key: string): Promise
   mediaJobs.value = [job, ...mediaJobs.value]
   void saveJob({ ...job })
   return settle(job, async () => {
-    const result = await submitMedia(job.protocol, spec, key)
+    const result = job.mode === 'audio'
+      ? await submitAudio(job.protocol as AudioProtocol, spec, key)
+      : await submitMedia(job.protocol as Parameters<typeof submitMedia>[0], spec, key)
     if (!('taskId' in result)) return finish(job, result, key)
     update(job, { taskId: result.taskId })
     await follow(job, key)
@@ -83,8 +87,17 @@ export async function restoreJobs(userId: number, keyOf: (keyId: number) => stri
   mediaJobs.value = [...mediaJobs.value, ...saved]
 }
 
+/** 批量移除（清空已完成、按筛选清除）；进行中的任务先中断 */
+export function removeJobs(jobs: StudioJob[]): void {
+  if (!jobs.length) return
+  const removing = new Set(jobs.map((job) => job.id))
+  for (const job of jobs) waiting.get(job.id)?.abort()
+  mediaJobs.value = mediaJobs.value.filter((item) => !removing.has(item.id))
+  void deleteJobs([...removing])
+}
+
 export function removeJob(job: StudioJob): void {
   waiting.get(job.id)?.abort()
-  mediaJobs.value = mediaJobs.value.filter((item) => item !== job)
+  mediaJobs.value = mediaJobs.value.filter((item) => item.id !== job.id)
   void deleteJob(job.id)
 }

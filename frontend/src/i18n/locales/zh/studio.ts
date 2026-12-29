@@ -2,10 +2,10 @@ export default {
   siteNav: { label: '网站导航', home: '首页', models: '模型广场', studio: '创作台', docs: 'API 文档' },
   studio: {
     title: '创作台',
-    subtitle: '对话、画图、做视频，都在这里。生成记录只保存在你的浏览器里。',
+    subtitle: '对话、画图、做视频、生成语音和音乐，都在这里。生成记录只保存在你的浏览器里。',
     modeLabel: '选择要生成的内容',
     retry: '重试',
-    modes: { text: '文本', image: '图像', video: '视频' },
+    modes: { text: '文本', image: '图像', video: '视频', audio: '语音' },
     assets: {
       remove: '移除 {name}',
       upload: '上传',
@@ -48,7 +48,10 @@ export default {
       'gemini-image': { name: 'Gemini 画图', desc: 'Gemini 图像模型的原生格式。' },
       'openai-video': { name: '视频接口', desc: '统一的视频任务格式，参数会按所选模型自动调整。' },
       'grok-video': { name: 'Grok 原生', desc: '支持文字、图片生成视频，也能编辑和延长已有视频。' },
-      seedance: { name: '火山方舟', desc: 'Seedance 的官方格式，需要管理员接入方舟账号。' }
+      seedance: { name: '火山方舟', desc: 'Seedance 的官方格式，需要管理员接入方舟账号。' },
+      speech: { name: '语音合成', desc: '输入文字生成语音，返回 MP3、WAV 或 Opus 音频。' },
+      transcription: { name: '语音转文字', desc: '上传一段音频，识别成文字，可以复制或下载。' },
+      music: { name: '音乐生成', desc: '用一段描述生成音乐，可以附上歌词或选择纯音乐。' }
     },
     params: {
       title: '参数',
@@ -71,6 +74,19 @@ export default {
       on: '开',
       off: '关',
       videoHint: '时长越长、清晰度越高，费用越高。实际支持的范围以模型为准。',
+      imageHint: '选项会按所选模型自动切换，点一下就能设置。',
+      voice: '音色',
+      voiceHint: '也可以填写 ElevenLabs 的音色编号（voice ID）。',
+      voiceCustom: '自定义',
+      voiceId: '音色编号',
+      voiceIdPlaceholder: '例如 21m00Tcm4TlvDq8ikWAM',
+      speed: '语速',
+      outputFormat: '输出格式',
+      language: '语言',
+      lyrics: '歌词（可选）',
+      lyricsPlaceholder: '每行一句歌词；留空则由模型根据描述创作。',
+      instrumental: '纯音乐',
+      instrumentalHint: '开启后不生成人声。',
       auto: '自动',
       qualities: { low: '低', medium: '中', high: '高' },
       backgrounds: { opaque: '不透明', transparent: '透明' }
@@ -83,6 +99,7 @@ export default {
       replying: '正在回复',
       usage: '输入 {input} · 输出 {output} Token',
       retry: '重新回答',
+      copyCode: '点击复制代码',
       images: '附带的图片',
       placeholder: '输入消息，回车发送，Shift + 回车换行',
       addImage: '图片',
@@ -127,19 +144,71 @@ export default {
       emptyDesc: '用文字生成，或让一张图片动起来。通常要等几分钟，期间可以去做别的，但请不要关闭这个标签页。',
       examples: { 1: '航拍镜头掠过云海，朝阳从雪山后升起，画面缓慢推进', 2: '一杯咖啡的特写，牛奶缓缓倒入，形成旋涡，慢动作', 3: '宇航员在长满发光植物的星球上行走，镜头从背后跟随' }
     },
+    audio: {
+      voices: { rachel: 'Rachel · 温和叙述', sarah: 'Sarah · 清晰播报', aria: 'Aria · 富有表现力' },
+      languages: { auto: '自动识别', zh: '中文', en: 'English', ja: '日本語', ko: '한국어', fr: 'Français', de: 'Deutsch', es: 'Español' },
+      chars: '{n} 字',
+      speech: {
+        placeholder: '输入要朗读的文字……',
+        submit: '生成语音',
+        empty: '生成一段语音',
+        emptyDesc: '输入文字并选好音色，就会生成一段可以播放和下载的语音。',
+        needVoice: '先选一个音色，或填写音色编号。',
+        examples: { 1: '你好，欢迎来到小小科技。这里可以一站生成文字、图像、视频和语音。', 2: '晚上好，今天降温了，出门记得多穿一件外套。', 3: 'This is a quick voice test. Try another voice or speed to hear the difference.' }
+      },
+      transcription: {
+        label: '音频文件',
+        hint: '支持 MP3、WAV、M4A、OGG 等格式，最大 20 MB。',
+        submit: '转成文字',
+        empty: '把语音转成文字',
+        emptyDesc: '上传一段音频，识别出的文字会显示在这里，可以复制或下载。',
+        needAsset: '先上传一段音频。',
+        result: '识别结果',
+        fileTag: '音频 {name}'
+      },
+      music: {
+        placeholder: '描述想要的音乐：风格、乐器、情绪、节奏……',
+        submit: '生成音乐',
+        empty: '生成一段音乐',
+        emptyDesc: '写一段描述就能生成音乐，也可以填上歌词或选择纯音乐。每首大约一到三分钟。',
+        examples: { 1: '轻快明亮的电子钢琴小曲，适合做开场背景', 2: '温暖的原声吉他，慢速，适合安静的夜晚', 3: '复古的合成器蒸气波音乐，低音饱满，节奏舒缓' }
+      },
+      paramVoice: '音色 {name}',
+      paramFormat: '格式 {format}',
+      paramSpeed: '语速 {speed}×',
+      paramLanguage: '语言 {language}',
+      paramInstrumental: '纯音乐',
+      paramLyrics: '带歌词'
+    },
     media: {
       needPrompt: '写一段描述就可以开始。',
       zoom: '查看大图',
+      prev: '上一张',
+      next: '下一张',
       download: '下载',
       reuse: { reference: '当参考图', animate: '做成视频', edit: '编辑', extend: '延长' },
       drawing: '正在画图',
       filming: '正在制作视频',
+      voicing: '正在生成语音',
+      transcribing: '正在识别语音',
       noPrompt: '没有填写描述',
       remote: '没能保存到浏览器，链接可能会过期，请尽快下载。',
       usePrompt: '再用这段描述',
       remove: '删除',
       removeRunning: '删除后这里不再显示它的结果，但已经提交的生成不会取消，仍可能扣费。',
-      removeConfirm: '删除后无法恢复，需要保留请先下载。'
+      removeConfirm: '删除后无法恢复，需要保留请先下载。',
+      count: '共 {n} 个作品',
+      filters: { all: '全部', done: '已完成', running: '生成中', failed: '失败' },
+      clearDone: '清空已完成（{n}）',
+      clearConfirm: '清空全部 {n} 个已完成的作品？清空后无法恢复，需要保留请先下载。',
+      today: '今天',
+      yesterday: '昨天',
+      more: '显示更多（还有 {n} 个）',
+      noMatch: '这个筛选下没有作品。',
+      copyText: '复制文本',
+      took: '耗时 {s}',
+      text: '文本',
+      audio: '音频'
     },
     errors: {
       interrupted: '页面在生成完成前被关闭，没有收到结果。可以在用量记录里确认是否扣费。',
@@ -160,6 +229,7 @@ export default {
       textPlatform: '这个密钥所在的分组不支持对话，请换一个密钥。',
       imagePlatform: '这个密钥所在的分组不支持画图，请换用 OpenAI、Grok、Gemini 或组合分组的密钥。',
       videoPlatform: '这个密钥所在的分组不支持视频，请换用 OpenAI、Grok 或组合分组的密钥。',
+      audioPlatform: '这个密钥所在的分组不支持语音，请换用 OpenAI 或组合分组的密钥。',
       permission: '这个分组没有开启图像和视频生成，请换一个密钥或联系管理员开启。',
       model: '先选一个模型。'
     }
@@ -167,7 +237,7 @@ export default {
   apiDocs: {
     title: 'API 文档',
     toc: '文档目录',
-    subtitle: '一个地址，一个密钥。文本、图像和视频都能调用，常用的 OpenAI、Anthropic 和 Gemini 工具改一下地址就能接入。',
+    subtitle: '一个地址，一个密钥。文本、图像、视频和语音都能调用，常用的 OpenAI、Anthropic 和 Gemini 工具改一下地址就能接入。',
     moreDocs: '更多说明',
     start: '开始',
     quickStart: '快速开始',

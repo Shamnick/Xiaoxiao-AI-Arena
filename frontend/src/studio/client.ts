@@ -1,8 +1,8 @@
 import { buildGatewayUrl } from '@/api/url'
-import { base64ToBlob, errorMessage, parseImageResponse, parseTask, parseTaskId, parseTextEvent, readEvents, type TextDelta } from './parsers'
+import { base64ToBlob, errorMessage, parseImageResponse, parseTask, parseTaskId, parseTextEvent, parseTranscription, readEvents, type TextDelta } from './parsers'
 import { buildPollRequest, splitDataUrl } from './requests'
 import { authHeaders } from './snippets'
-import type { ImageProtocol, RequestSpec, StudioOutput, TextProtocol, VideoProtocol } from './types'
+import type { AudioProtocol, ImageProtocol, RequestSpec, StudioOutput, TextProtocol, VideoProtocol } from './types'
 
 export class GatewayError extends Error {
   constructor(message: string, readonly status: number) {
@@ -74,6 +74,31 @@ export async function submitMedia(protocol: ImageProtocol | VideoProtocol, spec:
   const taskId = parseTaskId(body)
   if (!taskId) throw new GatewayError('missing task id', 200)
   return { taskId }
+}
+
+const AUDIO_MIME: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', opus: 'audio/ogg' }
+
+/** 语音合成和音乐直接返回音频内容；转写返回文字 */
+export async function submitAudio(protocol: AudioProtocol, spec: RequestSpec, key: string): Promise<MediaResult> {
+  const response = await send(spec, key)
+  if (protocol === 'transcription') return parseTranscription(await readJson(response))
+  const type = (response.headers.get('content-type') ?? '').split(';')[0].trim()
+  const buffer = await response.arrayBuffer()
+  // 上游出错时有时也返回 200，错误以 JSON 写在正文里；有的代理不带正确的类型，看开头是不是 {
+  const head = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 16))).trimStart()
+  if (type.includes('json') || (!type.startsWith('audio/') && head.startsWith('{'))) {
+    const text = new TextDecoder().decode(buffer)
+    let message = text.slice(0, 300)
+    try {
+      message = errorMessage(JSON.parse(text), message)
+    } catch {
+      message = ''
+    }
+    throw new GatewayError(message || 'unexpected response', response.status)
+  }
+  const format = String(spec.json?.response_format ?? 'mp3')
+  const mime = type.startsWith('audio/') ? type : AUDIO_MIME[format] ?? 'audio/mpeg'
+  return { outputs: [{ kind: 'audio', blob: new Blob([buffer], { type: mime }) }] }
 }
 
 const POLL_INTERVAL = 5000

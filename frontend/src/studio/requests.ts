@@ -1,5 +1,5 @@
 import type {
-  ChatTurn, FormFile, ImageOptions, ImageProtocol, RequestSpec, StudioAsset, TextOptions, TextProtocol, VideoOptions, VideoProtocol
+  AudioOptions, AudioProtocol, ChatTurn, FormFile, ImageOptions, ImageProtocol, RequestSpec, StudioAsset, TextOptions, TextProtocol, VideoOptions, VideoProtocol
 } from './types'
 import { openAIVideoBody, seedanceContent } from './videoProfiles'
 
@@ -226,6 +226,43 @@ export function buildVideoRequest(protocol: VideoProtocol, input: VideoRequestIn
       image: options.intent === 'frames' && images[0] ? { url: images[0].url } : undefined,
       reference_images: options.intent === 'reference' && images.length ? images.map(({ url }) => ({ url })) : undefined,
       duration: options.duration, aspect_ratio: drop(options.aspect), resolution: options.resolution
+    })
+  }
+}
+
+export interface AudioRequestInput {
+  model: string
+  /** 朗读或音乐的文本；转写时不用，改为上传音频 */
+  prompt: string
+  options: AudioOptions
+  /** 转写时上传的音频 */
+  asset?: StudioAsset | null
+}
+
+export function buildAudioRequest(protocol: AudioProtocol, input: AudioRequestInput): RequestSpec {
+  const { model, prompt, options, asset } = input
+  if (protocol === 'speech') {
+    return {
+      method: 'POST', path: '/v1/audio/speech', auth: 'bearer',
+      json: compact({
+        model, input: prompt, voice: options.voice, response_format: options.format,
+        speed: options.speed === 1 ? undefined : options.speed
+      })
+    }
+  }
+  if (protocol === 'transcription') {
+    const form: NonNullable<RequestSpec['form']> = [['model', model]]
+    if (options.language !== 'auto') form.push(['language', options.language])
+    form.push(['file', formFile(asset ?? { id: '', kind: 'audio', name: 'audio.mp3', url: '' }, 'audio.mp3')])
+    return { method: 'POST', path: '/v1/audio/transcriptions', auth: 'bearer', form }
+  }
+  return {
+    method: 'POST', path: '/v1/music', auth: 'bearer',
+    json: compact({
+      model, prompt,
+      // 纯音乐不传歌词，避免上游仍然按歌词演唱
+      lyrics: options.instrumental ? undefined : options.lyrics.trim() || undefined,
+      instrumental: options.instrumental ? true : undefined
     })
   }
 }

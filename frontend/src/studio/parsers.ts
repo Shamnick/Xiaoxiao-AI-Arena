@@ -125,6 +125,22 @@ export function parseImageResponse(protocol: ImageProtocol, body: Loose): ImageR
   }
 }
 
+export interface TranscriptionResult {
+  outputs: StudioOutput[]
+  /** 识别出的语言、音频时长和分段信息 */
+  note?: string
+}
+
+/** 语音转文字：上游返回 text，外加语言和时长 */
+export function parseTranscription(body: Loose): TranscriptionResult {
+  const text = typeof body?.text === 'string' ? body.text.trim() : ''
+  const meta: string[] = []
+  if (body?.language_code) meta.push(String(body.language_code))
+  const seconds = Number(body?.audio_duration_secs)
+  if (seconds > 0) meta.push(`${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)}s`)
+  return { outputs: text ? [{ kind: 'text', text }] : [], note: meta.length ? meta.join(' · ') : undefined }
+}
+
 export function parseTaskId(body: Loose): string {
   return String(body?.request_id ?? body?.task_id ?? body?.id ?? body?.data?.request_id ?? body?.data?.id ?? '')
 }

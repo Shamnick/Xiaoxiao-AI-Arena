@@ -1,15 +1,18 @@
 import { getPlatformSpec } from '@/constants/platformCatalog'
-import type { ImageProtocol, StudioMode, StudioProtocol, TextProtocol, VideoIntent, VideoProtocol } from './types'
+import type { AudioOptions, AudioProtocol, ImageProtocol, StudioMode, StudioProtocol, TextProtocol, VideoIntent, VideoProtocol } from './types'
 import { videoProfile } from './videoProfiles'
 
 const VIDEO_MODEL = /video|seedance|\bsora|\bveo|kling|hailuo|\bwan\d|happywan|pixverse|^omni_|minimax-h3/i
 const IMAGE_MODEL = /^gpt-image|^chatgpt-image|^dall-e|imagine|nano-banana|^imagen|seedream|[-_]image(?:[-_.]|$)/i
-/** 这些模型不能用来对话，也不生成图像或视频 */
-const HIDDEN_MODEL = /embed|whisper|\btts\b|-tts|transcribe|moderation|realtime|auto-review|^eleven_|scribe|^music_|lyria|seed-audio|seedance-asset|context-ir/i
+/** 语音、转写和音乐模型 */
+const AUDIO_MODEL = /^eleven_|scribe|^music_|lyria|whisper|\btts\b|-tts|transcrib|seed-audio/i
+/** 这些模型不能用来对话、画图、做视频或生成语音 */
+const HIDDEN_MODEL = /embed|moderation|realtime|auto-review|seedance-asset|context-ir/i
 
 /** /v1/models 不返回模型用途，这里按名称判断；自定义名称可以在页面里手动填写 */
 export function modelMode(model: string): StudioMode | null {
   if (HIDDEN_MODEL.test(model)) return null
+  if (AUDIO_MODEL.test(model)) return 'audio'
   if (VIDEO_MODEL.test(model)) return 'video'
   return IMAGE_MODEL.test(model) ? 'image' : 'text'
 }
@@ -28,7 +31,17 @@ export interface StudioGroup {
 export function protocolsFor(mode: StudioMode, group: StudioGroup | null | undefined, model = ''): StudioProtocol[] {
   // 组合分组按模型名选平台，Gemini 模型不会进入 OpenAI 的图像接口
   const geminiOnly = mode === 'image' && group?.platform === 'composite' && isGeminiModel(model)
-  return groupProtocols(mode, group).filter((protocol) => (geminiOnly ? protocol === 'gemini-image' : !FOREIGN_MODEL[protocol]?.test(model)))
+  return groupProtocols(mode, group).filter((protocol) => {
+    if (geminiOnly) return protocol === 'gemini-image'
+    if (mode === 'audio') return matchesAudioModel(protocol as AudioProtocol, model)
+    return !FOREIGN_MODEL[protocol]?.test(model)
+  })
+}
+
+/** 认出具体哪类语音模型时，只留下对应的接口 */
+function matchesAudioModel(protocol: AudioProtocol, model: string): boolean {
+  const kind = audioProtocolForModel(model)
+  return kind === null || kind === protocol
 }
 
 /** 能认出厂商的模型，不显示一定用不了的格式 */
@@ -56,11 +69,23 @@ function groupProtocols(mode: StudioMode, group: StudioGroup | null | undefined)
     if (composite || platform === 'gemini') protocols.push('gemini-image')
     return protocols
   }
+  if (mode === 'audio') {
+    // 语音、转写和音乐接口目前只在 OpenAI 分组和组合分组开放
+    return composite || platform === 'openai' ? ['speech', 'transcription', 'music'] : []
+  }
   const protocols: VideoProtocol[] = []
   if (composite || platform === 'openai') protocols.push('openai-video')
   if (composite || platform === 'grok') protocols.push('grok-video')
   if (composite || platform === 'openai') protocols.push('seedance')
   return protocols
+}
+
+/** 按模型名判断它属于哪类语音接口；认不出时返回 null */
+export function audioProtocolForModel(model: string): AudioProtocol | null {
+  if (/scribe|whisper|transcrib|transcribe/i.test(model)) return 'transcription'
+  if (/^(music_|lyria)|seed-audio/i.test(model)) return 'music'
+  if (/^eleven_|\btts\b|-tts|transcribe/i.test(model)) return 'speech'
+  return null
 }
 
 /** 按模型挑一个最合适的格式；用户可以在页面里改 */
@@ -73,6 +98,8 @@ export function defaultProtocol(mode: StudioMode, group: StudioGroup | null | un
     else if (isGeminiModel(model)) choice = prefer('gemini')
   } else if (mode === 'image') {
     choice = isGeminiModel(model) ? prefer('gemini-image') : prefer('images')
+  } else if (mode === 'audio') {
+    choice = prefer(audioProtocolForModel(model) ?? 'speech')
   } else {
     choice = /^ep-/i.test(model) ? prefer('seedance') : null
   }
@@ -103,6 +130,25 @@ export const IMAGE_CHOICES = {
 }
 /** Grok 改图最多 5 张原图，与后端限制一致 */
 export const MAX_IMAGE_REFERENCES: Record<ImageFamily, number> = { gpt: 16, grok: 5, gemini: 14, seedream: 10, qwen: 3 }
+
+/** 预置音色，都是 ElevenLabs 的公开音色编号 */
+export const AUDIO_VOICES = [
+  { id: '21m00Tcm4TlvDq8ikWAM', key: 'rachel', name: 'Rachel' },
+  { id: 'EXAVITQu4vr4xnSDxMaL', key: 'sarah', name: 'Sarah' },
+  { id: '9BWtsMINqrJLrRacOk9x', key: 'aria', name: 'Aria' }
+] as const
+
+export const AUDIO_FORMATS = ['mp3', 'wav', 'opus'] as const
+export const AUDIO_SPEEDS = [0.8, 0.9, 1, 1.1, 1.2]
+export const AUDIO_LANGUAGES = ['auto', 'zh', 'en', 'ja', 'ko', 'fr', 'de', 'es']
+
+export function defaultAudioOptions(): AudioOptions {
+  return { voice: AUDIO_VOICES[0].id, format: 'mp3', speed: 1, language: 'auto', lyrics: '', instrumental: false }
+}
+
+export const DEFAULT_IMAGE_OPTIONS = (): import('./types').ImageOptions => ({
+  size: 'auto', aspect: 'auto', resolution: 'auto', quality: 'auto', background: 'auto', format: 'png', count: 1
+})
 
 /** Grok 原生格式的编辑和延长只有 Grok 分组能用，组合分组不支持 */
 export function videoIntents(protocol: StudioProtocol | null, group: StudioGroup | null | undefined, model = ''): VideoIntent[] {

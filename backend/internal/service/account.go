@@ -2184,6 +2184,11 @@ func (a *Account) SupportsOpenAIEndpointCapability(capability OpenAIEndpointCapa
 		if a.Type != AccountTypeAPIKey {
 			return false
 		}
+	case OpenAIEndpointCapabilityAudioSpeech, OpenAIEndpointCapabilityAudioTranscription, OpenAIEndpointCapabilityMusic:
+		// 语音与音乐目前只支持 API Key 账号，上游地址必须由管理员显式配置。
+		if a.Type != AccountTypeAPIKey || strings.TrimSpace(a.GetCredential("base_url")) == "" {
+			return false
+		}
 	default:
 		return false
 	}

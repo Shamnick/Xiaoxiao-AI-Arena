@@ -7,12 +7,12 @@
           <h1 class="text-neon w-fit text-3xl font-black sm:text-4xl">{{ t('studio.title') }}</h1>
           <p class="mt-2 text-gray-600 dark:text-dark-200">{{ t('studio.subtitle') }}</p>
         </div>
-        <div class="flex rounded-2xl border border-gray-200 p-1 dark:border-primary-400/30" role="group" :aria-label="t('studio.modeLabel')">
+        <div class="flex flex-wrap rounded-2xl border border-gray-200 p-1 dark:border-primary-400/30" role="group" :aria-label="t('studio.modeLabel')">
           <button
             v-for="item in MODES"
             :key="item.mode"
             type="button"
-            class="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors sm:px-7 sm:text-base"
+            class="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 sm:text-base"
             :class="mode === item.mode ? 'bg-gradient-to-br from-primary-400 to-primary-300 text-dark-950' : 'text-gray-600 hover:text-gray-950 dark:text-dark-200 dark:hover:text-white'"
             :aria-pressed="mode === item.mode"
             @click="mode = item.mode"
@@ -38,17 +38,30 @@
             :protocols="protocols"
             @reload-keys="loadWork"
           />
-          <details class="group border-t border-gray-200 pt-5 dark:border-primary-400/20" :open="wide">
+          <details v-if="mode === 'text'" class="group border-t border-gray-200 pt-5 dark:border-primary-400/20" :open="wide">
             <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-gray-900 dark:text-white">
               {{ t('studio.params.title') }}<Icon name="chevronDown" size="sm" class="transition-transform group-open:rotate-180" />
             </summary>
-            <StudioParams v-model:text="textOptions" v-model:image="imageOptions" v-model:video="videoOptions" class="mt-4" :mode="mode" :protocol="protocol" :family="family" :profile="profile" />
+            <StudioParams v-model:text="textOptions" class="mt-4" />
           </details>
         </aside>
 
         <TextStudio v-if="mode === 'text'" :user-id="userId" :api-key="apiKey" :model="model" :protocol="textProtocol" :options="textOptions" :blocker="blocker" />
+        <AudioStudio
+          v-else-if="mode === 'audio'"
+          v-model:options="audioOptions"
+          v-model:prompt="prompts.audio"
+          v-model:assets="audioAssets"
+          :user-id="userId"
+          :key-id="keyId"
+          :api-key="apiKey"
+          :model="model"
+          :protocol="audioProtocol"
+          :blocker="blocker"
+        />
         <MediaStudio
           v-else
+          v-model:image-options="imageOptions"
           v-model:video-options="videoOptions"
           v-model:references="assets[mode]"
           v-model:mask="mask"
@@ -59,7 +72,6 @@
           :api-key="apiKey"
           :model="model"
           :protocol="mediaProtocol"
-          :image-options="imageOptions"
           :intents="intents"
           :profile="profile"
           :blocker="blocker"
@@ -76,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import SiteHeader from '@/components/brand/SiteHeader.vue'
 import Icon from '@/components/icons/Icon.vue'
+import AudioStudio from '@/components/studio/AudioStudio.vue'
 import type { ReuseTarget } from '@/components/studio/JobCard.vue'
 import MediaStudio from '@/components/studio/MediaStudio.vue'
 import StudioParams from '@/components/studio/StudioParams.vue'
@@ -83,16 +96,17 @@ import StudioSetup from '@/components/studio/StudioSetup.vue'
 import TextStudio from '@/components/studio/TextStudio.vue'
 import { useAuthStore } from '@/stores'
 import { createAsset, readDataUrl } from '@/studio/assets'
-import { defaultProtocol, IMAGE_CHOICES, imageFamily, MAX_IMAGE_REFERENCES, modelMode, protocolsFor, videoIntents } from '@/studio/capabilities'
+import { defaultAudioOptions, defaultProtocol, IMAGE_CHOICES, imageFamily, MAX_IMAGE_REFERENCES, modelMode, protocolsFor, videoIntents } from '@/studio/capabilities'
 import { restoreJobs } from '@/studio/mediaJobs'
-import type { ImageOptions, ImageProtocol, StudioAsset, StudioMode, StudioOutput, StudioProtocol, TextOptions, TextProtocol, VideoOptions, VideoProtocol } from '@/studio/types'
+import type { AudioOptions, AudioProtocol, ImageOptions, ImageProtocol, StudioAsset, StudioMode, StudioOutput, StudioProtocol, TextOptions, TextProtocol, VideoOptions, VideoProtocol } from '@/studio/types'
 import { useStudioKeys } from '@/studio/useStudioKeys'
 import { fitVideoAssets, fitVideoOptions, videoProfile } from '@/studio/videoProfiles'
 
 const MODES = [
   { mode: 'text', icon: 'chat' },
   { mode: 'image', icon: 'sparkles' },
-  { mode: 'video', icon: 'play' }
+  { mode: 'video', icon: 'play' },
+  { mode: 'audio', icon: 'mic' }
 ] as const
 
 const { t } = useI18n()
@@ -120,7 +134,7 @@ async function loadWork(selectId?: number) {
 watch(userId, () => { void loadWork() }, { immediate: true })
 
 // ---- 每种用途各记一个模型；格式随模型自动选择，也可以手动换
-const picked = reactive<Record<StudioMode, string>>({ text: '', image: '', video: '' })
+const picked = reactive<Record<StudioMode, string>>({ text: '', image: '', video: '', audio: '' })
 if (typeof route.query.model === 'string') picked[mode.value] = route.query.model
 const modeModels = computed(() => models.value.filter((name) => modelMode(name) === mode.value))
 const model = computed({ get: () => picked[mode.value], set: (value) => { picked[mode.value] = value ?? '' } })
@@ -133,23 +147,26 @@ const protocol = ref<StudioProtocol | null>(null)
 watch([mode, group, model], () => { protocol.value = defaultProtocol(mode.value, group.value, model.value) }, { immediate: true })
 const textProtocol = computed(() => protocol.value as TextProtocol | null)
 const mediaProtocol = computed(() => protocol.value as ImageProtocol | VideoProtocol | null)
+const audioProtocol = computed(() => protocol.value as AudioProtocol | null)
 const intents = computed(() => videoIntents(protocol.value, group.value, model.value))
 const family = computed(() => imageFamily(protocol.value, model.value))
 
 const textOptions = ref<TextOptions>({ system: '', temperature: null, maxTokens: null })
 const imageOptions = ref<ImageOptions>({ size: 'auto', aspect: 'auto', resolution: 'auto', quality: 'auto', background: 'auto', format: 'png', count: 1 })
 const videoOptions = ref<VideoOptions>({ intent: 'text', aspect: '16:9', resolution: '720p', duration: 5, audio: true })
+const audioOptions = ref<AudioOptions>(defaultAudioOptions())
 const blocker = computed(() => {
   if (!authStore.isAuthenticated) return t('studio.blockers.login')
   if (loadingKeys.value) return t('common.loading')
   if (!current.value) return t('studio.blockers.key')
   if (!protocol.value) return t(`studio.blockers.${mode.value}Platform`)
-  if (mode.value !== 'text' && current.value.group?.allow_image_generation === false) return t('studio.blockers.permission')
+  if ((mode.value === 'image' || mode.value === 'video') && current.value.group?.allow_image_generation === false) return t('studio.blockers.permission')
   return model.value ? '' : t('studio.blockers.model')
 })
 
-const prompts = reactive({ image: '', video: '' })
+const prompts = reactive({ image: '', video: '', audio: '' })
 const assets = reactive<{ image: StudioAsset[]; video: StudioAsset[] }>({ image: [], video: [] })
+const audioAssets = ref<StudioAsset[]>([])
 const mask = ref<StudioAsset[]>([])
 const videoReference = computed(() => videoOptions.value.intent === 'reference' && assets.video.some(({ kind }) => kind === 'video'))
 const profile = computed(() => videoProfile(protocol.value, model.value, videoReference.value))
@@ -170,6 +187,7 @@ watch([profile, () => videoOptions.value.intent], ([current, intent]) => {
 
 /** 把生成结果接着用：当参考图、做成视频、编辑或延长视频 */
 async function reuse(output: StudioOutput, target: ReuseTarget) {
+  if (output.kind === 'text') return
   const url = output.blob ? await readDataUrl(output.blob) : output.url
   if (!url) return
   const asset = createAsset(output.kind, t(`studio.media.reuse.${target}`), url)

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { defaultProtocol, modelMode, protocolsFor, videoIntents } from '../capabilities'
-import { buildImageRequest, buildPollRequest, buildTextRequest, buildVideoRequest } from '../requests'
+import { buildAudioRequest, buildImageRequest, buildPollRequest, buildTextRequest, buildVideoRequest } from '../requests'
 import { buildSnippet } from '../snippets'
 import { fitVideoAssets, fitVideoOptions, needsPublicUrl, videoProfile } from '../videoProfiles'
-import type { ChatTurn, ImageOptions, StudioAsset, VideoOptions } from '../types'
+import type { AudioOptions, ChatTurn, ImageOptions, StudioAsset, VideoOptions } from '../types'
 
 const PNG = 'data:image/png;base64,AAAA'
 const asset = (url: string, kind: StudioAsset['kind'] = 'image', name = 'a.png'): StudioAsset => ({ id: url, kind, name, url })
@@ -23,7 +23,7 @@ describe('model classification', () => {
     ['grok-imagine-image', 'image'], ['grok-imagine-video', 'video'], ['doubao-seedance-2-0', 'video'], ['text-embedding-3-large', null],
     ['happywan-prime', 'video'], ['wan3.0-video', 'video'], ['MiniMax-H3', 'video'], ['MiniMax-M4', 'text'], ['omni_1_2_flash-fl', 'video'], ['pixverse-v6-720p-audio', 'video'],
     ['doubao-seedream-5-5-261028', 'image'], ['qwen-image-3.0', 'image'], ['gemini-nano-banana-3', 'image'],
-    ['eleven_v3', null], ['scribe_v3', null], ['music_v2', null], ['lyria-3-pro-preview', null], ['seed-audio-1-5', null], ['seedance-asset', null]
+    ['eleven_v3', 'audio'], ['scribe_v3', 'audio'], ['music_v2', 'audio'], ['lyria-3-pro-preview', 'audio'], ['seed-audio-1-5', 'audio'], ['seedance-asset', null]
   ])('%s → %s', (model, mode) => expect(modelMode(model)).toBe(mode))
 
   it('only offers protocols the group platform can serve', () => {
@@ -42,6 +42,10 @@ describe('model classification', () => {
     expect(videoIntents('grok-video', { platform: 'grok' })).toContain('edit')
     expect(videoIntents('grok-video', { platform: 'composite' })).not.toContain('edit')
     expect(videoIntents('images', { platform: 'grok' })).toEqual([])
+    expect(protocolsFor('audio', { platform: 'composite' }, 'eleven_multilingual_v2')).toEqual(['speech'])
+    expect(protocolsFor('audio', { platform: 'openai' }, 'scribe_v2')).toEqual(['transcription'])
+    expect(protocolsFor('audio', { platform: 'composite' }, 'music_v2_5')).toEqual(['music'])
+    expect(protocolsFor('audio', { platform: 'grok' }, 'music_v2')).toEqual([])
   })
 
   it('picks the native protocol for the model', () => {
@@ -52,6 +56,9 @@ describe('model classification', () => {
     expect(defaultProtocol('video', { platform: 'openai' }, 'ep-2026')).toBe('seedance')
     expect(defaultProtocol('video', { platform: 'grok' }, 'grok-imagine-video')).toBe('grok-video')
     expect(defaultProtocol('video', { platform: 'anthropic' }, 'x')).toBeNull()
+    expect(defaultProtocol('audio', { platform: 'composite' }, 'eleven_v3')).toBe('speech')
+    expect(defaultProtocol('audio', { platform: 'composite' }, 'scribe_v3')).toBe('transcription')
+    expect(defaultProtocol('audio', { platform: 'composite' }, 'lyria-3-pro-preview')).toBe('music')
   })
 })
 
@@ -234,6 +241,37 @@ describe('video requests', () => {
     expect(buildPollRequest('grok-video', 'a/b').path).toBe('/v1/videos/a%2Fb')
     expect(buildPollRequest('seedance', '1').path).toBe('/api/v3/contents/generations/tasks/1')
     expect(buildPollRequest('images-async', '1').path).toBe('/v1/images/tasks/1')
+  })
+})
+
+describe('audio requests', () => {
+  const audio: AudioOptions = { voice: '21m00Tcm4TlvDq8ikWAM', format: 'mp3', speed: 1, language: 'auto', lyrics: '', instrumental: false }
+
+  it('speech sends only the options that differ from defaults', () => {
+    const spec = buildAudioRequest('speech', { model: 'eleven_v3', prompt: '你好', options: audio })
+    expect(spec).toEqual({
+      method: 'POST', path: '/v1/audio/speech', auth: 'bearer',
+      json: { model: 'eleven_v3', input: '你好', voice: '21m00Tcm4TlvDq8ikWAM', response_format: 'mp3' }
+    })
+    const fast = buildAudioRequest('speech', { model: 'eleven_v3', prompt: '你好', options: { ...audio, speed: 1.2, format: 'opus' } })
+    expect(fast.json).toMatchObject({ speed: 1.2, response_format: 'opus' })
+  })
+
+  it('transcription uploads the audio as a form file', () => {
+    const clip = asset('data:audio/mpeg;base64,AAAA', 'audio', 'memo.mp3')
+    const spec = buildAudioRequest('transcription', { model: 'scribe_v2', prompt: '', options: audio, asset: clip })
+    expect(spec.path).toBe('/v1/audio/transcriptions')
+    expect(spec.form).toEqual([['model', 'scribe_v2'], ['file', { name: 'memo.mp3', dataUrl: clip.url }]])
+    const chinese = buildAudioRequest('transcription', { model: 'scribe_v2', prompt: '', options: { ...audio, language: 'zh' }, asset: clip })
+    expect(chinese.form?.[1]).toEqual(['language', 'zh'])
+  })
+
+  it('music sends lyrics and instrumental only when set', () => {
+    expect(buildAudioRequest('music', { model: 'music_v2', prompt: '轻快', options: audio }).json).toEqual({ model: 'music_v2', prompt: '轻快' })
+    const lyrics = buildAudioRequest('music', { model: 'music_v2', prompt: '轻快', options: { ...audio, lyrics: '第一句\n第二句' } })
+    expect(lyrics.json).toEqual({ model: 'music_v2', prompt: '轻快', lyrics: '第一句\n第二句' })
+    const instrumental = buildAudioRequest('music', { model: 'music_v2', prompt: '轻快', options: { ...audio, instrumental: true, lyrics: '会被忽略' } })
+    expect(instrumental.json).toEqual({ model: 'music_v2', prompt: '轻快', instrumental: true })
   })
 })
 

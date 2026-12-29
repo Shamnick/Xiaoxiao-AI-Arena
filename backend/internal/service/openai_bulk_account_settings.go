@@ -103,7 +103,9 @@ func normalizeBulkOpenAIEndpointCapabilities(raw any) (any, bool, error) {
 	for _, value := range values {
 		switch OpenAIEndpointCapability(value) {
 		case OpenAIEndpointCapabilityChatCompletions, OpenAIEndpointCapabilityEmbeddings,
-			OpenAIEndpointCapabilitySeedance, OpenAIEndpointCapabilityVideo:
+			OpenAIEndpointCapabilitySeedance, OpenAIEndpointCapabilityVideo,
+			OpenAIEndpointCapabilityAudioSpeech, OpenAIEndpointCapabilityAudioTranscription,
+			OpenAIEndpointCapabilityMusic:
 			selected[value] = true
 		default:
 			return nil, false, invalidBulkOpenAIEndpointCapabilities()
@@ -122,6 +124,8 @@ func normalizeBulkOpenAIEndpointCapabilities(raw any) (any, bool, error) {
 	for _, capability := range []OpenAIEndpointCapability{
 		OpenAIEndpointCapabilityChatCompletions, OpenAIEndpointCapabilityEmbeddings,
 		OpenAIEndpointCapabilitySeedance, OpenAIEndpointCapabilityVideo,
+		OpenAIEndpointCapabilityAudioSpeech, OpenAIEndpointCapabilityAudioTranscription,
+		OpenAIEndpointCapabilityMusic,
 	} {
 		if selected[string(capability)] {
 			result = append(result, string(capability))
@@ -133,7 +137,7 @@ func normalizeBulkOpenAIEndpointCapabilities(raw any) (any, bool, error) {
 func invalidBulkOpenAIEndpointCapabilities() error {
 	return infraerrors.BadRequest(
 		"OPENAI_ENDPOINT_CAPABILITIES_INVALID",
-		"openai_capabilities must contain at least one of chat_completions, embeddings, seedance, openai_video",
+		"openai_capabilities must contain at least one of chat_completions, embeddings, seedance, openai_video, audio_speech, audio_transcription, music",
 	)
 }
 

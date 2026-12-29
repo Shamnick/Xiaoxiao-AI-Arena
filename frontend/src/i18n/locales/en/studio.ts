@@ -2,10 +2,10 @@ export default {
   siteNav: { label: 'Site', home: 'Home', models: 'Models', studio: 'Studio', docs: 'API docs' },
   studio: {
     title: 'Studio',
-    subtitle: 'Chat, make images and create videos in one place. Your history stays in this browser.',
+    subtitle: 'Chat, make images and videos, and generate speech and music in one place. Your history stays in this browser.',
     modeLabel: 'Choose what to generate',
     retry: 'Retry',
-    modes: { text: 'Text', image: 'Image', video: 'Video' },
+    modes: { text: 'Text', image: 'Image', video: 'Video', audio: 'Audio' },
     assets: {
       remove: 'Remove {name}',
       upload: 'Upload',
@@ -48,7 +48,10 @@ export default {
       'gemini-image': { name: 'Gemini image', desc: 'The native format of Gemini image models.' },
       'openai-video': { name: 'Videos', desc: 'One task format for every video model. Settings adapt to the model you pick.' },
       'grok-video': { name: 'Grok native', desc: 'Text or images to video. Can also edit and extend videos.' },
-      seedance: { name: 'Volcengine Ark', desc: 'The official Seedance format. Needs an Ark account set up by an administrator.' }
+      seedance: { name: 'Volcengine Ark', desc: 'The official Seedance format. Needs an Ark account set up by an administrator.' },
+      speech: { name: 'Text to speech', desc: 'Turn text into speech as MP3, WAV or Opus audio.' },
+      transcription: { name: 'Speech to text', desc: 'Upload audio and get the text back, ready to copy or download.' },
+      music: { name: 'Music', desc: 'Describe the music you want, with optional lyrics or an instrumental-only track.' }
     },
     params: {
       title: 'Settings',
@@ -71,6 +74,19 @@ export default {
       on: 'On',
       off: 'Off',
       videoHint: 'Longer and sharper videos cost more. The supported range depends on the model.',
+      imageHint: 'The options follow the model you pick. Click to set them.',
+      voice: 'Voice',
+      voiceHint: 'You can also enter an ElevenLabs voice ID.',
+      voiceCustom: 'Custom',
+      voiceId: 'Voice ID',
+      voiceIdPlaceholder: 'For example 21m00Tcm4TlvDq8ikWAM',
+      speed: 'Speed',
+      outputFormat: 'Output format',
+      language: 'Language',
+      lyrics: 'Lyrics (optional)',
+      lyricsPlaceholder: 'One line per lyric. Leave empty to let the model write them.',
+      instrumental: 'Instrumental',
+      instrumentalHint: 'No vocals when turned on.',
       auto: 'Auto',
       qualities: { low: 'Low', medium: 'Medium', high: 'High' },
       backgrounds: { opaque: 'Opaque', transparent: 'Transparent' }
@@ -83,6 +99,7 @@ export default {
       replying: 'Replying',
       usage: '{input} in · {output} out tokens',
       retry: 'Try again',
+      copyCode: 'Click to copy code',
       images: 'Attached images',
       placeholder: 'Type a message. Enter to send, Shift + Enter for a new line',
       addImage: 'Image',
@@ -127,19 +144,71 @@ export default {
       emptyDesc: 'Start from text, or animate an image. It usually takes a few minutes. You can do other things, but keep this tab open.',
       examples: { 1: 'Aerial shot over a sea of clouds, sun rising behind snowy peaks, slow push in', 2: 'Close-up of a coffee as milk pours in and swirls, slow motion', 3: 'An astronaut walking on a planet of glowing plants, camera following from behind' }
     },
+    audio: {
+      voices: { rachel: 'Rachel · Calm narration', sarah: 'Sarah · Clear news', aria: 'Aria · Expressive' },
+      languages: { auto: 'Detect automatically', zh: '中文', en: 'English', ja: '日本語', ko: '한국어', fr: 'Français', de: 'Deutsch', es: 'Español' },
+      chars: '{n} characters',
+      speech: {
+        placeholder: 'Type the text to read aloud…',
+        submit: 'Generate speech',
+        empty: 'Generate speech',
+        emptyDesc: 'Type some text and pick a voice to get a clip you can play and download.',
+        needVoice: 'Pick a voice or enter a voice ID.',
+        examples: { 1: 'Hello and welcome to Xiaoxiao Tech. Text, images, videos and audio all live here.', 2: 'Good evening. It is getting colder tonight, so remember to bring a jacket.', 3: 'This is a quick voice test. Try another voice or speed to hear the difference.' }
+      },
+      transcription: {
+        label: 'Audio file',
+        hint: 'MP3, WAV, M4A, OGG and more, up to 20 MB.',
+        submit: 'Transcribe',
+        empty: 'Turn speech into text',
+        emptyDesc: 'Upload audio and the recognized text appears here, ready to copy or download.',
+        needAsset: 'Upload an audio file first.',
+        result: 'Transcript',
+        fileTag: 'Audio {name}'
+      },
+      music: {
+        placeholder: 'Describe the music: style, instruments, mood, tempo…',
+        submit: 'Generate music',
+        empty: 'Make some music',
+        emptyDesc: 'Describe the track you want, with optional lyrics or an instrumental-only version. Each track runs one to three minutes.',
+        examples: { 1: 'Bright, upbeat electronic piano for an opening background', 2: 'Warm acoustic guitar, slow, for a quiet night', 3: 'Retro synthwave with full bass and a relaxed beat' }
+      },
+      paramVoice: 'Voice {name}',
+      paramFormat: 'Format {format}',
+      paramSpeed: 'Speed {speed}×',
+      paramLanguage: 'Language {language}',
+      paramInstrumental: 'Instrumental',
+      paramLyrics: 'With lyrics'
+    },
     media: {
       needPrompt: 'Write a description to start.',
       zoom: 'View full size',
+      prev: 'Previous',
+      next: 'Next',
       download: 'Download',
       reuse: { reference: 'Use as reference', animate: 'Animate', edit: 'Edit', extend: 'Extend' },
       drawing: 'Making your image',
       filming: 'Making your video',
+      voicing: 'Generating audio',
+      transcribing: 'Transcribing audio',
       noPrompt: 'No description',
       remote: 'This could not be saved in the browser and the link may expire. Download it soon.',
       usePrompt: 'Reuse prompt',
       remove: 'Delete',
       removeRunning: 'The result will no longer appear here, but the generation is not cancelled and may still be charged.',
-      removeConfirm: 'This cannot be undone. Download it first if you want to keep it.'
+      removeConfirm: 'This cannot be undone. Download it first if you want to keep it.',
+      count: '{n} in total',
+      filters: { all: 'All', done: 'Done', running: 'Running', failed: 'Failed' },
+      clearDone: 'Clear done ({n})',
+      clearConfirm: 'Clear all {n} finished items? This cannot be undone. Download anything you want to keep first.',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      more: 'Show more ({n} left)',
+      noMatch: 'Nothing matches this filter.',
+      copyText: 'Copy text',
+      took: 'Took {s}',
+      text: 'Text',
+      audio: 'Audio'
     },
     errors: {
       interrupted: 'The page was closed before this finished, so no result was received. Check your usage records to see whether it was charged.',
@@ -160,6 +229,7 @@ export default {
       textPlatform: 'The group of this key does not support chat. Use another key.',
       imagePlatform: 'The group of this key does not support images. Use a key from an OpenAI, Grok, Gemini or composite group.',
       videoPlatform: 'The group of this key does not support video. Use a key from an OpenAI, Grok or composite group.',
+      audioPlatform: 'The group of this key does not support audio. Use a key from an OpenAI or composite group.',
       permission: 'Image and video generation is off for this group. Use another key or ask your administrator to turn it on.',
       model: 'Pick a model first.'
     }
@@ -167,7 +237,7 @@ export default {
   apiDocs: {
     title: 'API docs',
     toc: 'Contents',
-    subtitle: 'One address, one key. Call text, image and video models, and connect OpenAI, Anthropic and Gemini tools by changing the address.',
+    subtitle: 'One address, one key. Call text, image, video and audio models, and connect OpenAI, Anthropic and Gemini tools by changing the address.',
     moreDocs: 'More documentation',
     start: 'Start',
     quickStart: 'Quick start',

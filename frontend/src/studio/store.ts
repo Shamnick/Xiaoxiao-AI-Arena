@@ -42,5 +42,21 @@ export async function loadJobs(userId: number): Promise<StudioJob[]> {
 }
 export const saveJob = (job: StudioJob) => run<unknown>(JOBS, 'readwrite', (store): IDBRequest<any> => store.put(job), undefined)
 export const deleteJob = (id: string) => run<unknown>(JOBS, 'readwrite', (store): IDBRequest<any> => store.delete(id), undefined)
+
+export async function deleteJobs(ids: string[]): Promise<void> {
+  if (!ids.length) return
+  try {
+    const database = await open()
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(JOBS, 'readwrite')
+      const store = transaction.objectStore(JOBS)
+      for (const id of ids) store.delete(id)
+      transaction.oncomplete = () => resolve()
+      transaction.onerror = transaction.onabort = () => reject(transaction.error)
+    })
+  } catch (error) {
+    console.warn('Studio storage unavailable', error)
+  }
+}
 export const loadChat = (userId: number) => run<ChatTurn[] | undefined>(CHATS, 'readonly', (store) => store.get(userId), undefined)
 export const saveChat = (userId: number, turns: ChatTurn[]) => run<unknown>(CHATS, 'readwrite', (store): IDBRequest<any> => store.put(turns, userId), undefined)

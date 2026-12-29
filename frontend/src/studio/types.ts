@@ -1,9 +1,10 @@
-export type StudioMode = 'text' | 'image' | 'video'
+export type StudioMode = 'text' | 'image' | 'video' | 'audio'
 
 export type TextProtocol = 'chat' | 'responses' | 'messages' | 'gemini'
 export type ImageProtocol = 'images' | 'images-async' | 'responses-image' | 'gemini-image'
 export type VideoProtocol = 'openai-video' | 'grok-video' | 'seedance'
-export type StudioProtocol = TextProtocol | ImageProtocol | VideoProtocol
+export type AudioProtocol = 'speech' | 'transcription' | 'music'
+export type StudioProtocol = TextProtocol | ImageProtocol | VideoProtocol | AudioProtocol
 
 /** 参考素材：本地文件以 data URL 保存，远程素材保存网址 */
 export interface StudioAsset {
@@ -56,6 +57,20 @@ export interface VideoOptions {
   audio: boolean
 }
 
+export interface AudioOptions {
+  /** ElevenLabs 音色编号，例如 21m00Tcm4TlvDq8ikWAM */
+  voice: string
+  format: 'mp3' | 'wav' | 'opus'
+  /** 语速，1 为原速 */
+  speed: number
+  /** 转文字时的语言，auto 表示自动识别 */
+  language: string
+  /** 音乐生成的歌词，留空则按提示词决定 */
+  lyrics: string
+  /** 只生成纯音乐 */
+  instrumental: boolean
+}
+
 /** 与传输方式无关的请求描述：既用来发请求，也用来生成示例代码 */
 export interface RequestSpec {
   method: 'GET' | 'POST' | 'DELETE'
@@ -73,17 +88,19 @@ export interface FormFile {
 export type JobStatus = 'running' | 'done' | 'failed'
 
 export interface StudioOutput {
-  kind: 'image' | 'video'
+  kind: 'image' | 'video' | 'audio' | 'text'
   /** 已保存在浏览器里的内容；拿不到时只有 url */
   blob?: Blob
   url?: string
+  /** 音频转文字得到的文本 */
+  text?: string
 }
 
 export interface StudioJob {
   id: string
   userId: number
-  mode: 'image' | 'video'
-  protocol: ImageProtocol | VideoProtocol
+  mode: 'image' | 'video' | 'audio'
+  protocol: ImageProtocol | VideoProtocol | AudioProtocol
   model: string
   prompt: string
   keyId: number
@@ -97,6 +114,8 @@ export interface StudioJob {
   error?: string
   /** HTTP 状态码；页面在出图途中关闭时为 INTERRUPTED */
   errorStatus?: number
+  /** 生成时使用的参数摘要，显示在作品卡片上 */
+  params?: string[]
 }
 
 export const INTERRUPTED = -1

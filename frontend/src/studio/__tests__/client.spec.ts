@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GatewayError, listModels, materialize, streamText, submitMedia, waitForTask } from '../client'
-import { parseImageResponse, parseTask, parseTextEvent, type TextDelta } from '../parsers'
-import { mediaJobs, removeJob, restoreJobs, startJob } from '../mediaJobs'
+import { GatewayError, listModels, materialize, streamText, submitAudio, submitMedia, waitForTask } from '../client'
+import { parseImageResponse, parseTask, parseTextEvent, parseTranscription, type TextDelta } from '../parsers'
+import { mediaJobs, removeJob, removeJobs, restoreJobs, startJob } from '../mediaJobs'
 import { loadJobs, saveJob } from '../store'
 import { INTERRUPTED, type RequestSpec, type StudioJob, type TextProtocol } from '../types'
 
-vi.mock('../store', () => ({ loadJobs: vi.fn(async () => []), saveJob: vi.fn(async () => {}), deleteJob: vi.fn(async () => {}) }))
+vi.mock('../store', () => ({ loadJobs: vi.fn(async () => []), saveJob: vi.fn(async () => {}), deleteJob: vi.fn(async () => {}), deleteJobs: vi.fn(async () => {}) }))
 
 const fetchMock = vi.fn()
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
@@ -146,6 +146,40 @@ describe('media jobs', () => {
 
   it('clears the previous user on account switch', async () => {
     await restoreJobs(2, () => 'k')
+    expect(mediaJobs.value).toEqual([])
+  })
+})
+
+describe('audio responses', () => {
+  it('returns audio bytes with the declared type', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } }))
+    const speech = await submitAudio('speech', { method: 'POST', path: '/v1/audio/speech', auth: 'bearer', json: { response_format: 'wav' } }, 'k')
+    expect(speech.outputs).toHaveLength(1)
+    expect(speech.outputs[0].kind).toBe('audio')
+    expect(speech.outputs[0].blob?.type).toBe('audio/mpeg')
+    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'application/octet-stream' } }))
+    const music = await submitAudio('music', { method: 'POST', path: '/v1/music', auth: 'bearer', json: {} }, 'k')
+    expect(music.outputs[0].blob?.type).toBe('audio/mpeg')
+  })
+
+  it('turns a JSON error sent with 200 into a gateway error', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { message: 'model unavailable' } }))
+    await expect(submitAudio('speech', spec, 'k')).rejects.toMatchObject({ message: 'model unavailable' })
+  })
+
+  it('parses a transcript into a text output', async () => {
+    fetchMock.mockResolvedValueOnce(json({ text: ' 你好 ', language_code: 'zh', audio_duration_secs: 2.46 }))
+    const result = await submitAudio('transcription', spec, 'k')
+    expect(result.outputs).toEqual([{ kind: 'text', text: '你好' }])
+    expect(result.note).toBe('zh · 2.5s')
+    expect(parseTranscription({ text: '' }).outputs).toEqual([])
+  })
+
+  it('finishes audio jobs and removes several at once', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } }))
+    await startJob({ userId: 1, mode: 'audio', protocol: 'speech', model: 'eleven_v3', prompt: '你好', keyId: 1, params: ['音色 Rachel'] }, spec, 'k')
+    expect(mediaJobs.value[0]).toMatchObject({ status: 'done', params: ['音色 Rachel'], outputs: [{ kind: 'audio' }] })
+    removeJobs(mediaJobs.value.filter((job) => job.mode === 'audio'))
     expect(mediaJobs.value).toEqual([])
   })
 })

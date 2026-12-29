@@ -108,6 +108,25 @@ func RegisterGatewayRoutes(
 			})
 		}
 	}
+	audioHandler := func(method func(*gin.Context)) gin.HandlerFunc {
+		return func(c *gin.Context) {
+			switch getGroupPlatform(c) {
+			case service.PlatformOpenAI, service.PlatformComposite:
+				method(c)
+			default:
+				service.MarkOpsClientBusinessLimited(c, service.OpsClientBusinessLimitedReasonLocalFeatureGate)
+				c.JSON(http.StatusNotFound, gin.H{
+					"error": gin.H{
+						"type":    "not_found_error",
+						"message": "Audio API is not supported for this platform",
+					},
+				})
+			}
+		}
+	}
+	audioSpeechHandler := audioHandler(h.OpenAIGateway.OpenAIAudioSpeech)
+	audioTranscriptionsHandler := audioHandler(h.OpenAIGateway.OpenAIAudioTranscriptions)
+	musicHandler := audioHandler(h.OpenAIGateway.OpenAIMusic)
 	videoGenerationHandler := func(c *gin.Context) {
 		// Video status/content lookups below already allow Composite groups; keep
 		// task creation aligned so composite keys that route to Grok accounts can
@@ -327,6 +346,9 @@ func RegisterGatewayRoutes(
 		}
 		gateway.POST("/tts", voiceHandler("tts"))
 		gateway.POST("/stt", voiceHandler("stt"))
+		gateway.POST("/audio/speech", audioSpeechHandler)
+		gateway.POST("/audio/transcriptions", audioTranscriptionsHandler)
+		gateway.POST("/music", musicHandler)
 		gateway.POST("/custom-voices", voiceHandler("custom-voices"))
 		customVoicePathHandler := func(c *gin.Context) {
 			if getGroupPlatform(c) != service.PlatformGrok {
@@ -477,6 +499,9 @@ func RegisterGatewayRoutes(
 	}
 	rootRoute(http.MethodPost, "/tts", bodyLimit, rootVoiceHandler("tts"))
 	rootRoute(http.MethodPost, "/stt", bodyLimit, rootVoiceHandler("stt"))
+	rootRoute(http.MethodPost, "/audio/speech", bodyLimit, audioSpeechHandler)
+	rootRoute(http.MethodPost, "/audio/transcriptions", bodyLimit, audioTranscriptionsHandler)
+	rootRoute(http.MethodPost, "/music", bodyLimit, musicHandler)
 	rootRoute(http.MethodPost, "/custom-voices", bodyLimit, rootVoiceHandler("custom-voices"))
 	rootCustomVoicePathHandler := func(c *gin.Context) {
 		if getGroupPlatform(c) != service.PlatformGrok {

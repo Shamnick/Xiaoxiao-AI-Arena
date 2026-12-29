@@ -1,5 +1,5 @@
-import { buildImageRequest, buildPollRequest, buildTextRequest, buildVideoRequest } from '@/studio/requests'
-import type { ChatTurn, ImageOptions, RequestSpec, StudioMode, TextProtocol, VideoOptions } from '@/studio/types'
+import { buildAudioRequest, buildImageRequest, buildPollRequest, buildTextRequest, buildVideoRequest } from '@/studio/requests'
+import type { AudioOptions, ChatTurn, ImageOptions, RequestSpec, StudioMode, TextProtocol, VideoOptions } from '@/studio/types'
 
 /** 文档内容较长且只在这一页使用，中英文放在一起，便于对照修改 */
 export type Localized = { zh: string; en: string }
@@ -32,6 +32,8 @@ const turns: ChatTurn[] = [{ role: 'user', text: '用一句话介绍你自己' }
 const text = (protocol: TextProtocol, model: string) => buildTextRequest(protocol, model, turns, { system: '', temperature: null, maxTokens: protocol === 'messages' ? 1024 : null })
 const imageOptions: ImageOptions = { size: '1536x1024', aspect: '16:9', resolution: '2K', quality: 'high', background: 'auto', format: 'png', count: 1 }
 const videoOptions: VideoOptions = { intent: 'text', aspect: '16:9', resolution: '720p', duration: 5, audio: true }
+const audioOptions: AudioOptions = { voice: '21m00Tcm4TlvDq8ikWAM', format: 'mp3', speed: 1, language: 'auto', lyrics: '', instrumental: false }
+const clip = { id: 'clip', kind: 'audio' as const, name: 'speech.mp3', url: 'data:audio/mpeg;base64,AA==' }
 const photo = { id: 'photo', kind: 'image' as const, name: 'photo.png', url: 'data:image/png;base64,AA==' }
 const scene = '雨夜的霓虹街道，一只橘猫撑着透明雨伞'
 
@@ -241,6 +243,63 @@ export const DOC_SECTIONS: DocSection[] = [
         ],
         response: json({ id: 'cgt-…' }),
         notes: [L('用同一个密钥查询 GET /api/v3/contents/generations/tasks/{id}，status 为 succeeded 时视频地址在 content.video_url。任务只保留 24 小时，请及时查询。', 'Poll GET /api/v3/contents/generations/tasks/{id} with the same key. When status is succeeded, the video is at content.video_url. Tasks are kept for 24 hours.')]
+      }
+    ]
+  },
+  {
+    id: 'audio',
+    title: L('语音与音乐', 'Audio and music'),
+    endpoints: [
+      {
+        id: 'audio-speech', studio: 'audio',
+        title: L('语音合成', 'Text to speech'),
+        desc: L('把文字读成语音，直接返回音频文件。', 'Read text aloud and return an audio file.'),
+        group: L('OpenAI 或组合分组，且分组里有启用了语音合成能力的账号。', 'OpenAI or composite groups that include an account with text-to-speech enabled.'),
+        spec: buildAudioRequest('speech', { model: 'eleven_multilingual_v2', prompt: '你好，欢迎来到小小科技。', options: audioOptions }), aliases: ['/audio/speech'],
+        params: [
+          MODEL,
+          P('input', 'string', '要朗读的文字。', 'The text to read aloud.', true),
+          P('voice', 'string', '音色编号（ElevenLabs voice ID），例如 21m00Tcm4TlvDq8ikWAM。', 'Voice ID from ElevenLabs, such as 21m00Tcm4TlvDq8ikWAM.', true),
+          P('response_format', 'string', '音频格式：mp3、wav 或 opus，默认 mp3。', 'Audio format: mp3, wav or opus. Defaults to mp3.'),
+          P('speed', 'number', '语速，1 为原速。', 'Speaking speed. 1 is normal.')
+        ],
+        response: '（返回 audio/mpeg 或所选格式的音频内容）',
+        notes: [
+          L('返回的是音频文件内容，不是 JSON，保存下来就是完整的音频。', 'The response is the audio file itself, not JSON. Save it as is.'),
+          L('按输入字符数计费。', 'Billed by the number of input characters.')
+        ]
+      },
+      {
+        id: 'audio-transcriptions', studio: 'audio',
+        title: L('语音转文字', 'Speech to text'),
+        desc: L('上传一段音频，识别成文字。', 'Upload audio and get the text back.'),
+        group: L('OpenAI 或组合分组，且分组里有启用了语音识别能力的账号。', 'OpenAI or composite groups that include an account with speech-to-text enabled.'),
+        spec: buildAudioRequest('transcription', { model: 'scribe_v2', prompt: '', options: audioOptions, asset: clip }), aliases: ['/audio/transcriptions'],
+        params: [
+          MODEL,
+          P('file', 'file', '音频文件，使用 multipart/form-data 上传，支持 mp3、wav、m4a、ogg 等格式。', 'The audio file, sent as multipart/form-data. MP3, WAV, M4A, OGG and more are accepted.', true),
+          P('language', 'string', '音频的语言代码，例如 zh、en；不填则自动识别。', 'Language code such as zh or en. Detected automatically when omitted.')
+        ],
+        response: json({ text: '你好，欢迎来到小小科技。', language_code: 'zh', audio_duration_secs: 2.5, words: [{ text: '你好', start: 0, end: 0.4 }] }),
+        notes: [L('按音频时长计费。返回的 text 是完整识别结果，words 是每个词的时间位置。', 'Billed by audio duration. text is the full transcript and words gives the timing of each word.')]
+      },
+      {
+        id: 'audio-music', studio: 'audio',
+        title: L('音乐生成', 'Generate music'),
+        desc: L('用一段描述生成一首音乐，直接返回音频文件。', 'Describe a track and get an audio file back.'),
+        group: L('OpenAI 或组合分组，且分组里有启用了音乐生成能力的账号。', 'OpenAI or composite groups that include an account with music generation enabled.'),
+        spec: buildAudioRequest('music', { model: 'music_v2', prompt: '轻快明亮的电子钢琴小曲', options: audioOptions }), aliases: ['/music'],
+        params: [
+          MODEL,
+          P('prompt', 'string', '对音乐的描述：风格、乐器、情绪、节奏等。', 'Describe the music: style, instruments, mood, tempo and so on.', true),
+          P('lyrics', 'string', '歌词，每行一句；不填则由模型根据描述创作。', 'Lyrics, one line each. Omit to let the model write them.'),
+          P('instrumental', 'boolean', '为 true 时只生成纯音乐，不唱人声。', 'When true, generate an instrumental track with no vocals.')
+        ],
+        response: '（返回 audio/mpeg 音频内容）',
+        notes: [
+          L('返回的是音频文件内容，一首通常一到三分钟。', 'The response is the audio file itself. A track usually runs one to three minutes.'),
+          L('按次计费，每次生成扣一次费用。', 'Billed per request.')
+        ]
       }
     ]
   },

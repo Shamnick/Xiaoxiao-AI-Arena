@@ -2018,7 +2018,10 @@ const openAIEndpointCapabilityOptions = computed<
   { value: 'chat_completions', label: openAITextEndpointCapabilityLabel.value },
   { value: 'embeddings', label: t('admin.accounts.openai.capabilityEmbeddings') },
   { value: 'seedance', label: 'Seedance (Ark)' },
-  { value: 'openai_video', label: t('admin.accounts.openai.capabilityVideo') }
+  { value: 'openai_video', label: t('admin.accounts.openai.capabilityVideo') },
+  { value: 'audio_speech', label: t('admin.accounts.openai.capabilityAudioSpeech') },
+  { value: 'audio_transcription', label: t('admin.accounts.openai.capabilityAudioTranscription') },
+  { value: 'music', label: t('admin.accounts.openai.capabilityMusic') }
 ])
 const openAITextGenerationCapabilityEnabled = computed(() =>
   openAIEndpointCapabilities.value.includes('chat_completions')
@@ -2028,7 +2031,7 @@ const openAIResponsesModeApplicable = computed(
 )
 
 const normalizeOpenAIEndpointCapabilities = (values: OpenAIEndpointCapability[]) => {
-  const allowed: OpenAIEndpointCapability[] = ['chat_completions', 'embeddings', 'seedance', 'openai_video']
+  const allowed: OpenAIEndpointCapability[] = ['chat_completions', 'embeddings', 'seedance', 'openai_video', 'audio_speech', 'audio_transcription', 'music']
   const selected = allowed.filter((value) => values.includes(value))
   return selected.length > 0 ? selected : ['chat_completions', 'embeddings'] as OpenAIEndpointCapability[]
 }
