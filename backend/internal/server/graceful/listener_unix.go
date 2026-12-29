@@ -90,7 +90,7 @@ func dupListenerFile(ln net.Listener) (*os.File, error) {
 		return nil, fmt.Errorf("dup listener fd: %w", dupErr)
 	}
 
-	f := os.NewFile(uintptr(dupFD), "sub2api-listener")
+	f := os.NewFile(uintptr(dupFD), "xiaoxiao-listener")
 	if f == nil {
 		_ = syscall.Close(dupFD)
 		return nil, fmt.Errorf("wrap listener fd %d failed", dupFD)

@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const pendingAccountModerationContextKey = "sub2api.content_moderation.pending_account"
+const pendingAccountModerationContextKey = "xiaoxiao.content_moderation.pending_account"
 
 type pendingAccountModeration struct {
 	mu             sync.Mutex

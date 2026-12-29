@@ -1,0 +1,7 @@
+interface:
+  display_name: "Xiaoxiao Admin"
+  short_description: "Manage Xiaoxiao admin accounts and settings"
+  default_prompt: "Use $xiaoxiao-admin to inspect and manage Xiaoxiao backend accounts safely."
+
+policy:
+  allow_implicit_invocation: true

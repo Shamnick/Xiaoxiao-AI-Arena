@@ -14,12 +14,13 @@ import (
 )
 
 const (
-	grokConversationIDHeader         = "X-Grok-Conv-Id"
-	claudeCodeSessionHeader          = "X-Claude-Code-Session-Id"
-	grokClientToolCacheOptInHeader   = "X-Sub2API-Grok-Client-Tool-Cache"
-	grokFreeCacheNativeToolsJSON     = `[{"type":"web_search"},{"type":"x_search"}]`
-	grokFreeCacheDisabledToolChoice  = "none"
-	grokClientToolCacheOptInExtraKey = "grok_client_tool_cache_enabled"
+	grokConversationIDHeader             = "X-Grok-Conv-Id"
+	claudeCodeSessionHeader              = "X-Claude-Code-Session-Id"
+	grokClientToolCacheOptInHeader       = "X-Xiaoxiao-Grok-Client-Tool-Cache"
+	legacyGrokClientToolCacheOptInHeader = "X-Sub2API-Grok-Client-Tool-Cache"
+	grokFreeCacheNativeToolsJSON         = `[{"type":"web_search"},{"type":"x_search"}]`
+	grokFreeCacheDisabledToolChoice      = "none"
+	grokClientToolCacheOptInExtraKey     = "grok_client_tool_cache_enabled"
 )
 
 // Claude Code metadata.user_id often ends with _session_<uuid>.
@@ -221,13 +222,14 @@ func applyGrokFreeMessagesFunctionToolCacheRoute(body, intentSourceBody []byte, 
 }
 
 // applyGrokFreeRequestToolCacheRoute also accepts a request-scoped opt-in. The
-// sub2api header is consumed locally because buildGrokResponsesRequest only
-// forwards the explicitly supported OpenAI-Beta header from downstream.
+// xiaoxiao header (and the legacy upstream alias) is consumed locally because
+// buildGrokResponsesRequest only forwards the explicitly supported OpenAI-Beta
+// header from downstream.
 func applyGrokFreeRequestToolCacheRoute(c *gin.Context, body, intentSourceBody []byte, account *Account, cacheIdentity string) ([]byte, error) {
 	allowPureClientTools, accountPolicyExplicit := grokClientToolCacheAccountPolicy(account)
 	requestOptOut := false
 	if c != nil {
-		switch strings.ToLower(strings.TrimSpace(c.GetHeader(grokClientToolCacheOptInHeader))) {
+		switch strings.ToLower(grokClientToolCacheOptInValue(c)) {
 		case "1", "true", "yes", "on", "prefer-cache":
 			allowPureClientTools = true
 		case "0", "false", "no", "off":
@@ -250,6 +252,18 @@ func applyGrokFreeRequestToolCacheRoute(c *gin.Context, body, intentSourceBody [
 // values: only a JSON boolean is accepted. A missing key defaults on solely for
 // accounts positively identified as Grok Free OAuth; paid, API-key, and unknown
 // accounts remain fail-closed.
+// grokClientToolCacheOptInValue accepts the current header and the legacy
+// upstream header name so existing clients keep working.
+func grokClientToolCacheOptInValue(c *gin.Context) string {
+	if c == nil {
+		return ""
+	}
+	if value := strings.TrimSpace(c.GetHeader(grokClientToolCacheOptInHeader)); value != "" {
+		return value
+	}
+	return strings.TrimSpace(c.GetHeader(legacyGrokClientToolCacheOptInHeader))
+}
+
 func grokClientToolCacheAccountPolicy(account *Account) (enabled, explicit bool) {
 	if !isKnownGrokFreeAccount(account) {
 		return false, false

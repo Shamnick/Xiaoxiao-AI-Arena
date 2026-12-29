@@ -61,7 +61,7 @@ docker compose -f docker-compose.local.yml up -d
 首次启动会从源码构建镜像。完成后打开 `http://localhost:8080`。没有设置管理员密码时，可在日志里查看自动生成的密码：
 
 ```bash
-docker compose -f docker-compose.local.yml logs sub2api | grep "Generated admin"
+docker compose -f docker-compose.local.yml logs xiaoxiao | grep "Generated admin"
 ```
 
 数据保存在 `deploy/` 下的 `data`、`postgres_data` 和 `redis_data` 目录。更多配置见 [部署文档](deploy/README.md) 和 [配置示例](deploy/config.example.yaml)。
@@ -108,7 +108,7 @@ cd backend && go test -tags unit ./...
 | `deploy` | Docker、systemd 和配置示例 |
 | `docs/upstream` | Sub2API 原版 README 存档 |
 
-代码中的 `SUB2API_*` 环境变量、`X-Sub2API-*` 响应头和服务名保留原样，用来兼容现有配置和客户端。
+命名已统一为 `xiaoxiao`（镜像、二进制、systemd 服务、Compose 服务与容器等）。环境变量优先读取 `XIAOXIAO_*` 并兼容旧的 `SUB2API_*`，插件协议字段（如 `requires.sub2api`、`sub2api.plugin.*`）、`/v1/sub2api/billing` 端点和 datamanagement socket 路径因兼容需要保留。
 
 ## 许可证与来源
 

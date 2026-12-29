@@ -681,7 +681,7 @@ func spawnWorkerProcess(
 		return nil, fmt.Errorf("create event pipe: %w", err)
 	}
 
-	//nolint:gosec // G204: targetBinPath is the canonical verified path of the sub2api service binary.
+	//nolint:gosec // G204: targetBinPath is the canonical verified path of the xiaoxiao service binary.
 	cmd := exec.Command(targetBinPath, args...)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -752,6 +752,15 @@ func spawnWorkerProcess(
 	return w, nil
 }
 
+// isLegacyVersionBanner recognizes version output from releases that predate
+// the graceful-check probe. Upstream-name banners remain accepted so rollback
+// to older binaries still classifies correctly.
+func isLegacyVersionBanner(output string) bool {
+	return strings.Contains(output, "Sub2API") ||
+		strings.Contains(output, "Xiaoxiao") ||
+		strings.Contains(output, "小小科技")
+}
+
 func probeBinaryProtocol(exePath string) (binaryProtocol, error) {
 	if err := sysutil.VerifyBinaryForCurrentPlatform(exePath); err != nil {
 		return protocolInvalid, err
@@ -776,7 +785,7 @@ func probeBinaryProtocol(exePath string) (binaryProtocol, error) {
 	verCmd := exec.CommandContext(ctxVer, exePath, "-version")
 	verCmd.Env = sysutil.CleanSupervisorEnv(os.Environ())
 	verOut, verErr := verCmd.CombinedOutput()
-	if verErr == nil && strings.Contains(string(verOut), "Sub2API") {
+	if verErr == nil && isLegacyVersionBanner(string(verOut)) {
 		return protocolLegacy, nil
 	}
 

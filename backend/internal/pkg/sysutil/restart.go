@@ -48,6 +48,6 @@ func RestartService() error {
 func RestartServiceAsync() {
 	if err := RestartService(); err != nil {
 		log.Printf("Service restart failed: %v", err)
-		log.Println("Please restart the service manually (e.g. sudo systemctl restart sub2api)")
+		log.Println("Please restart the service manually (e.g. sudo systemctl restart xiaoxiao)")
 	}
 }

@@ -3,62 +3,63 @@
 const fs = require("fs");
 const path = require("path");
 
-const BASE_URL = (process.env.SUB2API_BASE_URL || "").replace(/\/$/, "");
-const ADMIN_API_KEY = process.env.SUB2API_ADMIN_API_KEY || "";
-const ADMIN_JWT = process.env.SUB2API_JWT || "";
+// XIAOXIAO_* are preferred; the SUB2API_* names remain accepted for compatibility.
+const BASE_URL = (process.env.XIAOXIAO_BASE_URL || process.env.SUB2API_BASE_URL || "").replace(/\/$/, "");
+const ADMIN_API_KEY = process.env.XIAOXIAO_ADMIN_API_KEY || process.env.SUB2API_ADMIN_API_KEY || "";
+const ADMIN_JWT = process.env.XIAOXIAO_JWT || process.env.SUB2API_JWT || "";
 
 function usage() {
   console.log(`Usage:
-  sub2api-admin.js accounts list [--page-size 200] [--page N] [--search TEXT] [--platform openai] [--type oauth] [--status active] [--group NAME] [--privacy-mode MODE] [--sort-by name] [--sort-order asc]
-  sub2api-admin.js accounts export [--ids 1,2] [--file accounts.json] [--include-proxies false] [list filters...]
-  sub2api-admin.js accounts import-data --file accounts.json [--skip-default-group-bind]
-  sub2api-admin.js accounts create --json '{...}' | --file account.json
-  sub2api-admin.js accounts update <id> --json '{...}' | --file patch.json
-  sub2api-admin.js accounts get <id>
-  sub2api-admin.js accounts delete <id>
-  sub2api-admin.js accounts keep-only --name <account-name>
-  sub2api-admin.js accounts usage <id> [--source SOURCE] [--force]
-  sub2api-admin.js accounts stats <id> [--days 30]
-  sub2api-admin.js accounts today-stats <id>
-  sub2api-admin.js accounts batch-today-stats --ids 1,2
-  sub2api-admin.js accounts set-status <id> <active|paused|...>
-  sub2api-admin.js accounts set-schedulable <id> <true|false>
-  sub2api-admin.js accounts clear-error <id>
-  sub2api-admin.js accounts clear-rate-limit <id>
-  sub2api-admin.js accounts recover-state <id>
-  sub2api-admin.js accounts reset-quota <id>
-  sub2api-admin.js accounts refresh <id>
-  sub2api-admin.js accounts test <id>
-  sub2api-admin.js accounts models <id>
-  sub2api-admin.js accounts sync-models <id>
-  sub2api-admin.js accounts apply-oauth <id> --json '{...}' | --file credentials.json
-  sub2api-admin.js accounts batch-create --file accounts.json
-  sub2api-admin.js accounts batch-update-credentials --json '{...}' | --file payload.json
-  sub2api-admin.js accounts bulk-update --ids 1,2 --json '{...}' | --file patch.json
-  sub2api-admin.js accounts batch-refresh --ids 1,2
-  sub2api-admin.js accounts batch-clear-error --ids 1,2
-  sub2api-admin.js accounts temp-unschedulable <id>
-  sub2api-admin.js accounts reset-temp-unschedulable <id>
-  sub2api-admin.js accounts crs-preview --json '{...}' | --file payload.json
-  sub2api-admin.js accounts crs-sync --json '{...}' | --file payload.json
-  sub2api-admin.js accounts import-codex-session --json '{...}' | --file payload.json
-  sub2api-admin.js accounts antigravity-default-model-mapping
-  sub2api-admin.js accounts import-json --file <path> --template-name <name> [--skip-name <name>] [--dry-run]
-  sub2api-admin.js groups all
-  sub2api-admin.js proxies all
-  sub2api-admin.js redeem-codes list [--page-size 200] [--page N] [--type balance] [--status unused] [--search TEXT] [--sort-by id] [--sort-order desc]
-  sub2api-admin.js redeem-codes export [--file redeem-codes.csv] [list filters...]
-  sub2api-admin.js redeem-codes get <id>
-  sub2api-admin.js redeem-codes generate --json '{...}' | --file payload.json [--idempotency-key KEY]
-  sub2api-admin.js redeem-codes create-and-redeem --json '{...}' | --file payload.json [--idempotency-key KEY]
-  sub2api-admin.js redeem-codes batch-update --ids 1,2 --json '{...}' | --file fields.json
-  sub2api-admin.js redeem-codes delete <id>
-  sub2api-admin.js redeem-codes batch-delete --ids 1,2
-  sub2api-admin.js redeem-codes expire <id>
-  sub2api-admin.js redeem-codes stats
-  sub2api-admin.js error-rules list|get|create|update|delete|toggle ...
-  sub2api-admin.js tls-profiles list|get|create|update|delete ...
-  sub2api-admin.js api <GET|POST|PUT|DELETE> <admin-path> [--json '{...}' | --file payload.json]
+  xiaoxiao-admin.js accounts list [--page-size 200] [--page N] [--search TEXT] [--platform openai] [--type oauth] [--status active] [--group NAME] [--privacy-mode MODE] [--sort-by name] [--sort-order asc]
+  xiaoxiao-admin.js accounts export [--ids 1,2] [--file accounts.json] [--include-proxies false] [list filters...]
+  xiaoxiao-admin.js accounts import-data --file accounts.json [--skip-default-group-bind]
+  xiaoxiao-admin.js accounts create --json '{...}' | --file account.json
+  xiaoxiao-admin.js accounts update <id> --json '{...}' | --file patch.json
+  xiaoxiao-admin.js accounts get <id>
+  xiaoxiao-admin.js accounts delete <id>
+  xiaoxiao-admin.js accounts keep-only --name <account-name>
+  xiaoxiao-admin.js accounts usage <id> [--source SOURCE] [--force]
+  xiaoxiao-admin.js accounts stats <id> [--days 30]
+  xiaoxiao-admin.js accounts today-stats <id>
+  xiaoxiao-admin.js accounts batch-today-stats --ids 1,2
+  xiaoxiao-admin.js accounts set-status <id> <active|paused|...>
+  xiaoxiao-admin.js accounts set-schedulable <id> <true|false>
+  xiaoxiao-admin.js accounts clear-error <id>
+  xiaoxiao-admin.js accounts clear-rate-limit <id>
+  xiaoxiao-admin.js accounts recover-state <id>
+  xiaoxiao-admin.js accounts reset-quota <id>
+  xiaoxiao-admin.js accounts refresh <id>
+  xiaoxiao-admin.js accounts test <id>
+  xiaoxiao-admin.js accounts models <id>
+  xiaoxiao-admin.js accounts sync-models <id>
+  xiaoxiao-admin.js accounts apply-oauth <id> --json '{...}' | --file credentials.json
+  xiaoxiao-admin.js accounts batch-create --file accounts.json
+  xiaoxiao-admin.js accounts batch-update-credentials --json '{...}' | --file payload.json
+  xiaoxiao-admin.js accounts bulk-update --ids 1,2 --json '{...}' | --file patch.json
+  xiaoxiao-admin.js accounts batch-refresh --ids 1,2
+  xiaoxiao-admin.js accounts batch-clear-error --ids 1,2
+  xiaoxiao-admin.js accounts temp-unschedulable <id>
+  xiaoxiao-admin.js accounts reset-temp-unschedulable <id>
+  xiaoxiao-admin.js accounts crs-preview --json '{...}' | --file payload.json
+  xiaoxiao-admin.js accounts crs-sync --json '{...}' | --file payload.json
+  xiaoxiao-admin.js accounts import-codex-session --json '{...}' | --file payload.json
+  xiaoxiao-admin.js accounts antigravity-default-model-mapping
+  xiaoxiao-admin.js accounts import-json --file <path> --template-name <name> [--skip-name <name>] [--dry-run]
+  xiaoxiao-admin.js groups all
+  xiaoxiao-admin.js proxies all
+  xiaoxiao-admin.js redeem-codes list [--page-size 200] [--page N] [--type balance] [--status unused] [--search TEXT] [--sort-by id] [--sort-order desc]
+  xiaoxiao-admin.js redeem-codes export [--file redeem-codes.csv] [list filters...]
+  xiaoxiao-admin.js redeem-codes get <id>
+  xiaoxiao-admin.js redeem-codes generate --json '{...}' | --file payload.json [--idempotency-key KEY]
+  xiaoxiao-admin.js redeem-codes create-and-redeem --json '{...}' | --file payload.json [--idempotency-key KEY]
+  xiaoxiao-admin.js redeem-codes batch-update --ids 1,2 --json '{...}' | --file fields.json
+  xiaoxiao-admin.js redeem-codes delete <id>
+  xiaoxiao-admin.js redeem-codes batch-delete --ids 1,2
+  xiaoxiao-admin.js redeem-codes expire <id>
+  xiaoxiao-admin.js redeem-codes stats
+  xiaoxiao-admin.js error-rules list|get|create|update|delete|toggle ...
+  xiaoxiao-admin.js tls-profiles list|get|create|update|delete ...
+  xiaoxiao-admin.js api <GET|POST|PUT|DELETE> <admin-path> [--json '{...}' | --file payload.json]
 `);
 }
 
@@ -90,10 +91,10 @@ function parseArgs(argv) {
 }
 
 function authHeaders() {
-  if (!BASE_URL) throw new Error("Missing SUB2API_BASE_URL");
+  if (!BASE_URL) throw new Error("Missing XIAOXIAO_BASE_URL (or SUB2API_BASE_URL)");
   if (ADMIN_API_KEY) return { "x-api-key": ADMIN_API_KEY };
   if (ADMIN_JWT) return { Authorization: `Bearer ${ADMIN_JWT}` };
-  throw new Error("Missing SUB2API_ADMIN_API_KEY or SUB2API_JWT");
+  throw new Error("Missing XIAOXIAO_ADMIN_API_KEY / XIAOXIAO_JWT (or legacy SUB2API_* names)");
 }
 
 async function apiRequest(method, pathname, body, extraHeaders = {}) {

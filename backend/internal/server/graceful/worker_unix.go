@@ -36,7 +36,7 @@ func newSupervisedWorkerRuntime() (*Runtime, error) {
 	syscall.CloseOnExec(inheritedCtrlReadFD)
 	syscall.CloseOnExec(inheritedEvtWriteFD)
 
-	rawLnFile := os.NewFile(uintptr(inheritedListenerFD), "sub2api-inherited-listener")
+	rawLnFile := os.NewFile(uintptr(inheritedListenerFD), "xiaoxiao-inherited-listener")
 	if rawLnFile == nil {
 		return nil, fmt.Errorf("inherited listener fd %d is invalid", inheritedListenerFD)
 	}
@@ -47,8 +47,8 @@ func newSupervisedWorkerRuntime() (*Runtime, error) {
 	}
 	mLn := newManagedListener(rawLn)
 
-	ctrlRead := os.NewFile(uintptr(inheritedCtrlReadFD), "sub2api-ctrl-read")
-	evtWrite := os.NewFile(uintptr(inheritedEvtWriteFD), "sub2api-evt-write")
+	ctrlRead := os.NewFile(uintptr(inheritedCtrlReadFD), "xiaoxiao-ctrl-read")
+	evtWrite := os.NewFile(uintptr(inheritedEvtWriteFD), "xiaoxiao-evt-write")
 	if ctrlRead == nil || evtWrite == nil {
 		_ = mLn.Close()
 		return nil, fmt.Errorf("inherited control pipes are invalid")

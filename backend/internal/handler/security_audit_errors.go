@@ -258,7 +258,7 @@ func googleSecurityAuditError(c *gin.Context, decision *securityaudit.Decision) 
 		"details": []gin.H{{
 			"@type":    "type.googleapis.com/google.rpc.ErrorInfo",
 			"reason":   code,
-			"domain":   "sub2api.securityaudit",
+			"domain":   "xiaoxiao.securityaudit",
 			"metadata": gin.H{"request_id": requestID},
 		}},
 	}})

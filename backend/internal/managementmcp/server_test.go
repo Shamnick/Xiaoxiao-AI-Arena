@@ -95,7 +95,7 @@ func TestMCPInitializeAndPermissionFilteredDiscovery(t *testing.T) {
 		"protocolVersion": "2025-06-18", "capabilities": map[string]any{}, "clientInfo": map[string]any{"name": "test", "version": "1"},
 	})
 	require.Equal(t, 200, status)
-	require.Equal(t, "sub2api-management", rpcObject(t, rpcObject(t, initialized["result"])["serverInfo"])["name"])
+	require.Equal(t, "xiaoxiao-management", rpcObject(t, rpcObject(t, initialized["result"])["serverInfo"])["name"])
 	for _, tc := range []struct {
 		token              string
 		hasAdmin, hasWrite bool

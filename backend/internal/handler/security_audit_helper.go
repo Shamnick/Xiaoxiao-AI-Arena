@@ -12,9 +12,9 @@ import (
 	"go.uber.org/zap"
 )
 
-const securityAuditCompletedContextKey = "sub2api.security_audit.completed"
-const securityAuditWSTurnContextKey = "sub2api.security_audit.ws_turn"
-const securityAuditWSDedupeContextKey = "sub2api.security_audit.ws_dedupe"
+const securityAuditCompletedContextKey = "xiaoxiao.security_audit.completed"
+const securityAuditWSTurnContextKey = "xiaoxiao.security_audit.ws_turn"
+const securityAuditWSDedupeContextKey = "xiaoxiao.security_audit.ws_dedupe"
 
 type securityAuditWSDedupeEntry struct {
 	stage    string
