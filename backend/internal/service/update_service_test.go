@@ -249,8 +249,8 @@ func TestUpdateServiceExtractBinarySupportsTarGzAndZip(t *testing.T) {
 	dir := t.TempDir()
 
 	t.Run("tar.gz extraction", func(t *testing.T) {
-		archivePath := filepath.Join(dir, "sub2api_linux_amd64.tar.gz")
-		require.NoError(t, os.WriteFile(archivePath, buildTarGzWithBinary(t, "sub2api", []byte("tar-binary")), 0o600))
+		archivePath := filepath.Join(dir, "xiaoxiao_linux_amd64.tar.gz")
+		require.NoError(t, os.WriteFile(archivePath, buildTarGzWithBinary(t, "xiaoxiao", []byte("tar-binary")), 0o600))
 		dest := filepath.Join(dir, "out-tar")
 		require.NoError(t, svc.extractBinary(archivePath, dest))
 		got, err := os.ReadFile(dest)
@@ -259,8 +259,8 @@ func TestUpdateServiceExtractBinarySupportsTarGzAndZip(t *testing.T) {
 	})
 
 	t.Run("windows zip extraction", func(t *testing.T) {
-		archivePath := filepath.Join(dir, "sub2api_windows_amd64.zip")
-		require.NoError(t, os.WriteFile(archivePath, buildZipWithBinary(t, "sub2api.exe", []byte("zip-binary")), 0o600))
+		archivePath := filepath.Join(dir, "xiaoxiao_windows_amd64.zip")
+		require.NoError(t, os.WriteFile(archivePath, buildZipWithBinary(t, "xiaoxiao.exe", []byte("zip-binary")), 0o600))
 		dest := filepath.Join(dir, "out-zip.exe")
 		require.NoError(t, svc.extractBinary(archivePath, dest))
 		got, err := os.ReadFile(dest)
@@ -270,7 +270,7 @@ func TestUpdateServiceExtractBinarySupportsTarGzAndZip(t *testing.T) {
 
 	t.Run("zip path traversal rejected", func(t *testing.T) {
 		archivePath := filepath.Join(dir, "evil.zip")
-		require.NoError(t, os.WriteFile(archivePath, buildZipWithBinary(t, "../sub2api", []byte("evil")), 0o600))
+		require.NoError(t, os.WriteFile(archivePath, buildZipWithBinary(t, "../xiaoxiao", []byte("evil")), 0o600))
 		dest := filepath.Join(dir, "out-evil")
 		require.ErrorContains(t, svc.extractBinary(archivePath, dest), "path traversal")
 	})
@@ -278,13 +278,13 @@ func TestUpdateServiceExtractBinarySupportsTarGzAndZip(t *testing.T) {
 
 func TestUpdateServicePerformUpdateRejectsUnverifiedBinaryAndPreservesCurrent(t *testing.T) {
 	dir := t.TempDir()
-	exePath := filepath.Join(dir, "sub2api")
+	exePath := filepath.Join(dir, "xiaoxiao")
 	originalBytes := []byte("original-valid-binary")
 	require.NoError(t, os.WriteFile(exePath, originalBytes, 0o755))
 
-	archiveName := fmt.Sprintf("sub2api_0.2.0_%s_%s.tar.gz", runtime.GOOS, runtime.GOARCH)
+	archiveName := fmt.Sprintf("xiaoxiao_0.2.0_%s_%s.tar.gz", runtime.GOOS, runtime.GOARCH)
 	badPayload := []byte("corrupted-or-wrong-arch-payload-that-is-not-a-valid-executable-at-all")
-	archiveBytes := buildTarGzWithBinary(t, "sub2api", badPayload)
+	archiveBytes := buildTarGzWithBinary(t, "xiaoxiao", badPayload)
 
 	gh := &downloadableGitHubClientStub{
 		archiveBytes: archiveBytes,
@@ -321,11 +321,11 @@ func TestUpdateServicePerformUpdateAndImmediateRollbackUsesCanonicalExePath(t *t
 	require.NoError(t, err)
 
 	dir := t.TempDir()
-	exePath := filepath.Join(dir, "sub2api")
+	exePath := filepath.Join(dir, "xiaoxiao")
 	require.NoError(t, os.WriteFile(exePath, validExeBytes, 0o755))
 
-	archiveName := fmt.Sprintf("sub2api_0.2.0_%s_%s.zip", runtime.GOOS, runtime.GOARCH)
-	archiveBytes := buildZipWithBinary(t, "sub2api", validExeBytes)
+	archiveName := fmt.Sprintf("xiaoxiao_0.2.0_%s_%s.zip", runtime.GOOS, runtime.GOARCH)
+	archiveBytes := buildZipWithBinary(t, "xiaoxiao", validExeBytes)
 
 	gh := &downloadableGitHubClientStub{
 		archiveBytes: archiveBytes,

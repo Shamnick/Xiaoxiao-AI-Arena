@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================================
-# Sub2API Docker Deployment Preparation Script
+# Xiaoxiao Docker Deployment Preparation Script
 # =============================================================================
-# This script prepares deployment files for Sub2API:
+# This script prepares deployment files for Xiaoxiao:
 #   - Downloads docker-compose.local.yml and .env.example
 #   - Generates secure secrets (JWT_SECRET, TOTP_ENCRYPTION_KEY, POSTGRES_PASSWORD)
 #   - Generates a random admin login email (ADMIN_EMAIL)
@@ -53,7 +53,7 @@ generate_admin_email() {
     local suffix
     suffix=$(openssl rand -hex 6) || return 1
     [ -n "$suffix" ] || return 1
-    echo "admin-${suffix}@sub2api.local"
+    echo "admin-${suffix}@xiaoxiao.local"
 }
 
 # Check if command exists
@@ -65,7 +65,7 @@ command_exists() {
 main() {
     echo ""
     echo "=========================================="
-    echo "  Sub2API Deployment Preparation"
+    echo "  Xiaoxiao Deployment Preparation"
     echo "=========================================="
     echo ""
 
@@ -145,8 +145,8 @@ main() {
     # image published by your repository's release workflow.
     {
         echo ""
-        echo "SUB2API_IMAGE=ghcr.io/$(echo "${GITHUB_REPO%%/*}" | tr '[:upper:]' '[:lower:]')/sub2api:latest"
-        echo "SUB2API_PULL_POLICY=missing"
+        echo "XIAOXIAO_IMAGE=ghcr.io/$(echo "${GITHUB_REPO%%/*}" | tr '[:upper:]' '[:lower:]')/xiaoxiao:latest"
+        echo "XIAOXIAO_PULL_POLICY=missing"
     } >> .env
 
     # Create data directories
@@ -186,7 +186,7 @@ main() {
     echo "     docker-compose up -d"
     echo ""
     echo "  3. View logs:"
-    echo "     docker-compose logs -f sub2api"
+    echo "     docker-compose logs -f xiaoxiao"
     echo ""
     echo "  4. Access Web UI:"
     echo "     http://localhost:8080"

@@ -19,7 +19,7 @@ import (
 func TestOpenAIImagesResponsesDriverAndImageModels(t *testing.T) {
 	for _, override := range []string{"", "  ", " gpt-5.6-sol "} {
 		t.Run(fmt.Sprintf("override=%q", override), func(t *testing.T) {
-			t.Setenv("SUB2API_IMAGES_MAIN_MODEL", override)
+			t.Setenv("XIAOXIAO_IMAGES_MAIN_MODEL", override)
 			driver := strings.TrimSpace(override)
 			if driver == "" {
 				driver = "gpt-5.6-luna"
@@ -59,7 +59,7 @@ func TestOpenAIImagesResponsesDriverAndImageModels(t *testing.T) {
 
 func TestOpenAIImagesRejectedDriverDoesNotCoolImageModel(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	t.Setenv("SUB2API_IMAGES_MAIN_MODEL", "gpt-5.4-mini")
+	t.Setenv("XIAOXIAO_IMAGES_MAIN_MODEL", "gpt-5.4-mini")
 	for _, rejected := range []string{"gpt-5.4-mini", "gpt-image-2.5-flare"} {
 		t.Run(rejected, func(t *testing.T) {
 			repo := &modelNotFoundAccountRepoStub{}
@@ -121,4 +121,13 @@ func TestGPTImage25UsagePreservesImageInputTokens(t *testing.T) {
 	require.Equal(t, 1550, usage.InputTokens)
 	require.Equal(t, 1521, usage.ImageInputTokens)
 	require.Equal(t, 515, usage.ImageOutputTokens)
+}
+
+func TestOpenAIImagesResponsesMainModelValueSupportsLegacyEnv(t *testing.T) {
+	t.Setenv("XIAOXIAO_IMAGES_MAIN_MODEL", "")
+	t.Setenv("SUB2API_IMAGES_MAIN_MODEL", "gpt-5.4-mini")
+	require.Equal(t, "gpt-5.4-mini", openAIImagesResponsesMainModelValue())
+
+	t.Setenv("XIAOXIAO_IMAGES_MAIN_MODEL", "gpt-5.6-sol")
+	require.Equal(t, "gpt-5.6-sol", openAIImagesResponsesMainModelValue())
 }

@@ -1,28 +1,28 @@
 [Unit]
-Description=Sub2API - AI API Gateway Platform
+Description=Xiaoxiao - AI API Gateway Platform
 Documentation=https://github.com/Shamnick/Xiaoxiao-AI-Arena
 After=network.target postgresql.service redis.service
 Wants=postgresql.service redis.service
 
 [Service]
 Type=simple
-User=sub2api
-Group=sub2api
-WorkingDirectory=/opt/sub2api
-ExecStart=/opt/sub2api/sub2api
+User=xiaoxiao
+Group=xiaoxiao
+WorkingDirectory=/opt/xiaoxiao
+ExecStart=/opt/xiaoxiao/xiaoxiao
 ExecReload=/bin/kill -USR2 $MAINPID
 Restart=always
 RestartSec=5
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=sub2api
+SyslogIdentifier=xiaoxiao
 
 # Security hardening
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
-ReadWritePaths=/opt/sub2api
+ReadWritePaths=/opt/xiaoxiao
 
 # Environment - Server configuration
 # Modify these values to change listen address and port

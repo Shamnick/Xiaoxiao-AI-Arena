@@ -48,8 +48,10 @@ const (
 // of the image_generation tool model. An environment override lets operators
 // recover from upstream model retirement without rebuilding the gateway.
 func openAIImagesResponsesMainModelValue() string {
-	if model := strings.TrimSpace(os.Getenv("SUB2API_IMAGES_MAIN_MODEL")); model != "" {
-		return model
+	for _, key := range []string{"XIAOXIAO_IMAGES_MAIN_MODEL", "SUB2API_IMAGES_MAIN_MODEL"} {
+		if model := strings.TrimSpace(os.Getenv(key)); model != "" {
+			return model
+		}
 	}
 	return openAIImagesResponsesMainModel
 }

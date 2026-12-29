@@ -1,16 +1,16 @@
-# Sub2API Docker Image
+# Xiaoxiao Docker Image
 
-Sub2API is an AI API Gateway Platform for distributing and managing AI product subscription API quotas.
+Xiaoxiao is an AI API Gateway Platform for distributing and managing AI product subscription API quotas.
 
 ## Quick Start
 
 ```bash
 docker run -d \
-  --name sub2api \
+  --name xiaoxiao \
   -p 8080:8080 \
-  -e DATABASE_URL="postgres://user:pass@host:5432/sub2api" \
+  -e DATABASE_URL="postgres://user:pass@host:5432/xiaoxiao" \
   -e REDIS_URL="redis://host:6379" \
-  xiaoxiao-sub2api:local
+  xiaoxiao-xiaoxiao:local
 ```
 
 ## Docker Compose
@@ -19,12 +19,12 @@ docker run -d \
 version: '3.8'
 
 services:
-  sub2api:
-    image: xiaoxiao-sub2api:local
+  xiaoxiao:
+    image: xiaoxiao-xiaoxiao:local
     ports:
       - "8080:8080"
     environment:
-      - DATABASE_URL=postgres://postgres:postgres@db:5432/sub2api?sslmode=disable
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/xiaoxiao?sslmode=disable
       - REDIS_URL=redis://redis:6379
     depends_on:
       - db
@@ -35,7 +35,7 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=sub2api
+      - POSTGRES_DB=xiaoxiao
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -51,7 +51,7 @@ volumes:
 
 ## Startup and Database Recovery
 
-Sub2API runs database migrations while starting. PostgreSQL may still be
+Xiaoxiao runs database migrations while starting. PostgreSQL may still be
 recovering briefly after a host or Docker daemon restart. The application
 retries transient PostgreSQL startup and connection errors with bounded
 exponential backoff, then continues startup when the database is ready.
@@ -87,4 +87,4 @@ Docker restores existing containers after a host restart.
 ## Links
 
 - [Project README](../README.md)
-- [Upstream project (Sub2API)](https://github.com/Wei-Shaw/sub2api)
+- [Upstream project (Xiaoxiao)](https://github.com/Wei-Shaw/xiaoxiao)

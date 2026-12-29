@@ -254,7 +254,7 @@ func (s *UpdateService) applyReleaseAssets(ctx context.Context, releaseAssets []
 
 	// Create temp directory in the SAME directory as executable
 	// This ensures os.Rename is atomic (same filesystem)
-	tempDir, err := os.MkdirTemp(exeDir, ".sub2api-update-*")
+	tempDir, err := os.MkdirTemp(exeDir, ".xiaoxiao-update-*")
 	if err != nil {
 		return fmt.Errorf("failed to create temp dir: %w", err)
 	}
@@ -274,9 +274,9 @@ func (s *UpdateService) applyReleaseAssets(ctx context.Context, releaseAssets []
 	}
 
 	// Extract binary from archive (preserve .exe extension on Windows so preflight CreateProcess succeeds)
-	extractedName := "sub2api"
+	extractedName := "xiaoxiao"
 	if runtime.GOOS == "windows" {
-		extractedName = "sub2api.exe"
+		extractedName = "xiaoxiao.exe"
 	}
 	newBinaryPath := filepath.Join(tempDir, extractedName)
 	if err := s.extractBinary(archivePath, newBinaryPath); err != nil {
@@ -639,7 +639,7 @@ func (s *UpdateService) extractBinary(archivePath, destPath string) error {
 			}
 
 			// Only extract the specific binary we need
-			if baseName == "sub2api" || baseName == "sub2api.exe" {
+			if isUpdatableBinaryName(baseName) {
 				// Additional security: limit file size (max 500MB)
 				const maxBinarySize = 500 * 1024 * 1024
 				if hdr.Size > maxBinarySize {
@@ -681,6 +681,17 @@ func (s *UpdateService) extractBinary(archivePath, destPath string) error {
 	return out.Close()
 }
 
+// isUpdatableBinaryName accepts the current release binary name and the legacy
+// upstream name so updates remain possible from older releases.
+func isUpdatableBinaryName(baseName string) bool {
+	switch baseName {
+	case "xiaoxiao", "xiaoxiao.exe", "sub2api", "sub2api.exe":
+		return true
+	default:
+		return false
+	}
+}
+
 func extractBinaryFromZip(archivePath, destPath string) error {
 	zr, err := zip.OpenReader(archivePath)
 	if err != nil {
@@ -698,7 +709,7 @@ func extractBinaryFromZip(archivePath, destPath string) error {
 			continue
 		}
 		baseName := filepath.Base(cleanName)
-		if baseName != "sub2api" && baseName != "sub2api.exe" {
+		if !isUpdatableBinaryName(baseName) {
 			continue
 		}
 		if entry.UncompressedSize64 > uint64(maxBinarySize) {
