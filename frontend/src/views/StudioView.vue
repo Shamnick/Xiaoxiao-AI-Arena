@@ -45,6 +45,17 @@
             </summary>
             <StudioParams v-model:text="textOptions" class="mt-4" />
           </details>
+          <StudioLibrary
+            v-if="mode !== 'text'"
+            :mode="libraryMode"
+            :templates="templates"
+            :jobs="mediaJobs"
+            @apply="applyTemplate"
+            @save="saveCurrentTemplate"
+            @remove-template="removeTemplate"
+            @reuse="applyWork"
+            @remove-job="removeJobById"
+          />
         </aside>
 
         <TextStudio v-if="mode === 'text'" :user-id="userId" :api-key="apiKey" :model="model" :protocol="textProtocol" :options="textOptions" :blocker="blocker" />
@@ -97,12 +108,15 @@ import MediaStudio from '@/components/studio/MediaStudio.vue'
 import StudioParams from '@/components/studio/StudioParams.vue'
 import StudioSetup from '@/components/studio/StudioSetup.vue'
 import TextStudio from '@/components/studio/TextStudio.vue'
+import StudioLibrary from '@/components/studio/StudioLibrary.vue'
 import { useAuthStore } from '@/stores'
 import { createAsset, readDataUrl } from '@/studio/assets'
 import { defaultAudioOptions, defaultProtocol, IMAGE_CHOICES, imageFamily, MAX_IMAGE_REFERENCES, modelMode, protocolsFor, videoIntents } from '@/studio/capabilities'
-import { restoreJobs } from '@/studio/mediaJobs'
+import { mediaJobs, removeJob as removeMediaJob, restoreJobs } from '@/studio/mediaJobs'
 import type { AudioOptions, AudioProtocol, ImageOptions, ImageProtocol, StudioAsset, StudioMode, StudioOutput, StudioProtocol, TextOptions, TextProtocol, VideoOptions, VideoProtocol } from '@/studio/types'
 import { useStudioKeys } from '@/studio/useStudioKeys'
+import { deleteTemplate, loadTemplates, saveTemplate, type StudioTemplate, type TemplateMode } from '@/studio/library'
+import { markOnboardingTask } from '@/utils/onboardingTasks'
 import { fitVideoAssets, fitVideoOptions, videoProfile } from '@/studio/videoProfiles'
 
 const MODES = [
@@ -140,6 +154,9 @@ watch(userId, () => { void loadWork() }, { immediate: true })
 // ---- 每种用途各记一个模型；格式随模型自动选择，也可以手动换
 const picked = reactive<Record<StudioMode, string>>({ text: '', image: '', video: '', audio: '' })
 if (typeof route.query.model === 'string') picked[mode.value] = route.query.model
+watch(() => route.query.model, (value) => {
+  if (typeof value === 'string' && value.trim()) picked[mode.value] = value
+})
 const modeModels = computed(() => models.value.filter((name) => modelMode(name) === mode.value))
 const model = computed({ get: () => picked[mode.value], set: (value) => { picked[mode.value] = value ?? '' } })
 watch([modeModels, mode], ([list]) => {
@@ -188,6 +205,53 @@ watch([profile, () => videoOptions.value.intent], ([current, intent]) => {
   // 切到“文字生成”时先留着素材，换回来还能用
   if (current && intent !== 'text') assets.video = fitVideoAssets(assets.video, current.intents[intent])
 }, { flush: 'sync' })
+
+// ---- 灵感模板与作品库
+const templates = ref<StudioTemplate[]>(loadTemplates())
+const libraryMode = computed<TemplateMode>(() => (mode.value === 'text' ? 'image' : mode.value))
+
+watch(mediaJobs, (jobs) => {
+  if (jobs.some((job) => job.status === 'done')) markOnboardingTask('studio_created')
+}, { immediate: true })
+
+function applyTemplate(template: StudioTemplate) {
+  mode.value = template.mode
+  if (template.model) picked[template.mode] = template.model
+  if (template.imageOptions) imageOptions.value = { ...imageOptions.value, ...template.imageOptions }
+  if (template.videoOptions) videoOptions.value = { ...videoOptions.value, ...template.videoOptions }
+  if (template.audioOptions) audioOptions.value = { ...audioOptions.value, ...template.audioOptions }
+  if (template.mode === 'image' || template.mode === 'video') prompts[template.mode] = template.prompt
+  else prompts.audio = template.prompt
+}
+
+function saveCurrentTemplate(name: string) {
+  if (mode.value === 'text') return
+  saveTemplate({
+    mode: mode.value,
+    name,
+    prompt: prompts[mode.value],
+    model: model.value || undefined,
+    imageOptions: { ...imageOptions.value },
+    videoOptions: { ...videoOptions.value },
+    audioOptions: { ...audioOptions.value }
+  })
+  templates.value = loadTemplates()
+}
+
+function removeTemplate(id: string) {
+  templates.value = deleteTemplate(id)
+}
+
+function applyWork(payload: { prompt: string; model: string }) {
+  if (mode.value === 'text') return
+  prompts[mode.value] = payload.prompt
+  if (payload.model) picked[mode.value] = payload.model
+}
+
+function removeJobById(id: string) {
+  const job = mediaJobs.value.find((item) => item.id === id)
+  if (job) removeMediaJob(job)
+}
 
 /** 把生成结果接着用：当参考图、做成视频、编辑或延长视频 */
 async function reuse(output: StudioOutput, target: ReuseTarget) {

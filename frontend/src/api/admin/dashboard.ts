@@ -25,6 +25,49 @@ export async function getStats(): Promise<DashboardStats> {
   return data
 }
 
+export interface AttentionSubscriptionItem {
+  id: number
+  user_id: number
+  username?: string
+  email?: string
+  group_id: number
+  group_name?: string
+  expires_at: string
+  days_remaining: number
+  status?: string
+}
+
+export interface AdminDashboardAttention {
+  generated_at: string
+  accounts: {
+    total: number
+    normal: number
+    error: number
+    ratelimit: number
+    overload: number
+  }
+  users: {
+    today_new: number
+    active_users: number
+  }
+  subscriptions: {
+    expiring_within_days: number
+    expiring_count: number
+    expiring: AttentionSubscriptionItem[]
+  }
+  alerts_total: number
+}
+
+/**
+ * 全站运营巡检：异常账号、即将到期订阅等聚合
+ */
+export async function getAttention(days = 7): Promise<AdminDashboardAttention> {
+  const { data } = await apiClient.get<AdminDashboardAttention>('/admin/dashboard/attention', {
+    params: { days }
+  })
+  return data
+}
+
 /**
  * Get real-time metrics
  * @returns Real-time system metrics
@@ -334,6 +377,7 @@ export async function getBatchApiKeysUsage(
 
 export const dashboardAPI = {
   getStats,
+  getAttention,
   getRealtimeMetrics,
   getUsageTrend,
   getModelStats,

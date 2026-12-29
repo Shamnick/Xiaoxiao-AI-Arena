@@ -94,6 +94,23 @@
         </details>
       </section>
 
+      <section class="space-y-5">
+        <h2 class="text-2xl font-black sm:text-3xl">{{ t('features.changelog.title') }}</h2>
+        <ol class="relative space-y-6 border-l border-gray-200 pl-6 dark:border-primary-400/20">
+          <li v-for="entry in changelog" :key="entry.version" class="relative">
+            <span class="absolute -left-[1.9rem] top-1.5 h-2.5 w-2.5 rounded-full bg-primary-400 ring-4 ring-gray-50 dark:ring-dark-950" aria-hidden="true"></span>
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span class="font-mono text-sm font-semibold text-primary-700 dark:text-primary-300">{{ entry.version }}</span>
+              <span class="text-xs text-gray-500 dark:text-dark-300">{{ entry.date }}</span>
+              <h3 class="text-base font-bold">{{ entry.title }}</h3>
+            </div>
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-dark-200">
+              <li v-for="item in entry.items" :key="item">{{ item }}</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
       <p class="border-t border-gray-200 pt-6 text-sm text-gray-500 dark:border-primary-400/20 dark:text-dark-300">
         {{ t('about.copyright', { year, name: siteName, license: LICENSE_NAME }) }}
       </p>
@@ -120,8 +137,21 @@ import { useAppStore } from '@/stores'
 import { localizeSiteName } from '@/utils/brand'
 import licenseText from '../../../LICENSE?raw'
 
-const { t } = useI18n()
+const { t, tm, rt } = useI18n()
 const appStore = useAppStore()
 const siteName = computed(() => localizeSiteName(appStore.cachedPublicSettings?.site_name || appStore.siteName, t))
 const year = new Date().getFullYear()
+const changelog = computed(() => {
+  const raw = tm('features.changelog.entries') as unknown
+  if (!Array.isArray(raw)) return [] as Array<{ version: string; date: string; title: string; items: string[] }>
+  return raw.map((entry) => {
+    const item = entry as { version?: unknown; date?: unknown; title?: unknown; items?: unknown }
+    return {
+      version: rt(item.version as string),
+      date: rt(item.date as string),
+      title: rt(item.title as string),
+      items: Array.isArray(item.items) ? item.items.map((value) => rt(value as string)) : []
+    }
+  })
+})
 </script>

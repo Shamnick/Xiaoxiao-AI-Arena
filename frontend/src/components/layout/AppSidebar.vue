@@ -31,6 +31,24 @@
 
     <!-- Navigation -->
     <nav ref="sidebarNavRef" class="sidebar-nav scrollbar-hide">
+      <!-- 最近使用快捷区 -->
+      <div v-if="!sidebarCollapsed && recentNavItems.length" class="sidebar-section">
+        <div class="sidebar-section-title" aria-hidden="false">
+          <span class="sidebar-section-title-text">{{ t('features.recent.title') }}</span>
+        </div>
+        <router-link
+          v-for="item in recentNavItems"
+          :key="item.path"
+          :to="item.path"
+          class="sidebar-link mb-1"
+          :title="item.label"
+          @click="handleMenuItemClick(item.path)"
+        >
+          <Icon name="clock" size="sm" class="flex-shrink-0" />
+          <span class="sidebar-label">{{ item.label }}</span>
+        </router-link>
+      </div>
+
       <!-- Admin View: Admin menu first, then personal menu -->
       <template v-if="isAdmin">
         <!-- Admin Section -->
@@ -192,6 +210,7 @@ import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, makeSidebarFlag } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
+import { recentRoutes } from '@/composables/useRecentRoutes'
 
 interface NavItem {
   path: string
@@ -875,6 +894,31 @@ const adminNavItems = computed((): NavItem[] => {
 
 const userNavGroups = computed(() => groupNavItems(userNavItems.value))
 const adminNavGroups = computed(() => groupNavItems(adminNavItems.value))
+
+// 最近访问过的页面：只在当前角色可见的导航项里查找，避免暴露无权页面
+const visibleNavByPath = computed(() => {
+  const map = new Map<string, NavItem>()
+  const collect = (items: NavItem[]) => {
+    for (const item of items) {
+      if (item.children?.length) collect(item.children)
+      else map.set(item.path, item)
+    }
+  }
+  if (isAdmin.value) {
+    collect(adminNavItems.value)
+    collect(personalNavItems.value)
+  } else {
+    collect(userNavItems.value)
+  }
+  return map
+})
+
+const recentNavItems = computed(() =>
+  recentRoutes.value
+    .map((path) => visibleNavByPath.value.get(path))
+    .filter((item): item is NavItem => Boolean(item))
+    .slice(0, 4)
+)
 
 function toggleSidebar() {
   appStore.toggleSidebar()

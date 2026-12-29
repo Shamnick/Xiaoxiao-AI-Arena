@@ -46,6 +46,12 @@
           </dl>
         </section>
 
+        <section id="playground" data-doc class="doc-anchor space-y-5">
+          <h2 class="doc-heading">{{ t('features.playground.title') }}</h2>
+          <p class="max-w-3xl text-gray-600 dark:text-dark-200">{{ t('features.playground.subtitle') }}</p>
+          <ApiPlayground :origin="origin" />
+        </section>
+
         <section id="tools" data-doc class="doc-anchor space-y-5">
           <h2 class="doc-heading">{{ t('apiDocs.tools') }}</h2>
           <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -119,6 +125,7 @@ import { buildGatewayUrl } from '@/api/url'
 import SiteHeader from '@/components/brand/SiteHeader.vue'
 import Icon from '@/components/icons/Icon.vue'
 import CodeSample from '@/components/studio/CodeSample.vue'
+import ApiPlayground from '@/components/docs/ApiPlayground.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { DOC_SECTIONS, ERROR_CODES, toolConfigs, type Localized } from '@/docs/apiDocs'
 import { useAppStore } from '@/stores'
@@ -133,7 +140,7 @@ const tools = toolConfigs(origin)
 const docUrl = computed(() => sanitizeUrl(appStore.cachedPublicSettings?.doc_url || appStore.docUrl || ''))
 
 const toc = computed(() => [
-  { title: t('apiDocs.start'), items: [{ id: 'quick-start', title: t('apiDocs.quickStart') }, { id: 'tools', title: t('apiDocs.tools') }] },
+  { title: t('apiDocs.start'), items: [{ id: 'quick-start', title: t('apiDocs.quickStart') }, { id: 'playground', title: t('features.playground.title') }, { id: 'tools', title: t('apiDocs.tools') }] },
   ...DOC_SECTIONS.map((section) => ({ title: pick(section.title), items: section.endpoints.map((item) => ({ id: item.id, title: pick(item.title) })) })),
   { title: t('apiDocs.help'), items: [{ id: 'errors', title: t('apiDocs.errors') }] }
 ])

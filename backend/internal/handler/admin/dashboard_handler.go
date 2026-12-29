@@ -17,9 +17,10 @@ import (
 
 // DashboardHandler handles admin dashboard statistics
 type DashboardHandler struct {
-	dashboardService   *service.DashboardService
-	aggregationService *service.DashboardAggregationService
-	startTime          time.Time // Server start time for uptime calculation
+	dashboardService    *service.DashboardService
+	aggregationService  *service.DashboardAggregationService
+	subscriptionService *service.SubscriptionService
+	startTime           time.Time // Server start time for uptime calculation
 }
 
 // NewDashboardHandler creates a new admin dashboard handler
@@ -29,6 +30,11 @@ func NewDashboardHandler(dashboardService *service.DashboardService, aggregation
 		aggregationService: aggregationService,
 		startTime:          time.Now(),
 	}
+}
+
+// SetSubscriptionService 注入订阅服务以支持运营巡检面板的即将到期订阅统计。
+func (h *DashboardHandler) SetSubscriptionService(subscriptionService *service.SubscriptionService) {
+	h.subscriptionService = subscriptionService
 }
 
 // parseTimeRange parses start_date, end_date query parameters

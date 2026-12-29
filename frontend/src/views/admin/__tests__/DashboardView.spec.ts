@@ -5,10 +5,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import type { DashboardStats } from '@/types'
 import DashboardView from '../DashboardView.vue'
 
-const { getSnapshotV2, getUserUsageTrend, getUserSpendingRanking } = vi.hoisted(() => ({
+const { getSnapshotV2, getUserUsageTrend, getUserSpendingRanking, getAttention } = vi.hoisted(() => ({
   getSnapshotV2: vi.fn(),
   getUserUsageTrend: vi.fn(),
-  getUserSpendingRanking: vi.fn()
+  getUserSpendingRanking: vi.fn(),
+  getAttention: vi.fn()
 }))
 
 vi.mock('vue-chartjs', () => ({
@@ -20,7 +21,8 @@ vi.mock('@/api/admin', () => ({
     dashboard: {
       getSnapshotV2,
       getUserUsageTrend,
-      getUserSpendingRanking
+      getUserSpendingRanking,
+      getAttention
     }
   }
 }))
@@ -97,6 +99,15 @@ describe('admin DashboardView', () => {
     getSnapshotV2.mockReset()
     getUserUsageTrend.mockReset()
     getUserSpendingRanking.mockReset()
+    getAttention.mockReset()
+    getAttention.mockResolvedValue({
+      accounts: { total: 0, normal: 0, error: 0, ratelimit: 0, overload: 0 },
+      users: { total: 0, active: 0, hourly_active: 0, today_new: 0 },
+      subscriptions: { active: 0, expiring: 0, items: [] },
+      alerts_total: 0,
+      window_days: 7,
+      generated_at: ''
+    })
 
     getSnapshotV2.mockResolvedValue({
       stats: createDashboardStats(),
@@ -126,6 +137,7 @@ describe('admin DashboardView', () => {
     const wrapper = mount(DashboardView, {
       global: { stubs: {
         AppLayout: { template: '<div><slot /></div>' }, LoadingSpinner: true,
+        RouterLink: { template: '<a><slot /></a>' },
         Icon: true, DateRangePicker: true, Select: true, ModelDistributionChart: true,
         TokenUsageTrend: true
       } }
@@ -149,6 +161,7 @@ describe('admin DashboardView', () => {
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
           LoadingSpinner: true,
+          RouterLink: { template: '<a><slot /></a>' },
           Icon: true,
           DateRangePicker: true,
           Select: true,

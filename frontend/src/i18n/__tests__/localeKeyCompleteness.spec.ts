@@ -6,8 +6,11 @@ import zh from '../locales/zh'
 type LocaleValue = Record<string, unknown>
 
 function flattenLeafKeys(value: unknown, prefix = ''): string[] {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+  if (value === null || typeof value !== 'object') {
     return prefix ? [prefix] : []
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((child, index) => flattenLeafKeys(child, prefix ? `${prefix}.${index}` : String(index)))
   }
 
   return Object.entries(value as LocaleValue).flatMap(([key, child]) => {

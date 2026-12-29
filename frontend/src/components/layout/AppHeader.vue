@@ -23,6 +23,22 @@
 
       <!-- Right: Announcements + Docs + Language + Subscriptions + Balance + User Dropdown -->
       <div class="flex min-w-0 items-center gap-1 sm:gap-3">
+        <!-- Command palette trigger -->
+        <button
+          type="button"
+          class="hidden items-center gap-2 rounded-xl border border-gray-200/80 bg-white/60 px-2.5 py-1.5 text-xs font-medium text-gray-500 transition-colors hover:border-primary-400/60 hover:text-gray-900 dark:border-primary-400/20 dark:bg-dark-950/40 dark:text-dark-300 dark:hover:text-white md:flex"
+          :title="t('features.command.open')"
+          :aria-label="t('features.command.open')"
+          @click="openCommandPalette"
+        >
+          <Icon name="search" size="xs" />
+          <span class="hidden lg:inline">{{ t('features.command.open') }}</span>
+          <kbd class="rounded border border-gray-200 px-1 text-[10px] text-gray-400 dark:border-dark-700">⌘K</kbd>
+        </button>
+
+        <!-- Site pulse -->
+        <SitePulse />
+
         <!-- Announcement Bell -->
         <AnnouncementBell v-if="user" />
 
@@ -259,6 +275,7 @@ import { useAdminSettingsStore } from '@/stores/adminSettings'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import SubscriptionProgressMini from '@/components/common/SubscriptionProgressMini.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
+import SitePulse from '@/components/layout/SitePulse.vue'
 import Icon from '@/components/icons/Icon.vue'
 import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
@@ -343,6 +360,10 @@ const pageDescription = computed(() => {
   }
   return (route.meta.description as string) || ''
 })
+
+function openCommandPalette() {
+  window.dispatchEvent(new Event('xiaoxiao:command-palette'))
+}
 
 function toggleMobileSidebar() {
   appStore.toggleMobileSidebar()

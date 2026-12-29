@@ -2,9 +2,7 @@
   <AppLayout>
     <div class="space-y-6">
       <!-- Loading State -->
-      <div v-if="loading" class="flex items-center justify-center py-12">
-        <LoadingSpinner />
-      </div>
+      <BrandLoading v-if="loading" :count="4" :columns="4" />
 
       <template v-else-if="stats">
         <!-- 今日总览：光丝流速随当前 RPM 变化 -->
@@ -35,6 +33,8 @@
             </div>
           </dl>
         </section>
+
+        <AdminAttentionCard />
 
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
           <!-- 账号状态：同一账号可能同时处于多个状态，所以只列数量，不画占比 -->
@@ -155,6 +155,7 @@ import { useAppStore } from '@/stores/app'
 
 const { t } = useI18n()
 import { adminAPI } from '@/api/admin'
+import AdminAttentionCard from '@/components/admin/AdminAttentionCard.vue'
 import type {
   DashboardStats,
   TrendDataPoint,
@@ -164,6 +165,7 @@ import type {
 } from '@/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import BrandLoading from '@/components/common/BrandLoading.vue'
 import Icon from '@/components/icons/Icon.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import Select from '@/components/common/Select.vue'

@@ -865,3 +865,82 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* ============ 外观偏好：减少动效与主题色调 ============ */
+html[data-motion='reduced'] {
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduced'] .motion-safe\:animate-ping {
+  animation: none !important;
+}
+
+/* 极光绿 */
+html[data-accent='aurora'] .text-neon {
+  background-image: linear-gradient(100deg, #047857, #0e7490 55%, #4338ca);
+}
+html.dark[data-accent='aurora'] .text-neon {
+  background-image: linear-gradient(100deg, #34d399, #22d3ee 55%, #818cf8);
+}
+html[data-accent='aurora'] .btn-neon {
+  background-image: linear-gradient(135deg, #34d399, #22d3ee);
+  box-shadow: 0 0 24px rgba(52, 211, 153, 0.42);
+}
+html[data-accent='aurora'] .nebula {
+  background-image:
+    radial-gradient(60rem 42rem at 12% -6%, rgba(5, 150, 105, 0.38), transparent 70%),
+    radial-gradient(52rem 44rem at 96% 88%, rgba(49, 46, 129, 0.4), transparent 70%),
+    radial-gradient(46rem 34rem at 52% 40%, rgba(8, 145, 178, 0.2), transparent 72%);
+}
+html[data-accent='aurora'] .logo-glow {
+  filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.55)) drop-shadow(0 0 16px rgba(34, 211, 238, 0.3));
+}
+
+/* 落日橙 */
+html[data-accent='sunset'] .text-neon {
+  background-image: linear-gradient(100deg, #b45309, #c2410c 55%, #be123c);
+}
+html.dark[data-accent='sunset'] .text-neon {
+  background-image: linear-gradient(100deg, #fbbf24, #fb923c 55%, #fb7185);
+}
+html[data-accent='sunset'] .btn-neon {
+  background-image: linear-gradient(135deg, #fbbf24, #fb923c);
+  box-shadow: 0 0 24px rgba(251, 146, 60, 0.42);
+}
+html[data-accent='sunset'] .nebula {
+  background-image:
+    radial-gradient(60rem 42rem at 12% -6%, rgba(180, 83, 9, 0.38), transparent 70%),
+    radial-gradient(52rem 44rem at 96% 88%, rgba(159, 18, 57, 0.34), transparent 70%),
+    radial-gradient(46rem 34rem at 52% 40%, rgba(124, 45, 18, 0.24), transparent 72%);
+}
+html[data-accent='sunset'] .logo-glow {
+  filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.55)) drop-shadow(0 0 16px rgba(225, 29, 72, 0.3));
+}
+
+/* 樱花粉 */
+html[data-accent='sakura'] .text-neon {
+  background-image: linear-gradient(100deg, #be185d, #c026d3 55%, #7c3aed);
+}
+html.dark[data-accent='sakura'] .text-neon {
+  background-image: linear-gradient(100deg, #f9a8d4, #f472b6 55%, #c084fc);
+}
+html[data-accent='sakura'] .btn-neon {
+  background-image: linear-gradient(135deg, #f9a8d4, #c084fc);
+  box-shadow: 0 0 24px rgba(244, 114, 182, 0.42);
+}
+html[data-accent='sakura'] .nebula {
+  background-image:
+    radial-gradient(60rem 42rem at 12% -6%, rgba(190, 24, 93, 0.34), transparent 70%),
+    radial-gradient(52rem 44rem at 96% 88%, rgba(126, 34, 206, 0.34), transparent 70%),
+    radial-gradient(46rem 34rem at 52% 40%, rgba(219, 39, 119, 0.18), transparent 72%);
+}
+html[data-accent='sakura'] .logo-glow {
+  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.55)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.3));
+}

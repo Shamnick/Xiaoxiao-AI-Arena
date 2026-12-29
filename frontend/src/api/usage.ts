@@ -55,6 +55,61 @@ export interface UserDashboardStats {
   by_platform?: PlatformDashboardStats[]
 }
 
+export interface UsagePulse {
+  today_actual_cost: number
+  today_cost: number
+  today_requests: number
+  today_tokens: number
+  rpm: number
+  tpm: number
+  active_api_keys: number
+  total_api_keys: number
+  average_duration_ms: number
+  generated_at: string
+}
+
+export interface UsageInsightBudget {
+  limit: number
+  spent: number
+  projected: number
+  usage_percent: number
+  projected_percent: number
+  exceeded: boolean
+  projected_exceed: boolean
+  level: 'ok' | 'warning' | 'exceeded'
+  remaining: number
+}
+
+export interface UsageInsightModel {
+  model: string
+  requests: number
+  total_tokens: number
+  cost: number
+  actual_cost: number
+  share: number
+}
+
+export interface UsageInsights {
+  month: string
+  start_date: string
+  end_date: string
+  month_actual_cost: number
+  month_cost: number
+  month_requests: number
+  month_tokens: number
+  today_actual_cost: number
+  today_requests: number
+  last_month_actual_cost: number
+  month_over_month_percent: number | null
+  daily_average: number
+  projected_cost: number
+  days_elapsed: number
+  days_in_month: number
+  top_models: UsageInsightModel[]
+  budget?: UsageInsightBudget
+  generated_at: string
+}
+
 export interface TrendParams {
   start_date?: string
   end_date?: string
@@ -263,6 +318,22 @@ export async function getDashboardStats(): Promise<UserDashboardStats> {
 }
 
 /**
+ * 站点脉搏：头部轻量速览
+ */
+export async function getPulse(): Promise<UsagePulse> {
+  const { data } = await apiClient.get<UsagePulse>('/usage/pulse')
+  return data
+}
+
+/**
+ * 本月用量洞察与预算提醒
+ */
+export async function getInsights(params?: { budget?: number; timezone?: string }): Promise<UsageInsights> {
+  const { data } = await apiClient.get<UsageInsights>('/usage/insights', { params })
+  return data
+}
+
+/**
  * Get user usage trend data
  * @param params - Query parameters for filtering
  * @returns Usage trend data for current user
@@ -379,6 +450,8 @@ export const usageAPI = {
   getById,
   // Dashboard
   getDashboardStats,
+  getPulse,
+  getInsights,
   getDashboardTrend,
   getDashboardModels,
   getMyApiKeyDailyUsage,
