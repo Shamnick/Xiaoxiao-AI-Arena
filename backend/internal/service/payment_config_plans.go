@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/subscriptionplan"
-	"github.com/Wei-Shaw/sub2api/internal/payment"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/group"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/subscriptionplan"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/payment"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
 )
 
 // normalizePlanCurrency validates and normalizes the display-only currency label.

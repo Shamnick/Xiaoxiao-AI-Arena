@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	_ "github.com/Wei-Shaw/sub2api/ent/runtime"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/timezone"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	_ "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/runtime"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/timezone"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 

@@ -6,7 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/sysutil"
 	"github.com/gin-gonic/gin"
 )
 
@@ -106,7 +107,7 @@ func CORS(cfg config.CORSConfig) gin.HandlerFunc {
 			}
 			c.Writer.Header().Set("Access-Control-Allow-Headers", allowHeadersValue)
 			c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE, PATCH")
-			c.Writer.Header().Set("Access-Control-Expose-Headers", "ETag, Server-Timing, WWW-Authenticate, X-Sub2API-Boot-ID")
+			c.Writer.Header().Set("Access-Control-Expose-Headers", "ETag, Server-Timing, WWW-Authenticate, "+sysutil.BootIDHeader)
 			c.Writer.Header().Set("Access-Control-Max-Age", "86400")
 		}
 		// 处理预检请求

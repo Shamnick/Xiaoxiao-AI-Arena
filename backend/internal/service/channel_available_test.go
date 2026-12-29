@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/pagination"
 	"github.com/stretchr/testify/require"
 )
 

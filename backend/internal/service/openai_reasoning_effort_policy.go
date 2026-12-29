@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/domain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/ctxkey"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/openai"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )

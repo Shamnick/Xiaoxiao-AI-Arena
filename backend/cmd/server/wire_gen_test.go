@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/handler"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/handler"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/stretchr/testify/require"
 )
 

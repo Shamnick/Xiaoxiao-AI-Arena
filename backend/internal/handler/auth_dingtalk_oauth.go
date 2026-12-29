@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	dbuser "github.com/Wei-Shaw/sub2api/ent/user"
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/oauth"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	dbuser "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/user"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/oauth"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/response"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 
 	"github.com/gin-gonic/gin"
 )

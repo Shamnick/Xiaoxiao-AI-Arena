@@ -14,8 +14,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 // batchBillingFixture 是一个用户及其计费相关的行：两个 Key（A 有额度）、两个支持额度的账号

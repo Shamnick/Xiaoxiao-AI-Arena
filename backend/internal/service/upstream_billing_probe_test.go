@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/tlsfingerprint"
 	"github.com/stretchr/testify/require"
 )
 
@@ -622,6 +622,17 @@ func TestUpstreamBillingProbeWithoutSyncIgnoresUnusableDeclaredRate(t *testing.T
 	require.Nil(t, snapshot.SyncedRateMultiplier)
 	require.Equal(t, float64(0), snapshot.Data["resolved_rate_multiplier"])
 	require.Nil(t, account.RateMultiplier)
+}
+
+func TestParseUpstreamBillingProbeResponseAcceptsOwnAndLegacyObjectTypes(t *testing.T) {
+	for _, object := range []string{"xiaoxiao.key_billing", "sub2api.key_billing"} {
+		body := `{"object":"` + object + `","schema_version":1,"billing_scope":"token",` +
+			`"group_rate_multiplier":0.5,"resolved_rate_multiplier":0.5,"effective_rate_multiplier":0.5,` +
+			`"peak_rate_enabled":false,"observed_at":"2026-07-13T01:00:00Z"}`
+		parsed, err := parseUpstreamBillingProbeResponse([]byte(body))
+		require.NoError(t, err, "object=%s", object)
+		require.Equal(t, 0.5, parsed["group_rate_multiplier"])
+	}
 }
 
 func TestUpstreamBillingProbeRejectsMissingRequiredMultiplier(t *testing.T) {

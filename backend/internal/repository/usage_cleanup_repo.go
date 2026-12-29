@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	dbusagecleanuptask "github.com/Wei-Shaw/sub2api/ent/usagecleanuptask"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	dbusagecleanuptask "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/usagecleanuptask"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/pagination"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 type usageCleanupRepository struct {

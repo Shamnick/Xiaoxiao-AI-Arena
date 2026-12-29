@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/ctxkey"
 	"golang.org/x/sync/singleflight"
 )
 

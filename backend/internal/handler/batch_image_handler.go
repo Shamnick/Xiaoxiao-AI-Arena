@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

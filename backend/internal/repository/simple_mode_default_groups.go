@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/group"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 const simpleModeDefaultGroupDescription = "Auto-created default group"

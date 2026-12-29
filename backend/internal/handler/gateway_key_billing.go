@@ -6,14 +6,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/timezone"
-	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/timezone"
+	middleware2 "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/gin-gonic/gin"
 )
 
-const keyBillingInfoSchemaVersion = 1
+const (
+	keyBillingInfoSchemaVersion = 1
+	keyBillingObjectType        = "xiaoxiao.key_billing"
+)
 
 type keyBillingInfoResponse struct {
 	*service.BillingGroupInfo
@@ -114,7 +117,7 @@ func buildKeyBillingInfo(apiKey *service.APIKey, resolvedRate float64, now time.
 	appliedPeak := apiKey.Group.PeakMultiplierAt(now)
 
 	response := keyBillingInfoResponse{
-		Object:                  "sub2api.key_billing",
+		Object:                  keyBillingObjectType,
 		SchemaVersion:           keyBillingInfoSchemaVersion,
 		BillingScope:            "token",
 		GroupRateMultiplier:     groupRate,

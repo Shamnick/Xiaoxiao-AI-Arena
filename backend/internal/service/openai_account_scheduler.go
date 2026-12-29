@@ -15,9 +15,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/apicompat"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/apicompat"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/ctxkey"
 	"golang.org/x/sync/singleflight"
 )
 

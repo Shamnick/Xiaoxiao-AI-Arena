@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/proxyurl"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/proxyutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/servertiming"
 	"github.com/golang-jwt/jwt/v5"
 )
 

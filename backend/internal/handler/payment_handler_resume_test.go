@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/enttest"
-	"github.com/Wei-Shaw/sub2api/internal/payment"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/enttest"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/payment"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 

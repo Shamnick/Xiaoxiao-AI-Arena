@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/handler/admin"
-	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/handler/admin"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/securityaudit"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 
 	"github.com/google/wire"
 )

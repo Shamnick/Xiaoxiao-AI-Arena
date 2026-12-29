@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 func (s *ProxyExpirySuite) TestSweep_RepeatedExpiryPreservesOriginalProxy() {

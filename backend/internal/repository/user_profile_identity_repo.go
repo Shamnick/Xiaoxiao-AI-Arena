@@ -14,13 +14,13 @@ import (
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/authidentity"
-	"github.com/Wei-Shaw/sub2api/ent/authidentitychannel"
-	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
-	dbpredicate "github.com/Wei-Shaw/sub2api/ent/predicate"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/authidentity"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/authidentitychannel"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/identityadoptiondecision"
+	dbpredicate "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 var (

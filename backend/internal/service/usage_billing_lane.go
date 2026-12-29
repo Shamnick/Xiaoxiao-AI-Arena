@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/logger"
 )
 
 const (

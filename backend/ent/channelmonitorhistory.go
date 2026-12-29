@@ -10,9 +10,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent/channelmonitor"
-	"github.com/Wei-Shaw/sub2api/ent/channelmonitorhistory"
-	"github.com/Wei-Shaw/sub2api/internal/domain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/channelmonitor"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/channelmonitorhistory"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/domain"
 )
 
 // ChannelMonitorHistory is the model entity for the ChannelMonitorHistory schema.

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/domain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/stretchr/testify/require"
 )
 

@@ -12,10 +12,10 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/antigravity"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/claude"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/domain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/antigravity"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/claude"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/logger"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )

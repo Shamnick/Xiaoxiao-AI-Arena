@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/xai"
 	"github.com/tidwall/gjson"
 )
 

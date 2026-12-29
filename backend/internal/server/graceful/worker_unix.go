@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/sysutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/sysutil"
 )
 
 // InitRuntime initializes the current process's graceful runtime:

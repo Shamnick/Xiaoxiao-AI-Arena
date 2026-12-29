@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/adminaccess"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"

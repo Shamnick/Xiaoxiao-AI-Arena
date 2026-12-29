@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/sysutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/response"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/sysutil"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"

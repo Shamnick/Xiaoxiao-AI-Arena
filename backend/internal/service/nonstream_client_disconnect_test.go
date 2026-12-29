@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	pkghttputil "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httputil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/tlsfingerprint"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )

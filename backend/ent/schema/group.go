@@ -3,8 +3,8 @@ package schema
 import (
 	"encoding/json"
 
-	"github.com/Wei-Shaw/sub2api/ent/schema/mixins"
-	"github.com/Wei-Shaw/sub2api/internal/domain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/schema/mixins"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/domain"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"

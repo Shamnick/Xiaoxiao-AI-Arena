@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/xai"
 )
 
 const grokQuotaSnapshotExtraKey = "grok_usage_snapshot"

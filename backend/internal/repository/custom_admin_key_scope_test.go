@@ -14,11 +14,11 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/DATA-DOG/go-sqlmock"
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	_ "github.com/Wei-Shaw/sub2api/ent/runtime"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	_ "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/runtime"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/adminaccess"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/pagination"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/stretchr/testify/require"
 )
 

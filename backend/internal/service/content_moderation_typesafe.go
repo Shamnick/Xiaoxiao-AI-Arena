@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/typesafe"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/typesafe"
 )
 
 const TypeSafeModerationRulesVersion = "content-audit-13-zh-v1"

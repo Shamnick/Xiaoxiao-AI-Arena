@@ -3,7 +3,7 @@ package repository
 import (
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/pagination"
 )
 
 func TestAnnouncementListOrder(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httputil"
 )
 
 func TestFromBodyCandidatesRetainsOnlyModelValues(t *testing.T) {

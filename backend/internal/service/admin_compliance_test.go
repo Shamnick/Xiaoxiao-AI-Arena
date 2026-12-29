@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
 	"github.com/stretchr/testify/require"
 )
 

@@ -1,7 +1,7 @@
 package service
 
 import (
-	"github.com/Wei-Shaw/sub2api/internal/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/model"
 	"github.com/gin-gonic/gin"
 )
 

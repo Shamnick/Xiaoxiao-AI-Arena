@@ -3,11 +3,11 @@ package repository
 import (
 	"context"
 
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/group"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/adminaccess"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 // ListScopedAdminCapacityGroupIDs 先在数据库内限定分组，再查询账户与实时容量。

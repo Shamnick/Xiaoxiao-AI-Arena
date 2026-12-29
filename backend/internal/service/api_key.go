@@ -3,7 +3,7 @@ package service
 import (
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ip"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/ip"
 )
 
 // API Key status constants

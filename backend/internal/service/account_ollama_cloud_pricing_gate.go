@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
 )
 
 // OllamaCloudAllowedModelsExtraKey 是 ollama_cloud 账号在 model_mapping 为空时

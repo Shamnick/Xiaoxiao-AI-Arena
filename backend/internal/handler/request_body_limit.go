@@ -3,9 +3,9 @@ package handler
 import (
 	"net/http"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
-	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	pkghttputil "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httputil"
+	middleware2 "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/middleware"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

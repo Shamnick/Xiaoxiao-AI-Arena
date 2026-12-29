@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai_compat"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openaivideo"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httputil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/openai"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/openai_compat"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/openaivideo"
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"
 )

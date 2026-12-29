@@ -910,7 +910,7 @@ async function handleRestart() {
     const timeout = setTimeout(() => controller.abort(), 2500)
     try {
       const response = await fetch(healthUrl, { cache: 'no-store', signal: controller.signal })
-      const bootId = response.headers.get('x-sub2api-boot-id')
+      const bootId = response.headers.get('x-xiaoxiao-boot-id')
       // A rollback may restore a server without the header. Require a real
       // health response so a proxy's HTML fallback cannot signal readiness.
       if (

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/apicompat"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/apicompat"
 )
 
 type geminiGroundingSource struct {

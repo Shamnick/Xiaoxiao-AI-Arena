@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/user"
-	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
-	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/user"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/userattributedefinition"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/userattributevalue"
 )
 
 // UserAttributeValueCreate is the builder for creating a UserAttributeValue entity.

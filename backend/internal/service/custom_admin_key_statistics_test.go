@@ -13,10 +13,10 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	httppool "github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/usagestats"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/adminaccess"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
+	httppool "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httpclient"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/usagestats"
 	"github.com/stretchr/testify/require"
 )
 

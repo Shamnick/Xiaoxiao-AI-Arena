@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
-	"github.com/Wei-Shaw/sub2api/ent/tlsfingerprintprofile"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/tlsfingerprintprofile"
 )
 
 // TLSFingerprintProfileDelete is the builder for deleting a TLSFingerprintProfile entity.

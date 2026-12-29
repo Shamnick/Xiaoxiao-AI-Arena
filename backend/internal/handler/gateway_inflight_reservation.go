@@ -4,8 +4,8 @@ import (
 	"context"
 	"unsafe"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openaivideo"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/openaivideo"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"
 )

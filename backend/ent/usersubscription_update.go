@@ -11,11 +11,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
-	"github.com/Wei-Shaw/sub2api/ent/usagelog"
-	"github.com/Wei-Shaw/sub2api/ent/user"
-	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/group"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/usagelog"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/user"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/usersubscription"
 )
 
 // UserSubscriptionUpdate is the builder for updating UserSubscription entities.

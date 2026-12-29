@@ -8,16 +8,16 @@ package main
 
 import (
 	"context"
-	"github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/handler"
-	"github.com/Wei-Shaw/sub2api/internal/handler/admin"
-	"github.com/Wei-Shaw/sub2api/internal/payment"
-	"github.com/Wei-Shaw/sub2api/internal/repository"
-	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
-	"github.com/Wei-Shaw/sub2api/internal/server"
-	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/handler"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/handler/admin"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/payment"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/repository"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/securityaudit"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/redis/go-redis/v9"
 	"log"
 	"net/http"
@@ -27,7 +27,7 @@ import (
 
 import (
 	_ "embed"
-	_ "github.com/Wei-Shaw/sub2api/ent/runtime"
+	_ "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/runtime"
 )
 
 // Injectors from wire.go:

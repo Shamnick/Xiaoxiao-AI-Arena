@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
 )
 
 func newGzipTestService(hosts ...string) *httpUpstreamService {

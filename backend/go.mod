@@ -1,4 +1,4 @@
-module github.com/Wei-Shaw/sub2api
+module github.com/Shamnick/Xiaoxiao-AI-Arena/backend
 
 go 1.27.5
 

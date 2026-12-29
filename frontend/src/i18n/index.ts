@@ -4,7 +4,9 @@ type LocaleCode = 'en' | 'zh'
 
 type LocaleMessages = Record<string, any>
 
-const LOCALE_KEY = 'sub2api_locale'
+const LOCALE_KEY = 'xiaoxiao_locale'
+/** 上游旧版遗留的存储键，读取一次后迁移到新键 */
+const LEGACY_LOCALE_KEY = 'sub2api_locale'
 const DEFAULT_LOCALE: LocaleCode = 'en'
 
 const localeLoaders: Record<LocaleCode, () => Promise<{ default: LocaleMessages }>> = {
@@ -17,8 +19,12 @@ function isLocaleCode(value: string): value is LocaleCode {
 }
 
 function getDefaultLocale(): LocaleCode {
-  const saved = localStorage.getItem(LOCALE_KEY)
+  const saved = localStorage.getItem(LOCALE_KEY) ?? localStorage.getItem(LEGACY_LOCALE_KEY)
   if (saved && isLocaleCode(saved)) {
+    if (!localStorage.getItem(LOCALE_KEY)) {
+      localStorage.setItem(LOCALE_KEY, saved)
+      localStorage.removeItem(LEGACY_LOCALE_KEY)
+    }
     return saved
   }
 

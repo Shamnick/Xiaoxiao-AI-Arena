@@ -7,7 +7,7 @@ import (
 	"database/sql"
 	"testing"
 
-	dbmigrations "github.com/Wei-Shaw/sub2api/migrations"
+	dbmigrations "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/migrations"
 	"github.com/stretchr/testify/require"
 )
 

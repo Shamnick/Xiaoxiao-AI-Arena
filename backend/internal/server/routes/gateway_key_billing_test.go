@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/handler"
-	servermiddleware "github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	"github.com/Wei-Shaw/sub2api/internal/web"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/handler"
+	servermiddleware "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/web"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
@@ -163,7 +163,7 @@ func TestGatewayRoutesKeyBillingInfoEndToEnd(t *testing.T) {
 		require.NotContains(t, strings.ToLower(w.Body.String()), "<!doctype html>")
 		var body map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
-		require.Equal(t, "sub2api.key_billing", body["object"])
+		require.Equal(t, "xiaoxiao.key_billing", body["object"])
 		require.NotContains(t, body, "group_name")
 		require.NotContains(t, body, "group_description")
 		require.Equal(t, 0.75, body["effective_rate_multiplier"])

@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"strings"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/paymentorder"
-	"github.com/Wei-Shaw/sub2api/ent/paymentproviderinstance"
-	"github.com/Wei-Shaw/sub2api/internal/payment"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/paymentorder"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/paymentproviderinstance"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/payment"
 )
 
 // GetWebhookProvider returns the provider instance that should verify a webhook.

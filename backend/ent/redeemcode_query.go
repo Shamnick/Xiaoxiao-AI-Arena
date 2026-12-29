@@ -12,10 +12,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
-	"github.com/Wei-Shaw/sub2api/ent/redeemcode"
-	"github.com/Wei-Shaw/sub2api/ent/user"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/group"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/redeemcode"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/user"
 )
 
 // RedeemCodeQuery is the builder for querying RedeemCode entities.

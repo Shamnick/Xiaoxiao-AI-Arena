@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/authidentity"
-	"github.com/Wei-Shaw/sub2api/ent/authidentitychannel"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/authidentity"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/authidentitychannel"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
 )
 
 // AuthIdentityChannelUpdate is the builder for updating AuthIdentityChannel entities.

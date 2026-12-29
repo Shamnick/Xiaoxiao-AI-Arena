@@ -3,7 +3,7 @@ package admin
 import (
 	"net/http"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/response"
 	"github.com/gin-gonic/gin"
 )
 

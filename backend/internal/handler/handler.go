@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"github.com/Wei-Shaw/sub2api/internal/handler/admin"
-	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/handler/admin"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/securityaudit"
 )
 
 // AdminHandlers contains all admin-related HTTP handlers

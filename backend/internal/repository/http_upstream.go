@@ -26,15 +26,15 @@ import (
 	"golang.org/x/mod/semver"
 	"golang.org/x/net/http2"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	"github.com/Wei-Shaw/sub2api/internal/util/urlvalidator"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
+	pkghttputil "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httputil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/proxyurl"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/proxyutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/servertiming"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/tlsfingerprint"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/xai"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/util/urlvalidator"
 )
 
 // 默认配置常量

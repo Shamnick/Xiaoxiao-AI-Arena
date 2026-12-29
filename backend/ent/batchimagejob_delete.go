@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/batchimagejob"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/batchimagejob"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
 )
 
 // BatchImageJobDelete is the builder for deleting a BatchImageJob entity.

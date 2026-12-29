@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/payment"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/payment"
 )
 
 func TestEasyPayQueryOrderStatusMapping(t *testing.T) {

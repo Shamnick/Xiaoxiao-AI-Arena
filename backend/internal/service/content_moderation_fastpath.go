@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/httpclient"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/servertiming"
 )
 
 const (

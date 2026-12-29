@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
@@ -123,8 +123,8 @@ func TestExportDataIncludesSecrets(t *testing.T) {
 	var resp dataResponse
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
 	require.Equal(t, 0, resp.Code)
-	require.Empty(t, resp.Data.Type)
-	require.Equal(t, 0, resp.Data.Version)
+	require.Equal(t, "xiaoxiao-data", resp.Data.Type)
+	require.Equal(t, 1, resp.Data.Version)
 	require.Len(t, resp.Data.Proxies, 1)
 	require.Equal(t, "pass", resp.Data.Proxies[0].Password)
 	require.Len(t, resp.Data.Accounts, 1)
@@ -316,4 +316,16 @@ func TestImportDataReusesProxyAndSkipsDefaultGroup(t *testing.T) {
 	require.Len(t, adminSvc.createdProxies, 0)
 	require.Len(t, adminSvc.createdAccounts, 1)
 	require.True(t, adminSvc.createdAccounts[0].SkipDefaultGroupBind)
+}
+
+func TestValidateDataHeaderAcceptsOwnFormatAndLegacyTypes(t *testing.T) {
+	base := DataPayload{Proxies: []DataProxy{}, Accounts: []DataAccount{}}
+	for _, dataTypeValue := range []string{"", "xiaoxiao-data", "sub2api-data", "sub2api-bundle"} {
+		payload := base
+		payload.Type = dataTypeValue
+		require.NoError(t, validateDataHeader(payload), "type=%q", dataTypeValue)
+	}
+	payload := base
+	payload.Type = "other-data"
+	require.ErrorContains(t, validateDataHeader(payload), "unsupported data type")
 }

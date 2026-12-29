@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/idempotencyrecord"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent/predicate"
 )
 
 // IdempotencyRecordUpdate is the builder for updating IdempotencyRecord entities.

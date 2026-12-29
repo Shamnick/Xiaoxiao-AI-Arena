@@ -3,7 +3,7 @@ package admin
 import (
 	"context"
 
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
 )
 
 // enrichShadowParentInfo 把母账号的展示信息回填到影子行的 parent_* 字段。

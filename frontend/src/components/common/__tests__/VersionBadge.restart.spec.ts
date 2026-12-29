@@ -59,7 +59,7 @@ describe('VersionBadge restart', () => {
 
   function healthy(bootId?: string) {
     return new Response('{"status":"ok"}', {
-      headers: bootId ? { 'X-Sub2API-Boot-ID': bootId } : {}
+      headers: bootId ? { 'X-Xiaoxiao-Boot-ID': bootId } : {}
     })
   }
 

@@ -10,7 +10,7 @@ import (
 
 // BootIDHeader is returned on /health so clients and the admin UI can tell when
 // a new worker process has taken over without waiting for /health to fail.
-const BootIDHeader = "X-Sub2API-Boot-ID"
+const BootIDHeader = "X-Xiaoxiao-Boot-ID"
 
 var bootID = initBootID()
 

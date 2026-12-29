@@ -3,7 +3,7 @@ package service
 import (
 	"math"
 
-	"github.com/Wei-Shaw/sub2api/internal/payment"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/payment"
 	"github.com/shopspring/decimal"
 )
 

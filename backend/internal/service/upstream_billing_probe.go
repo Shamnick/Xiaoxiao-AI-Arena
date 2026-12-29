@@ -20,10 +20,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/domain"
+	infraerrors "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/errors"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/tlsfingerprint"
 	"github.com/google/uuid"
 	"github.com/tidwall/gjson"
 	"golang.org/x/sync/errgroup"
@@ -741,7 +741,7 @@ func (s *UpstreamBillingProbeService) PreviewGroup(ctx context.Context, account 
 		SchemaVersion int    `json:"schema_version"`
 		BillingScope  string `json:"billing_scope"`
 	}
-	if json.Unmarshal(reply.body, &info) != nil || info.Object != "sub2api.key_billing" || info.SchemaVersion != 1 || info.BillingScope != "token" {
+	if json.Unmarshal(reply.body, &info) != nil || !isKeyBillingObject(info.Object) || info.SchemaVersion != 1 || info.BillingScope != "token" {
 		return nil, infraerrors.New(http.StatusBadGateway, "UPSTREAM_GROUP_PREVIEW_INVALID", "Invalid upstream billing response")
 	}
 	group := upstreamBillingGroupInfo(reply.body)
@@ -902,12 +902,23 @@ func (s *UpstreamBillingProbeService) updateSnapshot(
 	return writer.UpdateUpstreamBillingProbeSnapshot(ctx, account, snapshot, rateMultiplier, group)
 }
 
+// keyBillingObjectType 是本项目 /v1/sub2api/billing 返回的对象类型；
+// legacyKeyBillingObjectType 是上游 Sub2API 网关的旧标识，探测时一并接受以保持兼容。
+const (
+	keyBillingObjectType       = "xiaoxiao.key_billing"
+	legacyKeyBillingObjectType = "sub2api.key_billing"
+)
+
+func isKeyBillingObject(object string) bool {
+	return object == keyBillingObjectType || object == legacyKeyBillingObjectType
+}
+
 func parseUpstreamBillingProbeResponse(body []byte) (map[string]any, error) {
 	var response upstreamBillingProbeResponse
 	if err := json.Unmarshal(body, &response); err != nil {
 		return nil, err
 	}
-	if response.Object != "sub2api.key_billing" || response.SchemaVersion != 1 || response.BillingScope != "token" {
+	if !isKeyBillingObject(response.Object) || response.SchemaVersion != 1 || response.BillingScope != "token" {
 		return nil, fmt.Errorf("unexpected billing response schema")
 	}
 	if response.GroupRateMultiplier == nil || response.ResolvedRateMultiplier == nil ||

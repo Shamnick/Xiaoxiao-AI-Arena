@@ -3,8 +3,8 @@ package routes
 import (
 	"net/http"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/sysutil"
-	"github.com/Wei-Shaw/sub2api/internal/server/drain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/sysutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/drain"
 	"github.com/gin-gonic/gin"
 )
 

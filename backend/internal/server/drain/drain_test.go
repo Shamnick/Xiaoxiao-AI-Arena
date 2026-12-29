@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/sysutil"
-	"github.com/Wei-Shaw/sub2api/internal/server/drain"
-	"github.com/Wei-Shaw/sub2api/internal/server/routes"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/sysutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/drain"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/server/routes"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )

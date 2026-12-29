@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
 )
 
 // snapshotUserPlatformQuotaDefaults initializes configured limits for a new user.

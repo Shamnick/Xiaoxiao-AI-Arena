@@ -6,9 +6,9 @@ import (
 	"context"
 	"testing"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	dbmigrations "github.com/Wei-Shaw/sub2api/migrations"
+	dbent "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/ent"
+	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
+	dbmigrations "github.com/Shamnick/Xiaoxiao-AI-Arena/backend/migrations"
 	"github.com/stretchr/testify/require"
 )
 
