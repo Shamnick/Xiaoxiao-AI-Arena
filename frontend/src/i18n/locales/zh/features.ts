@@ -22,6 +22,8 @@ export default {
         replayTour: '重播新手引导',
         reduceMotionOn: '开启减少动效',
         reduceMotionOff: '关闭减少动效',
+        motionEnabled: '已开启减少动效',
+        motionDisabled: '已关闭减少动效',
         cycleAccent: '切换主题色调',
         openAbout: '关于与开源许可'
       }

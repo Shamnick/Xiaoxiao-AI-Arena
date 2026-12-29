@@ -52,10 +52,6 @@
               </button>
             </template>
           </div>
-
-          <div v-if="statusMessage" class="border-t border-gray-100 px-4 py-2 text-xs text-primary-700 dark:border-dark-700 dark:text-primary-300" role="status">
-            {{ statusMessage }}
-          </div>
         </div>
       </div>
     </transition>
@@ -68,7 +64,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Icon from '@/components/icons/Icon.vue'
 import { setLocale } from '@/i18n'
-import { useAuthStore, useOnboardingStore } from '@/stores'
+import { useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
 import { ACCENT_TONES, appearancePrefs, setAccentTone, setReducedMotion } from '@/utils/appearance'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 
@@ -87,19 +83,15 @@ interface CommandItem {
 const { t, locale } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
+const appStore = useAppStore()
 const onboardingStore = useOnboardingStore()
 
 const open = ref(false)
 const query = ref('')
 const activeIndex = ref(0)
 const inputRef = ref<HTMLInputElement | null>(null)
-const statusMessage = ref('')
-let statusTimer: ReturnType<typeof setTimeout> | null = null
-
 function flashStatus(message: string) {
-  statusMessage.value = message
-  if (statusTimer) clearTimeout(statusTimer)
-  statusTimer = setTimeout(() => { statusMessage.value = '' }, 1800)
+  appStore.showSuccess(message)
 }
 
 function go(path: string) {
@@ -188,7 +180,7 @@ const commands = computed<CommandItem[]>(() => {
       icon: 'sun',
       run: () => {
         setReducedMotion(!appearancePrefs.reducedMotion)
-        flashStatus(t(`features.appearance.accents.${appearancePrefs.accent}`))
+        flashStatus(t(appearancePrefs.reducedMotion ? 'features.command.actions.motionEnabled' : 'features.command.actions.motionDisabled'))
       }
     },
     { id: 'action:accent', section: 'actions', label: t('features.command.actions.cycleAccent'), icon: 'sparkles', hint: t(`features.appearance.accents.${appearancePrefs.accent}`), run: cycleAccent },
@@ -272,7 +264,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('xiaoxiao:command-palette', onOpenEvent as EventListener)
-  if (statusTimer) clearTimeout(statusTimer)
 })
 
 defineExpose({ open: toggle, close })

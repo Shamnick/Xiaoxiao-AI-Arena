@@ -22,6 +22,8 @@ export default {
         replayTour: 'Replay onboarding tour',
         reduceMotionOn: 'Enable reduced motion',
         reduceMotionOff: 'Disable reduced motion',
+        motionEnabled: 'Reduced motion enabled',
+        motionDisabled: 'Reduced motion disabled',
         cycleAccent: 'Cycle accent tone',
         openAbout: 'About & open-source license'
       }
