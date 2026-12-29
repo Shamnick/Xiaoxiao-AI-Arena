@@ -6,36 +6,41 @@
           <textarea v-model="prompt" rows="5" class="input resize-y pb-8 text-base" :placeholder="t('studio.audio.speech.placeholder')" :aria-label="t('studio.audio.speech.placeholder')" @keydown.enter="onEnter"></textarea>
           <span class="pointer-events-none absolute bottom-2.5 right-3 text-xs tabular-nums text-gray-400 dark:text-dark-300">{{ t('studio.audio.chars', { n: prompt.length }) }}</span>
         </div>
-        <div class="space-y-4 rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-primary-400/15 dark:bg-dark-950/30">
+      </template>
+
+      <template v-else-if="kind === 'transcription'">
+        <AssetPicker v-model="assets" :label="t('studio.audio.transcription.label')" :hint="t('studio.audio.transcription.hint')" :max="1" :kinds="['audio']" :uploads="['audio']" />
+      </template>
+
+      <template v-else>
+        <textarea v-model="prompt" rows="4" class="input text-base" :placeholder="t('studio.audio.music.placeholder')" :aria-label="t('studio.audio.music.placeholder')" @keydown.enter="onEnter"></textarea>
+      </template>
+
+      <Teleport v-if="paramsTarget" :to="paramsTarget">
+        <div class="space-y-4">
+        <template v-if="kind === 'speech'">
           <ChoiceRow v-model="voiceChoice" :label="t('studio.params.voice')" :choices="voiceChoices" :hint="t('studio.params.voiceHint')" />
           <label v-if="!presetVoice" class="block">
             <span class="input-label">{{ t('studio.params.voiceId') }}</span>
             <input :value="custom" type="text" class="input" :placeholder="t('studio.params.voiceIdPlaceholder')" spellcheck="false" autocomplete="off" @input="onCustom" />
           </label>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <ChoiceRow v-model="options.format" :label="t('studio.params.outputFormat')" :choices="formatChoices" />
-            <ChoiceRow v-model="options.speed" :label="t('studio.params.speed')" :choices="speedChoices" />
-          </div>
-        </div>
-      </template>
+          <ChoiceRow v-model="options.format" :label="t('studio.params.outputFormat')" :choices="formatChoices" />
+          <ChoiceRow v-model="options.speed" :label="t('studio.params.speed')" :choices="speedChoices" />
+        </template>
 
-      <template v-else-if="kind === 'transcription'">
-        <AssetPicker v-model="assets" :label="t('studio.audio.transcription.label')" :hint="t('studio.audio.transcription.hint')" :max="1" :kinds="['audio']" :uploads="['audio']" />
-        <div class="rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-primary-400/15 dark:bg-dark-950/30">
+        <template v-else-if="kind === 'transcription'">
           <ChoiceRow v-model="options.language" :label="t('studio.params.language')" :choices="languageChoices" />
-        </div>
-      </template>
+        </template>
 
-      <template v-else>
-        <textarea v-model="prompt" rows="4" class="input text-base" :placeholder="t('studio.audio.music.placeholder')" :aria-label="t('studio.audio.music.placeholder')" @keydown.enter="onEnter"></textarea>
-        <div class="space-y-4 rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-primary-400/15 dark:bg-dark-950/30">
+        <template v-else>
           <ChoiceRow v-model="options.instrumental" :label="t('studio.params.instrumental')" :choices="[{ value: false, label: t('studio.params.off') }, { value: true, label: t('studio.params.on') }]" :hint="t('studio.params.instrumentalHint')" />
           <label v-show="!options.instrumental" class="block">
             <span class="input-label">{{ t('studio.params.lyrics') }}</span>
             <textarea v-model="options.lyrics" rows="3" class="input" :placeholder="t('studio.params.lyricsPlaceholder')"></textarea>
           </label>
+        </template>
         </div>
-      </template>
+      </Teleport>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button type="button" class="btn btn-secondary btn-sm" :disabled="!protocol || !model" @click="codeSpec = build()"><Icon name="terminal" size="sm" />{{ t('studio.code.open') }}</button>
@@ -77,6 +82,8 @@ const props = defineProps<{
   model: string
   protocol: AudioProtocol | null
   blocker: string
+  /** 左侧栏参数区容器 */
+  paramsTarget?: HTMLElement | null
 }>()
 const options = defineModel<AudioOptions>('options', { required: true })
 const prompt = defineModel<string>('prompt', { required: true })

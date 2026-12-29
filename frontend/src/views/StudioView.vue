@@ -38,6 +38,7 @@
             :protocols="protocols"
             @reload-keys="loadWork"
           />
+          <div ref="paramsEl" class="space-y-4 border-t border-gray-200 pt-5 empty:hidden dark:border-primary-400/20"></div>
           <details v-if="mode === 'text'" class="group border-t border-gray-200 pt-5 dark:border-primary-400/20" :open="wide">
             <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-gray-900 dark:text-white">
               {{ t('studio.params.title') }}<Icon name="chevronDown" size="sm" class="transition-transform group-open:rotate-180" />
@@ -58,6 +59,7 @@
           :model="model"
           :protocol="audioProtocol"
           :blocker="blocker"
+          :params-target="paramsEl"
         />
         <MediaStudio
           v-else
@@ -75,6 +77,7 @@
           :intents="intents"
           :profile="profile"
           :blocker="blocker"
+          :params-target="paramsEl"
           @reuse="reuse"
         />
       </div>
@@ -116,6 +119,7 @@ const authStore = useAuthStore()
 const { keys, keyId, current, group, loadingKeys, keysError, models, loadingModels, modelsError, loadKeys } = useStudioKeys()
 
 const wide = window.matchMedia('(min-width: 1024px)').matches
+const paramsEl = ref<HTMLElement | null>(null)
 const isMode = (value: unknown): value is StudioMode => MODES.some((item) => item.mode === value)
 const mode = ref<StudioMode>(isMode(route.query.mode) ? route.query.mode : 'text')
 watch(mode, (value) => router.replace({ query: { mode: value } }))

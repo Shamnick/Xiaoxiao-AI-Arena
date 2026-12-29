@@ -1,8 +1,6 @@
 <template>
   <section class="space-y-6" :aria-label="t(`studio.modes.${mode}`)">
     <form class="card space-y-4 p-5 sm:p-6" @submit.prevent="submit" @paste="onPaste">
-      <ChoiceRow v-if="intents.length" v-model="options.intent" :label="t('studio.video.intent')" :choices="intents.map((value) => ({ value, label: t(`studio.video.intents.${value}.name`) }))" :hint="t(`studio.video.intents.${options.intent}.desc`)" />
-
       <AssetPicker v-if="mode === 'image'" ref="picker" v-model="references" :label="t('studio.image.references')" :hint="t('studio.image.referencesHint')" :max="maxReferences" />
       <AssetPicker v-if="canMask" v-model="mask" :label="t('studio.image.mask')" :hint="t('studio.image.maskHint')" />
       <AssetPicker
@@ -16,34 +14,37 @@
         :uploads="inputs.uploads"
       />
 
-      <div v-if="paramsVisible" class="space-y-4 rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-primary-400/15 dark:bg-dark-950/30">
-        <template v-if="mode === 'image'">
-          <template v-if="sizes.length">
-            <ChoiceRow v-model="imageOptions.size" :label="t('studio.params.size')" :choices="sizes.map((value) => ({ value, label: autoLabel(value) }))" :hint="t('studio.params.sizeHint')" />
-            <template v-if="family === 'gpt'">
-              <ChoiceRow v-model="imageOptions.quality" :label="t('studio.params.quality')" :choices="named('qualities', IMAGE_CHOICES.qualities)" />
-              <div class="grid gap-4 sm:grid-cols-2">
+      <Teleport v-if="paramsTarget" :to="paramsTarget">
+        <div class="space-y-4">
+        <ChoiceRow v-if="intents.length" v-model="options.intent" :label="t('studio.video.intent')" :choices="intents.map((value) => ({ value, label: t(`studio.video.intents.${value}.name`) }))" :hint="t(`studio.video.intents.${options.intent}.desc`)" />
+        <template v-if="paramsVisible">
+          <template v-if="mode === 'image'">
+            <template v-if="sizes.length">
+              <ChoiceRow v-model="imageOptions.size" :label="t('studio.params.size')" :choices="sizes.map((value) => ({ value, label: autoLabel(value) }))" :hint="t('studio.params.sizeHint')" />
+              <template v-if="family === 'gpt'">
+                <ChoiceRow v-model="imageOptions.quality" :label="t('studio.params.quality')" :choices="named('qualities', IMAGE_CHOICES.qualities)" />
                 <ChoiceRow v-model="imageOptions.background" :label="t('studio.params.background')" :choices="named('backgrounds', IMAGE_CHOICES.backgrounds)" />
                 <ChoiceRow v-model="imageOptions.format" :label="t('studio.params.format')" :choices="IMAGE_CHOICES.formats.map((value) => ({ value, label: value.toUpperCase() }))" />
-              </div>
+              </template>
             </template>
+            <template v-else>
+              <ChoiceRow v-model="imageOptions.aspect" :label="t('studio.params.aspect')" :choices="aspectChoices(IMAGE_CHOICES.aspects)" />
+              <ChoiceRow v-if="imageResolutions.length" v-model="imageOptions.resolution" :label="t('studio.params.resolution')" :choices="imageResolutions.map((value) => ({ value, label: autoLabel(value) }))" />
+            </template>
+            <ChoiceRow v-if="family !== 'seedream' && (protocol === 'images' || protocol === 'images-async')" v-model="imageOptions.count" :label="t('studio.params.count')" :choices="[1, 2, 3, 4].map((value) => ({ value, label: String(value) }))" />
+            <p class="input-hint">{{ t('studio.params.imageHint') }}</p>
           </template>
-          <template v-else>
-            <ChoiceRow v-model="imageOptions.aspect" :label="t('studio.params.aspect')" :choices="aspectChoices(IMAGE_CHOICES.aspects)" />
-            <ChoiceRow v-if="imageResolutions.length" v-model="imageOptions.resolution" :label="t('studio.params.resolution')" :choices="imageResolutions.map((value) => ({ value, label: autoLabel(value) }))" />
-          </template>
-          <ChoiceRow v-if="family !== 'seedream' && (protocol === 'images' || protocol === 'images-async')" v-model="imageOptions.count" :label="t('studio.params.count')" :choices="[1, 2, 3, 4].map((value) => ({ value, label: String(value) }))" />
-          <p class="input-hint">{{ t('studio.params.imageHint') }}</p>
-        </template>
 
-        <template v-else>
-          <ChoiceRow v-if="profile && profile.aspects.length && !fromVideo && (options.intent !== 'frames' || profile.frameAspect)" v-model="options.aspect" :label="t('studio.params.aspect')" :choices="aspectChoices(profile.aspects)" />
-          <ChoiceRow v-if="profile && profile.resolutions.length && !(fromVideo && protocol === 'grok-video')" v-model="options.resolution" :label="t('studio.params.resolution')" :choices="profile.resolutions.map((value) => ({ value, label: autoLabel(value) }))" />
-          <ChoiceRow v-if="profile && profile.durations.length && options.intent !== 'edit'" v-model="options.duration" :label="t('studio.params.duration')" :choices="profile.durations.map((value) => ({ value, label: t('studio.params.seconds', { n: value }) }))" />
-          <ChoiceRow v-if="profile?.audio" v-model="options.audio" :label="t('studio.params.audio')" :choices="[{ value: true, label: t('studio.params.on') }, { value: false, label: t('studio.params.off') }]" />
-          <p class="input-hint">{{ t('studio.params.videoHint') }}</p>
+          <template v-else>
+            <ChoiceRow v-if="profile && profile.aspects.length && !fromVideo && (options.intent !== 'frames' || profile.frameAspect)" v-model="options.aspect" :label="t('studio.params.aspect')" :choices="aspectChoices(profile.aspects)" />
+            <ChoiceRow v-if="profile && profile.resolutions.length && !(fromVideo && protocol === 'grok-video')" v-model="options.resolution" :label="t('studio.params.resolution')" :choices="profile.resolutions.map((value) => ({ value, label: autoLabel(value) }))" />
+            <ChoiceRow v-if="profile && profile.durations.length && options.intent !== 'edit'" v-model="options.duration" :label="t('studio.params.duration')" :choices="profile.durations.map((value) => ({ value, label: t('studio.params.seconds', { n: value }) }))" />
+            <ChoiceRow v-if="profile?.audio" v-model="options.audio" :label="t('studio.params.audio')" :choices="[{ value: true, label: t('studio.params.on') }, { value: false, label: t('studio.params.off') }]" />
+            <p class="input-hint">{{ t('studio.params.videoHint') }}</p>
+          </template>
         </template>
-      </div>
+        </div>
+      </Teleport>
 
       <textarea v-model="prompt" rows="4" class="input text-base" :placeholder="t(`studio.${mode}.placeholder`)" :aria-label="t(`studio.${mode}.placeholder`)" @keydown.enter="onEnter"></textarea>
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -93,6 +94,8 @@ const props = defineProps<{
   /** 当前视频模型支持的素材和参数，画图时为空 */
   profile: VideoProfile | null
   blocker: string
+  /** 左侧栏参数区容器 */
+  paramsTarget?: HTMLElement | null
 }>()
 const imageOptions = defineModel<ImageOptions>('imageOptions', { required: true })
 const options = defineModel<VideoOptions>('videoOptions', { required: true })
