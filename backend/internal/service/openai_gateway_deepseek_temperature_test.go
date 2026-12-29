@@ -8,7 +8,7 @@ import (
 )
 
 func TestClampDeepSeekChatTemperature(t *testing.T) {
-	// platform=deepseek 直接命中（如 sub2api 账号 DeepSeek-magpie-Bailian）。
+	// platform=deepseek 直接命中（如 xiaoxiao 账号 DeepSeek-magpie-Bailian）。
 	deepSeekAccount := &Account{Platform: PlatformDeepseek, Type: AccountTypeAPIKey}
 	otherOpenAI := &Account{
 		Platform:    PlatformOpenAI,

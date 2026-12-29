@@ -1817,7 +1817,7 @@ func TestGatewayVideoReadCompositeDeleteBypassDoesNotBreakCustomVoicesAndInfligh
 }
 
 func TestGatewayVideoReadAPIKeyCascadingAndFailover(t *testing.T) {
-	t.Run("2-hop Sub2API APIKey relay cascades to upstream Sub2API OAuth and cleans up remote staging", func(t *testing.T) {
+	t.Run("2-hop Xiaoxiao APIKey relay cascades to upstream Xiaoxiao OAuth and cleans up remote staging", func(t *testing.T) {
 		upstreamOAuth := newOAuthVideoTestAccount(8801, 1, nil)
 		upstreamHarness := newVideoRouteHarness(t, true, service.PlatformOpenAI, []service.Account{upstreamOAuth})
 
@@ -1840,7 +1840,7 @@ func TestGatewayVideoReadAPIKeyCascadingAndFailover(t *testing.T) {
 		}
 		relayAPIKey := service.Account{
 			ID:          8701,
-			Name:        "apikey-sub2api-relay",
+			Name:        "apikey-xiaoxiao-relay",
 			Platform:    service.PlatformOpenAI,
 			Type:        service.AccountTypeAPIKey,
 			Status:      service.StatusActive,
@@ -1850,7 +1850,7 @@ func TestGatewayVideoReadAPIKeyCascadingAndFailover(t *testing.T) {
 			GroupIDs:    []int64{7100},
 			Credentials: map[string]any{
 				"api_key":  "sk-video-alice",
-				"base_url": "https://upstream-sub2api.internal/v1",
+				"base_url": "https://upstream-xiaoxiao.internal/v1",
 			},
 			Extra: map[string]any{
 				service.CodexVideoReadBridgeExtraKey: true,
@@ -1860,7 +1860,7 @@ func TestGatewayVideoReadAPIKeyCascadingAndFailover(t *testing.T) {
 		downstreamHarness := newVideoRouteHarness(t, false, service.PlatformOpenAI, []service.Account{unoptedAPIKey, relayAPIKey})
 		downstreamHarness.upstream.customReply = func(accountID int64, req *http.Request, body []byte) *http.Response {
 			require.Equal(t, int64(8701), accountID, "unopted API key must never be called for video_read")
-			require.Equal(t, "upstream-sub2api.internal", req.URL.Host)
+			require.Equal(t, "upstream-xiaoxiao.internal", req.URL.Host)
 
 			forwardedReq := httptest.NewRequest(req.Method, req.URL.RequestURI(), bytes.NewReader(body))
 			forwardedReq.Header = req.Header.Clone()
@@ -1870,7 +1870,7 @@ func TestGatewayVideoReadAPIKeyCascadingAndFailover(t *testing.T) {
 			return w.Result()
 		}
 
-		// 1. Upload MP4 to downstream Sub2API (/v1/files enabled by API key account opt-in).
+		// 1. Upload MP4 to downstream Xiaoxiao (/v1/files enabled by API key account opt-in).
 		wUpload := httptest.NewRecorder()
 		downstreamHarness.router.ServeHTTP(wUpload, buildMultipartMP4Request(t, "/v1/files", "sk-video-alice", routeTestMP4Bytes()))
 		require.Equal(t, http.StatusOK, wUpload.Code, "%s", wUpload.Body.String())
@@ -1898,20 +1898,20 @@ func TestGatewayVideoReadAPIKeyCascadingAndFailover(t *testing.T) {
 		require.Equal(t, int64(130), gjson.GetBytes(wResp.Body.Bytes(), "usage.input_tokens").Int())
 		require.Equal(t, int64(25), gjson.GetBytes(wResp.Body.Bytes(), "usage.output_tokens").Int())
 
-		// 3. Downstream must have issued upload -> responses -> delete against upstream Sub2API,
+		// 3. Downstream must have issued upload -> responses -> delete against upstream Xiaoxiao,
 		// and upstream's in-memory VideoStore must already be empty.
 		downstreamCalls := downstreamHarness.upstream.snapshot()
 		require.Len(t, downstreamCalls, 3)
 		require.Equal(t, http.MethodPost, downstreamCalls[0].method)
-		require.Equal(t, "https://upstream-sub2api.internal/v1/files", downstreamCalls[0].url)
+		require.Equal(t, "https://upstream-xiaoxiao.internal/v1/files", downstreamCalls[0].url)
 		require.Equal(t, http.MethodPost, downstreamCalls[1].method)
-		require.Equal(t, "https://upstream-sub2api.internal/v1/responses", downstreamCalls[1].url)
+		require.Equal(t, "https://upstream-xiaoxiao.internal/v1/responses", downstreamCalls[1].url)
 		require.Equal(t, "Cascade inspect.", gjson.GetBytes(downstreamCalls[1].body, "instructions").String())
 		require.Equal(t, http.MethodDelete, downstreamCalls[2].method)
-		require.True(t, strings.HasPrefix(downstreamCalls[2].url, "https://upstream-sub2api.internal/v1/files/file-"))
+		require.True(t, strings.HasPrefix(downstreamCalls[2].url, "https://upstream-xiaoxiao.internal/v1/files/file-"))
 
 		// Upstream staged file was already deleted, so retrying DELETE directly on upstream returns 404.
-		remoteFileID := strings.TrimPrefix(downstreamCalls[2].url, "https://upstream-sub2api.internal/v1/files/")
+		remoteFileID := strings.TrimPrefix(downstreamCalls[2].url, "https://upstream-xiaoxiao.internal/v1/files/")
 		wUpstreamCheck := httptest.NewRecorder()
 		reqUpstreamDel := httptest.NewRequest(http.MethodDelete, "/v1/files/"+remoteFileID, nil)
 		reqUpstreamDel.Header.Set("Authorization", "Bearer sk-video-alice")

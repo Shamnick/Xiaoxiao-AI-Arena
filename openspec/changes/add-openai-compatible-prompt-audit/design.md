@@ -2,7 +2,7 @@
 
 ### 当前系统
 
-sub2api 当前已经存在一套完整的内容审核能力：
+小小科技当前已经存在一套完整的内容审核能力：
 
 - 核心实现位于 `backend/internal/service/content_moderation*.go`。
 - 管理 API 位于 `backend/internal/handler/admin/content_moderation_handler.go`，路由前缀为 `/admin/risk-control`。

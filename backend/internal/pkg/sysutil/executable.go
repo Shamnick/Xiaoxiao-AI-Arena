@@ -34,7 +34,7 @@ func init() {
 
 // ExecutablePath returns the canonical launch path of the service binary captured
 // at process startup before any in-place binary replacement occurs. If the process
-// was launched via a symlink (e.g. /opt/sub2api/current/sub2api -> releases/v1/sub2api),
+// was launched via a symlink (e.g. /opt/xiaoxiao/current/xiaoxiao -> releases/v1/xiaoxiao),
 // the symlink path itself is preserved so atomic symlink flips are picked up on reload.
 func ExecutablePath() (string, error) {
 	if initialExePath != "" {

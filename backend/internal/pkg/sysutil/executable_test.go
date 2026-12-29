@@ -12,7 +12,7 @@ import (
 
 func TestResolveExecutablePath(t *testing.T) {
 	dir := t.TempDir()
-	realBin := filepath.Join(dir, "releases", "v1", "sub2api")
+	realBin := filepath.Join(dir, "releases", "v1", "xiaoxiao")
 	require.NoError(t, os.MkdirAll(filepath.Dir(realBin), 0o755))
 	require.NoError(t, os.WriteFile(realBin, []byte("bin"), 0o755))
 
@@ -23,14 +23,14 @@ func TestResolveExecutablePath(t *testing.T) {
 	})
 
 	t.Run("strips linux deleted suffix", func(t *testing.T) {
-		deletedPath := filepath.Join(dir, "sub2api-new") + " (deleted)"
+		deletedPath := filepath.Join(dir, "xiaoxiao-new") + " (deleted)"
 		got, err := ResolveExecutablePath("", deletedPath, "")
 		require.NoError(t, err)
-		require.Equal(t, filepath.Join(dir, "sub2api-new"), got)
+		require.Equal(t, filepath.Join(dir, "xiaoxiao-new"), got)
 	})
 
 	t.Run("preserves symlink entrypoint from arg0 while TargetExecutableFile resolves target", func(t *testing.T) {
-		linkPath := filepath.Join(dir, "current-sub2api")
+		linkPath := filepath.Join(dir, "current-xiaoxiao")
 		if err := os.Symlink(realBin, linkPath); err != nil {
 			t.Skipf("symlink not available: %v", err)
 		}
@@ -47,7 +47,7 @@ func TestResolveExecutablePath(t *testing.T) {
 	})
 
 	t.Run("resolves symlink when arg0 is unavailable", func(t *testing.T) {
-		linkPath := filepath.Join(dir, "sub2api-only-link")
+		linkPath := filepath.Join(dir, "xiaoxiao-only-link")
 		if err := os.Symlink(realBin, linkPath); err != nil {
 			t.Skipf("symlink not available: %v", err)
 		}

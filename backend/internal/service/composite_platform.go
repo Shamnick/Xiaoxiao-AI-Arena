@@ -212,7 +212,7 @@ func CompositeRouteSourceFromContext(ctx context.Context) (string, bool) {
 }
 
 // DetectModelPlatform maps common public model IDs to the concrete provider
-// platform used by sub2api. It intentionally returns false for ambiguous model
+// platform used by xiaoxiao. It intentionally returns false for ambiguous model
 // names so composite groups fail closed instead of guessing.
 //
 // ollama_cloud（与 opencode_go 同理）刻意不在本表：本函数只有模型名入参、没有

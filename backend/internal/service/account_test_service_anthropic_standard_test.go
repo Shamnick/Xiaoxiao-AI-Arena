@@ -110,7 +110,7 @@ func TestClaudeAccountTestThirdPartyRelayAPIKeyPreservesClaudeCode(t *testing.T)
 				require.Equal(t, value, req.Header.Get(key))
 			}
 
-			// Verify a Claude Code-only relay (using the same validator as Sub2API's
+			// Verify a Claude Code-only relay (using the same validator as Xiaoxiao's
 			// claude_code_only group policy) accepts this probe.
 			var decoded map[string]any
 			require.NoError(t, json.Unmarshal(encoded, &decoded))

@@ -33,7 +33,7 @@ const examples = computed<HeaderExample[]>(() => {
     items.push({
       label: localizeSiteName(null, t),
       header: 'X-Client-Request-ID',
-      note: t('admin.accounts.upstreamRequestIdHeaderHelp.sub2apiNote')
+      note: t('admin.accounts.upstreamRequestIdHeaderHelp.upstreamNote')
     })
     items.push({ label: 'new-api / one-api', header: 'X-Oneapi-Request-Id' })
   }

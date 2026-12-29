@@ -191,7 +191,7 @@ unzip -t dist/*.s2plugin
 
 ```bash
 cd ../..
-SUB2API_TEST_PLUGIN_PACKAGE=plugins/my-openai-plugin/dist/my-openai-plugin.s2plugin \
+XIAOXIAO_TEST_PLUGIN_PACKAGE=plugins/my-openai-plugin/dist/my-openai-plugin.s2plugin \
   go test ./backend/internal/service -run '^TestPluginRuntimeIntegration$' -count=1
 ```
 

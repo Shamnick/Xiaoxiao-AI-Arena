@@ -41,7 +41,7 @@ type helperModeConfig struct {
 	Version           string `json:"version"`
 	Address           string `json:"address"`
 	Legacy            bool   `json:"legacy"`
-	NotSub2APILegacy  bool   `json:"not_sub2api_legacy"`
+	NotLegacyBanner   bool   `json:"not_xiaoxiao_legacy"`
 	CrashBeforeReady  bool   `json:"crash_before_ready"`
 	HangBeforeReady   bool   `json:"hang_before_ready"`
 	ReadyTimeoutMs    int    `json:"ready_timeout_ms"`
@@ -86,11 +86,11 @@ func runHelperProcess() {
 	cfgPath := os.Getenv(helperConfigPathEnv)
 	mode := readHelperConfig(cfgPath)
 
-	fs := flag.NewFlagSet("sub2api-helper", flag.ContinueOnError)
+	fs := flag.NewFlagSet("xiaoxiao-helper", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	showVersion := fs.Bool("version", false, "")
 	var gracefulCheck *bool
-	if !mode.Legacy && !mode.NotSub2APILegacy {
+	if !mode.Legacy && !mode.NotLegacyBanner {
 		gracefulCheck = fs.Bool(graceful.CheckFlag, false, "")
 	}
 	if err := fs.Parse(os.Args[1:]); err != nil {
@@ -102,7 +102,7 @@ func runHelperProcess() {
 		os.Exit(0)
 	}
 	if *showVersion {
-		if mode.NotSub2APILegacy {
+		if mode.NotLegacyBanner {
 			fmt.Printf("other-tool %s\n", mode.Version)
 			os.Exit(0)
 		}
@@ -474,7 +474,7 @@ func startHelperSupervisorFull(t *testing.T, binPath, cfgPath string) (*exec.Cmd
 
 func TestGracefulSupervisor_BlueGreenHotUpgrade_ZeroDroppedRequestsAndDrainsStreamsAndWS(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -621,7 +621,7 @@ func TestGracefulSupervisor_BlueGreenHotUpgrade_ZeroDroppedRequestsAndDrainsStre
 
 func TestGracefulSupervisor_FailedUpgradeAndCorruptedBinaryKeepBlueWorkerAlive(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -651,15 +651,15 @@ func TestGracefulSupervisor_FailedUpgradeAndCorruptedBinaryKeepBlueWorkerAlive(t
 	require.Equal(t, v1.PID, stillV1.PID)
 	require.Equal(t, "1.0.0", stillV1.Version)
 
-	// Case B: valid ELF binary that exits 0 on -version without Sub2API banner -> preflight rejects.
+	// Case B: valid ELF binary that exits 0 on -version without Xiaoxiao banner -> preflight rejects.
 	copyTestBinary(t, binPath)
-	writeHelperConfig(t, cfgPath, helperModeConfig{Version: "9.9.9", Address: addr, NotSub2APILegacy: true})
+	writeHelperConfig(t, cfgPath, helperModeConfig{Version: "9.9.9", Address: addr, NotLegacyBanner: true})
 	require.NoError(t, supCmd.Process.Signal(syscall.SIGUSR2))
 	time.Sleep(400 * time.Millisecond)
 
 	stillV1AfterOtherBin, err := fetchVersion(addr)
 	require.NoError(t, err)
-	require.Equal(t, v1.PID, stillV1AfterOtherBin.PID, "non-Sub2API binary accepting -version must not trigger legacy exec")
+	require.Equal(t, v1.PID, stillV1AfterOtherBin.PID, "non-Xiaoxiao binary accepting -version must not trigger legacy exec")
 
 	// Case C: valid binary on disk, but crashes during startup before READY (e.g. bad config edit).
 	writeHelperConfig(t, cfgPath, helperModeConfig{Version: "2.0.0-broken", Address: addr, CrashBeforeReady: true, ExitCode: 17})
@@ -673,7 +673,7 @@ func TestGracefulSupervisor_FailedUpgradeAndCorruptedBinaryKeepBlueWorkerAlive(t
 
 func TestGracefulSupervisor_LegacyBinaryRollbackExecHandoff(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -715,7 +715,7 @@ func TestGracefulSupervisor_LegacyBinaryRollbackExecHandoff(t *testing.T) {
 
 func TestGracefulSupervisor_UnexpectedWorkerCrashRespawnsAutomatically(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -751,7 +751,7 @@ func TestGracefulSupervisor_UnexpectedWorkerCrashRespawnsAutomatically(t *testin
 
 func TestGracefulSupervisor_ColdBootFailurePropagatesExitCode(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -776,7 +776,7 @@ func TestGracefulSupervisor_ColdBootFailurePropagatesExitCode(t *testing.T) {
 
 func TestGracefulSupervisor_PortChangeOnReload(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addrA := freeTCPAddr(t)
 	addrB := freeTCPAddr(t)
@@ -813,12 +813,12 @@ func TestGracefulSupervisor_SymlinkReleaseSwitchWithClosedStdin(t *testing.T) {
 	require.NoError(t, os.MkdirAll(relV1Dir, 0o755))
 	require.NoError(t, os.MkdirAll(relV2Dir, 0o755))
 
-	binV1 := filepath.Join(relV1Dir, "sub2api")
-	binV2 := filepath.Join(relV2Dir, "sub2api")
+	binV1 := filepath.Join(relV1Dir, "xiaoxiao")
+	binV2 := filepath.Join(relV2Dir, "xiaoxiao")
 	copyTestBinary(t, binV1)
 	copyTestBinary(t, binV2)
 
-	currentLink := filepath.Join(dir, "current-sub2api")
+	currentLink := filepath.Join(dir, "current-xiaoxiao")
 	require.NoError(t, os.Symlink(binV1, currentLink))
 
 	cfgPath := filepath.Join(dir, "mode.json")
@@ -863,7 +863,7 @@ func TestGracefulSupervisor_SymlinkReleaseSwitchWithClosedStdin(t *testing.T) {
 
 func TestGracefulSupervisor_H2CMultiplexedStreamDrain(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -934,7 +934,7 @@ func TestGracefulSupervisor_H2CMultiplexedStreamDrain(t *testing.T) {
 
 func TestGracefulSupervisor_HungReplacementWorkerTimesOutAndKeepsBlueAlive(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -976,7 +976,7 @@ func TestGracefulSupervisor_HungReplacementWorkerTimesOutAndKeepsBlueAlive(t *te
 
 func TestGracefulSupervisor_FirstSIGTERMHonorsDrainWindowAndSecondForcesAbort(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 
@@ -1039,7 +1039,7 @@ func TestGracefulSupervisor_FirstSIGTERMHonorsDrainWindowAndSecondForcesAbort(t 
 
 func TestGracefulSupervisor_BlueGreenDrainPreemptedByFirstSIGTERMHonorsShutdownTimeout(t *testing.T) {
 	dir := t.TempDir()
-	binPath := filepath.Join(dir, "sub2api")
+	binPath := filepath.Join(dir, "xiaoxiao")
 	cfgPath := filepath.Join(dir, "mode.json")
 	addr := freeTCPAddr(t)
 

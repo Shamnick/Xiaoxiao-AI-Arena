@@ -1918,7 +1918,7 @@ func (s *OpenAIGatewayService) handleNonStreamingResponse(ctx context.Context, r
 	bodyLooksLikeSSE := bodyHasSSEFraming(body)
 
 	// Detect SSE responses for ALL account types via Content-Type header.
-	// Some OpenAI-compatible upstreams (including other sub2api instances)
+	// Some OpenAI-compatible upstreams (including other xiaoxiao instances)
 	// may return SSE even when stream=false was requested.
 	if isEventStreamResponse(resp.Header) {
 		// The header can also be wrong the other way: a complete JSON document

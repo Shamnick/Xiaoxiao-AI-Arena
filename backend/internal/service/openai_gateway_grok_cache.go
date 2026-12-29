@@ -97,7 +97,7 @@ func resolveGrokCacheIdentity(c *gin.Context, body []byte, explicitKey, upstream
 
 	// generateSessionUUID hashes the whole seed before formatting it as a UUID.
 	// Include a versioned namespace so this identity cannot collide with other
-	// upstream session identifiers derived by sub2api.
+	// upstream session identifiers derived by xiaoxiao.
 	isolatedSeed := fmt.Sprintf("grok-prompt-cache:v1:%d:%s:%s", apiKeyID, model, seed)
 	return generateSessionUUID(isolatedSeed)
 }
@@ -213,7 +213,7 @@ func hasGrokResponsesToolIntent(body []byte) bool {
 
 // applyGrokFreeMessagesFunctionToolCacheRoute enables xAI's cache-capable
 // mixed-tools route only for known Free accounts. Pure client tools default to
-// the cache-capable route so an intermediate sub2api does not need to preserve
+// the cache-capable route so an intermediate xiaoxiao does not need to preserve
 // client-specific opt-in headers. Operators can explicitly disable this per
 // account when native search tools would change the desired behavior (#4486).
 func applyGrokFreeMessagesFunctionToolCacheRoute(body, intentSourceBody []byte, account *Account, cacheIdentity string) ([]byte, error) {
