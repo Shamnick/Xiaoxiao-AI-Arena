@@ -681,8 +681,8 @@ const releaseInfo = computed(() => appStore.releaseInfo)
 const buildType = computed(() => appStore.buildType)
 // 更新来源由部署者在 update.repo 中指定；为空表示未启用在线更新
 const updateRepo = computed(() => appStore.updateRepo)
-// 发布流程推送到 ghcr.io 的镜像，标签不带 v 前缀
-const dockerImage = computed(() => `ghcr.io/${updateRepo.value.split('/')[0].toLowerCase()}/sub2api`)
+// 发布流程推送到 ghcr.io 的镜像，镜像名与仓库名一致，标签不带 v 前缀
+const dockerImage = computed(() => `ghcr.io/${updateRepo.value.toLowerCase()}`)
 
 // Update process states (local to this component)
 const updating = ref(false)

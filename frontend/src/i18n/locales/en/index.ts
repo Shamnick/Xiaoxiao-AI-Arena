@@ -9,6 +9,7 @@ import admin from './admin'
 import misc from './misc'
 import brandHome from './brandHome'
 import studio from './studio'
+import about from './about'
 
 export default {
   adminAccessKeys,
@@ -22,4 +23,5 @@ export default {
   ...misc,
   ...brandHome,
   ...studio,
+  ...about,
 }

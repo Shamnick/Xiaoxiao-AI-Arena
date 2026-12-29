@@ -396,12 +396,10 @@
             rel="noopener noreferrer"
             class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
           >{{ t('home.docs') }}</a>
-          <a
-            :href="UPSTREAM_URL"
-            target="_blank"
-            rel="noopener noreferrer"
+          <router-link
+            to="/about"
             class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
-          >{{ t('brandHome.basedOn', { name: UPSTREAM_NAME }) }}</a>
+          >{{ t('brandHome.about') }}</router-link>
         </div>
       </div>
     </footer>
@@ -409,7 +407,6 @@
 </template>
 
 <script setup lang="ts">
-import { UPSTREAM_NAME, UPSTREAM_URL } from '@/constants/upstream'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'

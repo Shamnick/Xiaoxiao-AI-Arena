@@ -3,7 +3,7 @@ export default {
     titleLine1: '一个密钥，',
     titleLine2: '多家模型。',
     lead: '把多家 AI 模型接进你常用的工具，只需要改一个地址。每次调用都有账，账号出错自动切换。',
-    basedOn: '基于 {name} 修改（LGPL-3.0）',
+    about: '关于与开源许可',
     copyHint: '点击复制接口地址',
     create: '开始创作',
     studio: {

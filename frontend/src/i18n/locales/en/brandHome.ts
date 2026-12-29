@@ -3,7 +3,7 @@ export default {
     titleLine1: 'One key.',
     titleLine2: 'Many models.',
     lead: 'Bring models from several providers into the tools you already use by changing one address. Every call is itemized, and failed accounts are switched automatically.',
-    basedOn: 'Modified from {name} (LGPL-3.0)',
+    about: 'About & license',
     copyHint: 'Click to copy the base URL',
     create: 'Start creating',
     studio: {

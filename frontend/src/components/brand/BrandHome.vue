@@ -189,9 +189,9 @@
     <footer class="relative z-10 border-t border-primary-400/20 bg-dark-950/40 py-8 text-sm text-dark-200">
       <div class="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-3 px-5 sm:px-10">
         <span>&copy; {{ year }} {{ siteName }}</span>
-        <a :href="UPSTREAM_URL" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:underline">
-          {{ t('brandHome.basedOn', { name: UPSTREAM_NAME }) }}
-        </a>
+        <router-link to="/about" class="hover:text-white hover:underline">
+          {{ t('brandHome.about') }}
+        </router-link>
       </div>
     </footer>
   </div>
@@ -212,7 +212,6 @@ import NeonCard from './NeonCard.vue'
 import SiteHeader from './SiteHeader.vue'
 import { createSilkScene, SHAPE, type Placement, type Shape, type SilkScene, type SilkState } from './silkScene'
 import { useClipboard } from '@/composables/useClipboard'
-import { UPSTREAM_NAME, UPSTREAM_URL } from '@/constants/upstream'
 
 const props = defineProps<{
   siteName: string

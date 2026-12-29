@@ -210,6 +210,17 @@ const routes: RouteRecordRaw[] = [
       titleKey: 'apiDocs.title'
     }
   },
+  {
+    path: '/about',
+    name: 'About',
+    component: () => import('@/views/AboutView.vue'),
+    meta: {
+      requiresAuth: false,
+      backdrop: true,
+      title: 'About',
+      titleKey: 'about.title'
+    }
+  },
 
   // ==================== User Routes ====================
   {
