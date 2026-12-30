@@ -87,17 +87,17 @@ func (h *UsageHandler) Pulse(c *gin.Context) {
 		return
 	}
 
-	response.Success(c, gin.H{
-		"today_actual_cost":   stats.TodayActualCost,
-		"today_cost":          stats.TodayCost,
-		"today_requests":      stats.TodayRequests,
-		"today_tokens":        stats.TodayTokens,
-		"rpm":                 stats.Rpm,
-		"tpm":                 stats.Tpm,
-		"active_api_keys":     stats.ActiveAPIKeys,
-		"total_api_keys":      stats.TotalAPIKeys,
-		"average_duration_ms": stats.AverageDurationMs,
-		"generated_at":        timezone.Now().Format(time.RFC3339),
+	response.Success(c, usagePulse{
+		TodayActualCost:   stats.TodayActualCost,
+		TodayCost:         stats.TodayCost,
+		TodayRequests:     stats.TodayRequests,
+		TodayTokens:       stats.TodayTokens,
+		RPM:               stats.Rpm,
+		TPM:               stats.Tpm,
+		ActiveAPIKeys:     stats.ActiveAPIKeys,
+		TotalAPIKeys:      stats.TotalAPIKeys,
+		AverageDurationMs: stats.AverageDurationMs,
+		GeneratedAt:       timezone.Now().Format(time.RFC3339),
 	})
 }
 

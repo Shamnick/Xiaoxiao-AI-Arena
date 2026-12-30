@@ -21,8 +21,8 @@ const (
 	dataType             = "xiaoxiao-data"
 	legacyDataType       = "sub2api-data"
 	legacyBundleDataType = "sub2api-bundle"
-	dataVersion    = 1
-	dataPageCap    = 1000
+	dataVersion          = 1
+	dataPageCap          = 1000
 )
 
 type DataPayload struct {

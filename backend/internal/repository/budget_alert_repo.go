@@ -9,7 +9,7 @@ import (
 )
 
 type budgetAlertRepository struct {
-	db *sql.DB
+	db sqlExecutor
 }
 
 func NewBudgetAlertRepository(db *sql.DB) service.BudgetAlertRepository {
