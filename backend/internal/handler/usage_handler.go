@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -516,11 +517,35 @@ func (h *UsageHandler) DashboardTrend(c *gin.Context) {
 	}
 
 	response.Success(c, gin.H{
-		"trend":       trend,
-		"start_date":  parsed.StartTime.Format("2006-01-02"),
-		"end_date":    parsed.EndTime.Add(-24 * time.Hour).Format("2006-01-02"),
-		"granularity": granularity,
+		"trend":          trend,
+		"start_date":     parsed.StartTime.Format("2006-01-02"),
+		"end_date":       parsed.EndTime.Add(-24 * time.Hour).Format("2006-01-02"),
+		"granularity":    granularity,
+		"available_from": firstFullUsageDate(h.usageHistoryStart(c), parsed.StartTime.Location()),
 	})
+}
+
+// usageHistoryStart 读取失败时按不限处理：它只影响页面展示的范围，不该让统计接口报错。
+func (h *UsageHandler) usageHistoryStart(c *gin.Context) time.Time {
+	start, err := h.opsService.UsageHistoryStart(c.Request.Context(), time.Now())
+	if err != nil {
+		slog.WarnContext(c.Request.Context(), "read usage retention failed", "error", err)
+		return time.Time{}
+	}
+	return start
+}
+
+// firstFullUsageDate 返回用户时区内明细完整的第一天，空字符串表示没有保留期限制。
+func firstFullUsageDate(start time.Time, loc *time.Location) string {
+	if start.IsZero() {
+		return ""
+	}
+	local := start.In(loc)
+	day := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, loc)
+	if day.Before(start) {
+		day = day.AddDate(0, 0, 1)
+	}
+	return day.Format("2006-01-02")
 }
 
 // DashboardModels handles getting user model usage statistics

@@ -63,6 +63,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Icon from '@/components/icons/Icon.vue'
+import { useClipboard } from '@/composables/useClipboard'
 import { setLocale } from '@/i18n'
 import { useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
 import { ACCENT_TONES, appearancePrefs, setAccentTone, setReducedMotion } from '@/utils/appearance'
@@ -84,6 +85,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
 const appStore = useAppStore()
+const { copyToClipboard } = useClipboard()
 const onboardingStore = useOnboardingStore()
 
 const open = ref(false)
@@ -103,13 +105,7 @@ function goStudio(mode: 'text' | 'image' | 'video' | 'audio') {
 }
 
 async function copyBaseUrl() {
-  const url = `${window.location.origin}/v1`
-  try {
-    await navigator.clipboard.writeText(url)
-    flashStatus(t('features.command.actions.copiedBaseUrl'))
-  } catch {
-    flashStatus(url)
-  }
+  await copyToClipboard(`${window.location.origin}/v1`, t('features.command.actions.copiedBaseUrl'))
 }
 
 function toggleLocale() {
@@ -258,12 +254,12 @@ function onOpenEvent() {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
-  window.addEventListener('xiaoxiao:command-palette', onOpenEvent as EventListener)
+  window.addEventListener('xiaoxiao:command-palette', onOpenEvent)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  window.removeEventListener('xiaoxiao:command-palette', onOpenEvent as EventListener)
+  window.removeEventListener('xiaoxiao:command-palette', onOpenEvent)
 })
 
 defineExpose({ open: toggle, close })

@@ -70,9 +70,9 @@
               :placeholder="t('features.insights.budgetPlaceholder')"
               :aria-label="t('features.insights.budgetPlaceholder')"
             >
-            <button type="submit" class="btn btn-primary btn-sm shrink-0">{{ t('features.insights.budgetSave') }}</button>
+            <button type="submit" class="btn btn-primary btn-sm shrink-0" :disabled="saving">{{ t('features.insights.budgetSave') }}</button>
           </form>
-          <button v-if="insights.budget" type="button" class="mt-2 text-xs text-gray-500 hover:text-gray-800 dark:text-dark-300 dark:hover:text-white" @click="clearBudget">{{ t('features.insights.budgetClear') }}</button>
+          <button v-if="insights.budget" type="button" class="mt-2 text-xs text-gray-500 hover:text-gray-800 dark:text-dark-300 dark:hover:text-white" :disabled="saving" @click="clearBudget">{{ t('features.insights.budgetClear') }}</button>
 
           <div v-if="insights.budget" class="mt-3 space-y-2">
             <div class="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-dark-800">
@@ -86,6 +86,16 @@
             <p class="text-xs text-gray-500 dark:text-dark-300">
               {{ money(insights.budget.spent) }} / {{ money(insights.budget.limit) }} · {{ t('features.insights.budgetRemaining', { amount: money(insights.budget.remaining) }) }}
             </p>
+            <div class="border-t border-gray-200 pt-3 dark:border-primary-400/15">
+              <div class="flex items-center justify-between gap-3">
+                <span id="budget-email-label" class="text-sm font-medium text-gray-900 dark:text-white">{{ t('features.insights.budgetEmail') }}</span>
+                <Toggle :model-value="insights.budget_notify_enabled" aria-labelledby="budget-email-label" @update:model-value="setNotify" />
+              </div>
+              <p class="mt-1.5 text-xs leading-relaxed text-gray-500 dark:text-dark-300">
+                {{ t(insights.budget_email_available ? 'features.insights.budgetEmailHint' : 'features.insights.budgetEmailUnavailable') }}
+                <router-link v-if="canManageEmails" to="/profile" class="whitespace-nowrap text-primary-700 hover:underline dark:text-primary-300">{{ t('features.insights.budgetEmailManage') }}</router-link>
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -98,15 +108,22 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
 import Skeleton from '@/components/common/Skeleton.vue'
+import Toggle from '@/components/common/Toggle.vue'
 import { usageAPI, type UsageInsights } from '@/api/usage'
-import { loadBudgetLimit, saveBudgetLimit } from '@/utils/budget'
+import { userAPI } from '@/api/user'
+import { useAppStore } from '@/stores/app'
+import { clearLegacyBudget, readLegacyBudget } from '@/utils/budget'
+import { extractApiErrorMessage } from '@/utils/apiError'
 import { formatNumber, formatTokensK } from '@/utils/format'
 import { markOnboardingTask } from '@/utils/onboardingTasks'
 
 const { t } = useI18n()
 const insights = ref<UsageInsights | null>(null)
 const loading = ref(false)
-const budgetInput = ref(loadBudgetLimit() !== null ? String(loadBudgetLimit()) : '')
+const appStore = useAppStore()
+const saving = ref(false)
+const budgetInput = ref('')
+const canManageEmails = computed(() => insights.value?.budget_email_available && appStore.cachedPublicSettings?.balance_low_notify_enabled)
 
 function money(value: number) {
   if (!Number.isFinite(value)) return '$0.0000'
@@ -132,8 +149,8 @@ const budgetMessage = computed(() => {
 async function load() {
   loading.value = true
   try {
-    const budget = loadBudgetLimit()
-    insights.value = await usageAPI.getInsights(budget ? { budget } : undefined)
+    insights.value = await usageAPI.getInsights()
+    budgetInput.value = insights.value.budget ? String(insights.value.budget.limit) : ''
     markOnboardingTask('insight_viewed')
   } catch (error) {
     console.warn('Failed to load usage insights:', error)
@@ -142,21 +159,49 @@ async function load() {
   }
 }
 
-function saveBudget() {
-  const value = Number(budgetInput.value)
-  if (!Number.isFinite(value) || value <= 0) {
-    clearBudget()
-    return
+/** 旧版把预算存在浏览器里：账户还没有预算时移交过去，之后本地不再保留 */
+async function migrateLegacyBudget() {
+  const legacy = readLegacyBudget()
+  if (legacy === null || !insights.value) return
+  if (!insights.value.budget) {
+    try {
+      await userAPI.updateProfile({ monthly_budget: legacy })
+    } catch {
+      return
+    }
+    await load()
   }
-  saveBudgetLimit(value)
-  void load()
+  clearLegacyBudget()
+}
+
+async function update(profile: { monthly_budget?: number; monthly_budget_notify_enabled?: boolean }) {
+  saving.value = true
+  try {
+    await userAPI.updateProfile(profile)
+    appStore.showSuccess(t('features.insights.budgetSaved'))
+    await load()
+  } catch (error) {
+    appStore.showError(extractApiErrorMessage(error, t('features.insights.budgetSaveFailed')))
+  } finally {
+    saving.value = false
+  }
+}
+
+function saveBudget() {
+  const value = Math.round(Number(budgetInput.value) * 100) / 100
+  void update({ monthly_budget: Number.isFinite(value) && value > 0 ? value : 0 })
 }
 
 function clearBudget() {
-  budgetInput.value = ''
-  saveBudgetLimit(null)
-  void load()
+  void update({ monthly_budget: 0 })
 }
 
-onMounted(() => { void load() })
+function setNotify(enabled: boolean) {
+  void update({ monthly_budget_notify_enabled: enabled })
+}
+
+onMounted(async () => {
+  await load()
+  await migrateLegacyBudget()
+})
 </script>

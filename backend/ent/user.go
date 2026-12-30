@@ -63,6 +63,10 @@ type User struct {
 	BalanceNotifyThreshold *float64 `json:"balance_notify_threshold,omitempty"`
 	// BalanceNotifyExtraEmails holds the value of the "balance_notify_extra_emails" field.
 	BalanceNotifyExtraEmails string `json:"balance_notify_extra_emails,omitempty"`
+	// MonthlyBudget holds the value of the "monthly_budget" field.
+	MonthlyBudget *float64 `json:"monthly_budget,omitempty"`
+	// MonthlyBudgetNotifyEnabled holds the value of the "monthly_budget_notify_enabled" field.
+	MonthlyBudgetNotifyEnabled bool `json:"monthly_budget_notify_enabled,omitempty"`
 	// TotalRecharged holds the value of the "total_recharged" field.
 	TotalRecharged float64 `json:"total_recharged,omitempty"`
 	// RpmLimit holds the value of the "rpm_limit" field.
@@ -239,9 +243,9 @@ func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case user.FieldTotpEnabled, user.FieldRestrictPublicGroups, user.FieldBalanceNotifyEnabled:
+		case user.FieldTotpEnabled, user.FieldRestrictPublicGroups, user.FieldBalanceNotifyEnabled, user.FieldMonthlyBudgetNotifyEnabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldBalance, user.FieldFrozenBalance, user.FieldBalanceNotifyThreshold, user.FieldTotalRecharged:
+		case user.FieldBalance, user.FieldFrozenBalance, user.FieldBalanceNotifyThreshold, user.FieldMonthlyBudget, user.FieldTotalRecharged:
 			values[i] = new(sql.NullFloat64)
 		case user.FieldID, user.FieldConcurrency, user.FieldRpmLimit:
 			values[i] = new(sql.NullInt64)
@@ -413,6 +417,19 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field balance_notify_extra_emails", values[i])
 			} else if value.Valid {
 				_m.BalanceNotifyExtraEmails = value.String
+			}
+		case user.FieldMonthlyBudget:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field monthly_budget", values[i])
+			} else if value.Valid {
+				_m.MonthlyBudget = new(float64)
+				*_m.MonthlyBudget = value.Float64
+			}
+		case user.FieldMonthlyBudgetNotifyEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field monthly_budget_notify_enabled", values[i])
+			} else if value.Valid {
+				_m.MonthlyBudgetNotifyEnabled = value.Bool
 			}
 		case user.FieldTotalRecharged:
 			if value, ok := values[i].(*sql.NullFloat64); !ok {
@@ -612,6 +629,14 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("balance_notify_extra_emails=")
 	builder.WriteString(_m.BalanceNotifyExtraEmails)
+	builder.WriteString(", ")
+	if v := _m.MonthlyBudget; v != nil {
+		builder.WriteString("monthly_budget=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("monthly_budget_notify_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MonthlyBudgetNotifyEnabled))
 	builder.WriteString(", ")
 	builder.WriteString("total_recharged=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalRecharged))

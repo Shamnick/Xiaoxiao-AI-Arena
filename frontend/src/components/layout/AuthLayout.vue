@@ -14,7 +14,7 @@
     </aside>
 
     <main class="relative flex min-w-0 items-center justify-center px-5 py-10 sm:px-8">
-      <div class="w-full max-w-md rounded-3xl border border-primary-400/40 bg-dark-950/50 p-6 shadow-[0_0_70px_rgba(34,211,238,0.16)] sm:p-9">
+      <div class="w-full max-w-md rounded-3xl border border-primary-400/40 bg-dark-950/50 p-6 shadow-[0_0_70px_rgb(var(--c-primary-400)_/_0.16)] sm:p-9">
         <div class="mb-8 flex min-h-12 items-center gap-3">
           <!-- Custom Logo or Default Logo -->
           <template v-if="settingsLoaded">

@@ -453,6 +453,13 @@ func ProvideSubscriptionExpiryService(userSubRepo UserSubscriptionRepository, se
 	return svc
 }
 
+// ProvideBudgetNotifyService creates and starts BudgetNotifyService.
+func ProvideBudgetNotifyService(repo BudgetAlertRepository, notificationEmailService *NotificationEmailService, lockCache LeaderLockCache, db *sql.DB) *BudgetNotifyService {
+	svc := NewBudgetNotifyService(repo, notificationEmailService, lockCache, db)
+	svc.Start()
+	return svc
+}
+
 // ProvideTimingWheelService creates and starts TimingWheelService
 func ProvideTimingWheelService() (*TimingWheelService, error) {
 	svc, err := NewTimingWheelService()
@@ -976,6 +983,7 @@ var ProviderSet = wire.NewSet(
 	ProvideClaudeCodeVersionSyncService,
 	ProvideProxyExpiryService,
 	ProvideSubscriptionExpiryService,
+	ProvideBudgetNotifyService,
 	ProvideTimingWheelService,
 	ProvideDashboardAggregationService,
 	ProvideUsageCleanupService,

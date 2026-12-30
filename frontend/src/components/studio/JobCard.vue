@@ -14,6 +14,7 @@
             </button>
             <div class="action-bar absolute inset-x-0 bottom-0 flex flex-wrap gap-1.5 bg-gradient-to-t from-dark-950/90 to-transparent p-2 pt-8 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               <a :href="view.src" :download="fileName(view)" target="_blank" rel="noopener noreferrer" class="action">{{ t('studio.media.download') }}</a>
+              <button type="button" class="action" data-test="share-card" @click="emit('share', view.src)">{{ t('workPoster.open') }}</button>
               <button v-for="target in targets(view)" :key="target" type="button" class="action" @click="emit('reuse', job.outputs[view.index], target)">{{ t(`studio.media.reuse.${target}`) }}</button>
             </div>
           </template>
@@ -90,7 +91,7 @@ export type ReuseTarget = 'reference' | 'animate' | 'edit' | 'extend'
 interface View { index: number; kind: 'image' | 'video' | 'audio'; src: string; text?: string }
 
 const props = defineProps<{ job: StudioJob; /** 当前密钥能否编辑和延长视频 */ editable: boolean }>()
-const emit = defineEmits<{ zoom: [srcs: string[], index: number]; reuse: [output: StudioJob['outputs'][number], target: ReuseTarget]; prompt: [prompt: string]; remove: [] }>()
+const emit = defineEmits<{ zoom: [srcs: string[], index: number]; reuse: [output: StudioJob['outputs'][number], target: ReuseTarget]; prompt: [prompt: string]; remove: []; /** 把图片做成分享卡 */ share: [src: string] }>()
 const { t } = useI18n()
 const { copyToClipboard } = useClipboard()
 
@@ -175,7 +176,7 @@ const took = computed(() => {
 .action { @apply rounded-lg border border-white/25 bg-dark-950/80 px-2.5 py-1 text-xs text-white transition-colors hover:border-primary-300 hover:text-primary-200; }
 .chip { @apply rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-gray-700 transition-colors hover:border-primary-400 hover:text-primary-700 dark:border-primary-400/25 dark:text-dark-100 dark:hover:border-primary-300 dark:hover:text-primary-200; }
 .weaving {
-  background: linear-gradient(110deg, transparent 30%, rgba(34, 211, 238, 0.14) 45%, rgba(238, 91, 255, 0.12) 55%, transparent 70%) 0 0 / 260% 100%;
+  background: linear-gradient(110deg, transparent 30%, rgb(var(--c-primary-400) / 0.14) 45%, rgb(var(--c-neon-400) / 0.12) 55%, transparent 70%) 0 0 / 260% 100%;
   animation: weave 3s linear infinite;
 }
 @keyframes weave { from { background-position: 130% 0; } to { background-position: -130% 0; } }

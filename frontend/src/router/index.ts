@@ -404,6 +404,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: false,
       requiresAdmin: false,
+      backdrop: true,
       title: 'Payment Result',
       titleKey: 'payment.result.title',
       requiresPayment: false

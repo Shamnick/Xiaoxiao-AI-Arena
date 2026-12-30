@@ -1,8 +1,8 @@
 <template>
-  <div v-if="user" class="relative">
+  <div v-if="user" class="group/pulse relative">
     <router-link
       :to="isAdmin ? '/admin/dashboard' : '/usage'"
-      class="group flex items-center gap-2 rounded-xl border border-gray-200/80 bg-white/60 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-primary-400/60 hover:text-gray-950 dark:border-primary-400/20 dark:bg-dark-950/40 dark:text-dark-100 dark:hover:text-white"
+      class="flex items-center gap-2 rounded-xl border border-gray-200/80 bg-white/60 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-primary-400/60 hover:text-gray-950 dark:border-primary-400/20 dark:bg-dark-950/40 dark:text-dark-100 dark:hover:text-white"
       :aria-label="t('features.pulse.title')"
     >
       <span class="relative flex h-2 w-2" aria-hidden="true">
@@ -10,8 +10,8 @@
         <span class="relative inline-flex h-2 w-2 rounded-full bg-primary-500 dark:bg-primary-300"></span>
       </span>
       <span class="hidden whitespace-nowrap sm:inline">
-        {{ t('features.pulse.title') }}
-        <span class="ml-1 font-semibold tabular-nums text-primary-700 dark:text-primary-300">{{ pulse ? formatCost(pulse.today_actual_cost) : '—' }}</span>
+        <span class="hidden 2xl:inline">{{ t('features.pulse.title') }}</span>
+        <span class="2xl:ml-1 font-semibold tabular-nums text-primary-700 dark:text-primary-300">{{ pulse ? formatCost(pulse.today_actual_cost) : '—' }}</span>
       </span>
       <span
         v-if="isAdmin && alertsCount > 0"
@@ -22,8 +22,10 @@
     </router-link>
 
     <div
-      class="pointer-events-none invisible absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-gray-200 bg-white p-3 text-xs opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 dark:border-dark-700 dark:bg-dark-800"
+      data-test="pulse-details"
+      class="invisible absolute right-0 top-full z-40 w-64 pt-2 text-xs opacity-0 transition-opacity group-focus-within/pulse:visible group-focus-within/pulse:opacity-100 group-hover/pulse:visible group-hover/pulse:opacity-100"
     >
+      <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-xl dark:border-dark-700 dark:bg-dark-800">
       <p class="mb-2 font-semibold text-gray-900 dark:text-white">{{ t('features.pulse.title') }}</p>
       <p v-if="!pulse && loading" class="text-gray-500 dark:text-dark-300">{{ t('features.pulse.loading') }}</p>
       <p v-else-if="!pulse" class="text-gray-500 dark:text-dark-300">{{ t('features.pulse.unavailable') }}</p>
@@ -55,6 +57,7 @@
       </dl>
       <div v-if="isAdmin" class="mt-2 border-t border-gray-100 pt-2 dark:border-dark-700">
         <router-link to="/admin/dashboard" class="text-primary-700 hover:underline dark:text-primary-300">{{ t('features.pulse.adminAlertsTitle') }}</router-link>
+      </div>
       </div>
     </div>
   </div>

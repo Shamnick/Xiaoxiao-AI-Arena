@@ -23,17 +23,20 @@ describe('model classification', () => {
     ['grok-imagine-image', 'image'], ['grok-imagine-video', 'video'], ['doubao-seedance-2-0', 'video'], ['text-embedding-3-large', null],
     ['happywan-prime', 'video'], ['wan3.0-video', 'video'], ['MiniMax-H3', 'video'], ['MiniMax-M4', 'text'], ['omni_1_2_flash-fl', 'video'], ['pixverse-v6-720p-audio', 'video'],
     ['doubao-seedream-5-5-261028', 'image'], ['qwen-image-3.0', 'image'], ['gemini-nano-banana-3', 'image'],
-    ['eleven_v3', 'audio'], ['scribe_v3', 'audio'], ['music_v2', 'audio'], ['lyria-3-pro-preview', 'audio'], ['seed-audio-1-5', 'audio'], ['seedance-asset', null]
+    ['eleven_v3', 'audio'], ['scribe_v3', 'audio'], ['music_v2', 'audio'], ['lyria-3-pro-preview', 'audio'], ['seed-audio-1-5', 'audio'], ['seedance-asset', null], ['grok-voice-latest', null]
   ])('%s → %s', (model, mode) => expect(modelMode(model)).toBe(mode))
 
   it('only offers protocols the group platform can serve', () => {
     expect(protocolsFor('text', { platform: 'anthropic' })).not.toContain('gemini')
+    expect(protocolsFor('text', { platform: 'composite' }, 'gemini-3-pro')).toContain('gemini')
+    expect(protocolsFor('text', { platform: 'composite' }, 'claude-opus-4-8')).not.toContain('gemini')
     expect(protocolsFor('image', { platform: 'anthropic' })).toEqual([])
+    expect(protocolsFor('image', { platform: 'openai' }, 'gpt-image-2')).toContain('images-async')
     expect(protocolsFor('video', { platform: 'grok' })).toEqual(['grok-video'])
     expect(protocolsFor('video', { platform: 'openai' })).toEqual(['openai-video', 'seedance'])
     expect(protocolsFor('video', { platform: 'composite' }, 'kling-2.5')).toEqual(['openai-video'])
     expect(protocolsFor('video', { platform: 'composite' }, 'doubao-seedance-2.5')).toEqual(['openai-video', 'seedance'])
-    expect(protocolsFor('image', { platform: 'composite' }, 'qwen-image-3.0')).toEqual(['images', 'images-async'])
+    expect(protocolsFor('image', { platform: 'composite' }, 'qwen-image-3.0')).toEqual(['images'])
     expect(protocolsFor('image', { platform: 'composite' }, 'gemini-nano-banana-3')).toEqual(['gemini-image'])
     expect(protocolsFor('image', { platform: 'openai' }, 'gemini-nano-banana-3')).toEqual(['images', 'images-async'])
     expect(protocolsFor('image', undefined)).toEqual([])

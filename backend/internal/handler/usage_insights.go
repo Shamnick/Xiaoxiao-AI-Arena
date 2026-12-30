@@ -3,7 +3,6 @@ package handler
 import (
 	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -69,6 +68,8 @@ type usageInsights struct {
 	DaysInMonth           int                 `json:"days_in_month"`
 	TopModels             []usageInsightModel `json:"top_models"`
 	Budget                *usageInsightBudget `json:"budget,omitempty"`
+	BudgetNotifyEnabled   bool                `json:"budget_notify_enabled"`
+	BudgetEmailAvailable  bool                `json:"budget_email_available"`
 	GeneratedAt           string              `json:"generated_at"`
 }
 
@@ -134,20 +135,25 @@ func (h *UsageHandler) Insights(c *gin.Context) {
 		response.ErrorFrom(c, err)
 		return
 	}
+	if lastMonthStart.Before(h.usageHistoryStart(c)) {
+		// 上月明细已被清理掉一部分，环比会虚高，不展示。
+		lastMonthStats = nil
+	}
 	models, err := h.usageService.GetUserModelStats(ctx, subject.UserID, monthStart, nextMonth)
 	if err != nil {
 		response.ErrorFrom(c, err)
 		return
 	}
 
-	var budgetLimit *float64
-	if raw := strings.TrimSpace(c.Query("budget")); raw != "" {
-		if v, parseErr := strconv.ParseFloat(raw, 64); parseErr == nil && v > 0 && !math.IsNaN(v) && !math.IsInf(v, 0) {
-			budgetLimit = &v
-		}
+	budgetLimit, budgetNotify, err := h.usageService.GetMonthlyBudget(ctx, subject.UserID)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
 	}
 
 	result := buildUsageInsights(monthStart, nextMonth, now, monthStats, todayStats, lastMonthStats, models, budgetLimit)
+	result.BudgetNotifyEnabled = budgetNotify
+	result.BudgetEmailAvailable = h.settingService != nil && h.settingService.IsEmailDeliveryConfigured(ctx)
 	response.Success(c, result)
 }
 

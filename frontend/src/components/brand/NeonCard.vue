@@ -38,14 +38,14 @@ function reset() {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(22rem circle at var(--x, 50%) var(--y, 0%), rgba(34, 211, 238, 0.17), rgba(225, 29, 245, 0.08) 45%, transparent 70%);
+  background: radial-gradient(22rem circle at var(--x, 50%) var(--y, 0%), rgb(var(--c-primary-400) / 0.17), rgb(var(--c-neon-500) / 0.08) 45%, transparent 70%);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
 }
 .neon-card:hover {
-  border-color: rgba(34, 211, 238, 0.6);
-  box-shadow: 0 0 44px rgba(34, 211, 238, 0.18);
+  border-color: rgb(var(--c-primary-400) / 0.6);
+  box-shadow: 0 0 44px rgb(var(--c-primary-400) / 0.18);
 }
 .neon-card:hover::before { opacity: 1; }
 .neon-card > :slotted(*) { position: relative; }

@@ -1,3 +1,8 @@
+/** 主色与点缀色取自 style.css 里的 CSS 变量，切换主题色调时全站一起变 */
+function tone(name, shades) {
+  return Object.fromEntries(shades.map((shade) => [shade, `rgb(var(--c-${name}-${shade}) / <alpha-value>)`]))
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
@@ -5,20 +10,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 主色调 - 霓虹青
-        primary: {
-          50: '#ecfeff',
-          100: '#cffafe',
-          200: '#a5f3fc',
-          300: '#67e8f9',
-          400: '#22d3ee',
-          500: '#06b6d4',
-          600: '#0b7c98',
-          700: '#0e6a84',
-          800: '#155468',
-          900: '#164557',
-          950: '#072f3f'
-        },
+        // 主色调 - 默认霓虹青
+        primary: tone('primary', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]),
         // 中性灰统一带一点蓝，浅色页面与夜色侧边栏才属于同一套颜色
         gray: {
           50: '#f5f8fc',
@@ -62,13 +55,7 @@ export default {
           950: '#020617'
         },
         // 霓虹品红：与主色成对使用，只做点缀
-        neon: {
-          300: '#f5a8ff',
-          400: '#ee5bff',
-          500: '#e11df5',
-          600: '#b80fce',
-          700: '#8f0ca3'
-        }
+        neon: tone('neon', [300, 400, 500, 600, 700])
       },
       fontFamily: {
         sans: [
@@ -91,20 +78,20 @@ export default {
       boxShadow: {
         glass: '0 8px 32px rgba(0, 0, 0, 0.08)',
         'glass-sm': '0 4px 16px rgba(0, 0, 0, 0.06)',
-        glow: '0 0 20px rgba(34, 211, 238, 0.28)',
-        'glow-lg': '0 0 40px rgba(34, 211, 238, 0.4)',
+        glow: '0 0 20px rgb(var(--c-primary-400) / 0.28)',
+        'glow-lg': '0 0 40px rgb(var(--c-primary-400) / 0.4)',
         card: '0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06)',
         'card-hover': '0 10px 40px rgba(0, 0, 0, 0.08)',
         'inner-glow': 'inset 0 1px 0 rgba(255, 255, 255, 0.1)'
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-primary': 'linear-gradient(135deg, #22d3ee 0%, #0b7c98 100%)',
+        'gradient-primary': 'linear-gradient(135deg, rgb(var(--c-primary-400)) 0%, rgb(var(--c-primary-600)) 100%)',
         'gradient-dark': 'linear-gradient(135deg, #131e38 0%, #020617 100%)',
         'gradient-glass':
           'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
         'mesh-gradient':
-          'radial-gradient(at 40% 20%, rgba(34, 211, 238, 0.14) 0px, transparent 50%), radial-gradient(at 80% 0%, rgba(225, 29, 245, 0.1) 0px, transparent 50%), radial-gradient(at 0% 50%, rgba(124, 92, 255, 0.1) 0px, transparent 50%)'
+          'radial-gradient(at 40% 20%, rgb(var(--c-primary-400) / 0.14) 0px, transparent 50%), radial-gradient(at 80% 0%, rgb(var(--c-neon-500) / 0.1) 0px, transparent 50%), radial-gradient(at 0% 50%, rgba(124, 92, 255, 0.1) 0px, transparent 50%)'
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
@@ -142,8 +129,8 @@ export default {
           '100%': { backgroundPosition: '200% 0' }
         },
         glow: {
-          '0%': { boxShadow: '0 0 20px rgba(34, 211, 238, 0.25)' },
-          '100%': { boxShadow: '0 0 30px rgba(34, 211, 238, 0.4)' }
+          '0%': { boxShadow: '0 0 20px rgb(var(--c-primary-400) / 0.25)' },
+          '100%': { boxShadow: '0 0 30px rgb(var(--c-primary-400) / 0.4)' }
         }
       },
       backdropBlur: {

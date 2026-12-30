@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="og-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#020617"/><stop offset="0.55" stop-color="#071226"/><stop offset="1" stop-color="#140a28"/>
+    </linearGradient>
+    <linearGradient id="og-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="0.55" stop-color="#9b8cff"/><stop offset="1" stop-color="#f03dff"/>
+    </linearGradient>
+    <radialGradient id="og-a" cx="0.12" cy="0" r="0.7"><stop offset="0" stop-color="#22d3ee" stop-opacity="0.32"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+    <radialGradient id="og-b" cx="0.85" cy="0.55" r="0.55"><stop offset="0" stop-color="#c21bd6" stop-opacity="0.38"/><stop offset="1" stop-color="#c21bd6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#og-bg)"/>
+  <rect width="1200" height="630" fill="url(#og-a)"/>
+  <rect width="1200" height="630" fill="url(#og-b)"/>
+  <svg x="760" y="130" width="370" height="370" viewBox="0 0 512 512" >
+  <title id="title">小小科技</title>
+  <desc id="desc">小小科技品牌标志：四片刀刃汇成一个 X，透明底。</desc>
+  <defs>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22D3EE"/><stop offset="1" stop-color="#5B7CFF"/></linearGradient>
+    <linearGradient id="pink" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#F63DFF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient>
+  </defs>
+  <!-- 每片刀刃分亮、暗两个切面 -->
+  <path fill="url(#cyan)" d="M28 44H152L246 178L206 240Z"/>
+  <path fill="#0E8FD8" d="M28 44L206 240L176 252Z"/>
+  <path fill="url(#pink)" d="M484 44H360L266 178L306 240Z"/>
+  <path fill="#A21CCB" d="M484 44L306 240L336 252Z"/>
+  <path fill="url(#pink)" d="M28 468H152L246 334L206 272Z"/>
+  <path fill="#A21CCB" d="M28 468L206 272L176 260Z"/>
+  <path fill="url(#cyan)" d="M484 468H360L266 334L306 272Z"/>
+  <path fill="#0E8FD8" d="M484 468L306 272L336 260Z"/>
+</svg>
+  <text x="84" y="306" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="132" font-weight="600" fill="#f4feff">小小科技</text>
+  <text x="90" y="372" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" fill="#67e8f9" letter-spacing="7">XIAOXIAO TECH</text>
+  <text x="90" y="462" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="33" fill="#cfdaec">AI 模型统一网关 · 创作台 · 用量洞察</text>
+  <rect x="90" y="512" width="240" height="6" rx="3" fill="url(#og-line)"/>
+</svg>

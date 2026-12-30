@@ -40,8 +40,8 @@
         </div>
         <div class="p-5 sm:p-6" :aria-busy="loading">
           <p v-if="loadError" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ loadError }}</p>
-          <p v-else-if="loading" role="status" class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">{{ t('mcp.loading') }}</p>
-          <p v-else-if="grants.length === 0" class="rounded-xl border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500 dark:border-dark-700 dark:text-gray-400">{{ t('mcp.empty') }}</p>
+          <KnotSpinner v-else-if="loading" class="py-8" :label="t('mcp.loading')" />
+          <EmptyState v-else-if="grants.length === 0" class="py-10" :title="t('mcp.empty')" />
           <ul v-else class="divide-y divide-gray-100 dark:divide-dark-700">
             <li v-for="grant in grants" :key="grant.id" class="flex items-start justify-between gap-4 py-5 first:pt-0 last:pb-0" :data-grant-id="grant.id">
               <div class="min-w-0 space-y-2">
@@ -79,6 +79,8 @@
 </template>
 
 <script setup lang="ts">
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
+import EmptyState from '@/components/common/EmptyState.vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { mcpAPI, type MCPGrant } from '@/api/mcp'

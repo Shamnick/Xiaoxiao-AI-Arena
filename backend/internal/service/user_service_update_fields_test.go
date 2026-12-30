@@ -34,6 +34,11 @@ func TestUpdateProfile_OnlyDeclaresRequestedColumns(t *testing.T) {
 			req:  UpdateProfileRequest{Username: &username, BalanceNotifyThreshold: float64Ptr(1.5)},
 			want: UserUpdateFields{Username: true, BalanceNotifySettings: true},
 		},
+		{
+			name: "monthly budget only",
+			req:  UpdateProfileRequest{MonthlyBudget: float64Ptr(20)},
+			want: UserUpdateFields{MonthlyBudgetSettings: true},
+		},
 	}
 
 	for _, tt := range tests {
@@ -80,4 +85,21 @@ func TestUpdateStatus_OnlyDeclaresStatus(t *testing.T) {
 
 	require.NoError(t, svc.UpdateStatus(context.Background(), 7, StatusDisabled))
 	require.Equal(t, []UserUpdateFields{{Status: true}}, repo.updateFields)
+}
+
+func TestUpdateProfile_MonthlyBudget(t *testing.T) {
+	repo := &mockUserRepo{getByIDUser: &User{ID: 7, MonthlyBudget: float64Ptr(20), MonthlyBudgetNotifyEnabled: true}}
+	svc := NewUserService(repo, nil, nil, nil)
+
+	user, err := svc.UpdateProfile(context.Background(), 7, UpdateProfileRequest{MonthlyBudget: float64Ptr(35)})
+	require.NoError(t, err)
+	require.Equal(t, 35.0, *user.MonthlyBudget)
+	require.True(t, user.MonthlyBudgetNotifyEnabled, "changing the amount must keep the email switch")
+
+	user, err = svc.UpdateProfile(context.Background(), 7, UpdateProfileRequest{MonthlyBudget: float64Ptr(0)})
+	require.NoError(t, err)
+	require.Nil(t, user.MonthlyBudget, "zero clears the budget")
+
+	_, err = svc.UpdateProfile(context.Background(), 7, UpdateProfileRequest{MonthlyBudget: float64Ptr(1e12)})
+	require.ErrorIs(t, err, ErrMonthlyBudgetInvalid)
 }

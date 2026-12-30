@@ -1,8 +1,9 @@
-import { onMounted, onUnmounted, nextTick } from 'vue'
+import { onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { driver, type Driver, type DriveStep } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import { useAuthStore as useUserStore } from '@/stores/auth'
 import { useOnboardingStore } from '@/stores/onboarding'
+import { useAdminComplianceStore } from '@/stores/adminCompliance'
 import { useI18n } from 'vue-i18n'
 import { getAdminSteps, getUserSteps } from '@/components/Guide/steps'
 
@@ -15,6 +16,7 @@ export function useOnboardingTour(options: OnboardingOptions) {
   const { t } = useI18n()
   const userStore = useUserStore()
   const onboardingStore = useOnboardingStore()
+  const complianceStore = useAdminComplianceStore()
   const storageVersion = 'v4_interactive' // Bump version for new tour type
 
   // Timing constants for better maintainability
@@ -543,9 +545,20 @@ export function useOnboardingTour(options: OnboardingOptions) {
     }
 
     if (!options.autoStart || hasSeen()) return
-    autoStartTimer = setTimeout(() => {
-      void startTour()
-    }, TIMING.AUTO_START_DELAY_MS)
+    // 合规确认必须先处理，等它不再需要显示后才开始，免得引导盖在确认框上
+    const stopWaiting = watch(
+      () => complianceStore.initialized && !complianceStore.shouldShow,
+      (ready) => {
+        if (autoStartTimer) clearTimeout(autoStartTimer)
+        autoStartTimer = ready
+          ? setTimeout(() => {
+              stopWaiting()
+              void startTour()
+            }, TIMING.AUTO_START_DELAY_MS)
+          : null
+      },
+      { immediate: true }
+    )
   })
 
   onUnmounted(() => {

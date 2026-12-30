@@ -51,9 +51,8 @@ const float EYE = 4.0;
 const float TURN = 6.2831853;
 // 三叶结第一个下穿点的参数；其余两个各隔三分之一圈
 const float UNDER = 0.27053;
-const vec3 BLUE = vec3(0.0, 0.68, 1.0);
-const vec3 VIOLET = vec3(0.34, 0.28, 1.0);
-const vec3 ROSE = vec3(1.0, 0.13, 0.82);
+// 依次为：冷色、中间色、点缀色、高亮的暗端与亮端，随主题色调变化
+uniform vec3 uTone[5];
 
 vec2 project(vec3 p, vec4 place, out float depth) {
   float k = EYE / max(EYE - p.z, 1.1);
@@ -185,10 +184,10 @@ void main() {
   // 左侧迎光偏玫瑰色，右侧背光偏蓝；少数光丝特别亮，形成丝绸般的高光
   float lit = exp(-pow((side + 0.42) * 2.6, 2.0));
   float gloss = pow(fract(seed * 91.7), 9.0);
-  vec3 cool = mix(VIOLET, BLUE, smoothstep(-0.25, 0.85, side + (fract(seed * 3.7) - 0.5) * 0.5));
-  cool = mix(cool, ROSE, lit * 0.5);
+  vec3 cool = mix(uTone[1], uTone[0], smoothstep(-0.25, 0.85, side + (fract(seed * 3.7) - 0.5) * 0.5));
+  cool = mix(cool, uTone[2], lit * 0.5);
   r.z *= 0.42 + lit * 1.15 + gloss * 3.2;
-  vec3 hot = mix(vec3(0.02, 0.62, 0.95), vec3(0.45, 0.95, 1.0), seed);
+  vec3 hot = mix(uTone[3], uTone[4], seed);
   float packet = pow(fract(t * 2.4 - uPhase * (0.7 + seed * 0.6) + seed * 7.0), 30.0);
   vec3 color = mix(cool, hot, r.w) * r.z;
   color += mix(vec3(1.0, 0.72, 1.0), hot, 0.6) * packet * r.z * 3.4;
@@ -204,7 +203,7 @@ void main() { outColor = vec4(vColor, max(vColor.r, max(vColor.g, vColor.b))); }
 const NETWORK_VERTEX = `#version 300 es
 in vec4 aNode; in float aEnd;
 uniform float uAspect; uniform float uTime; uniform float uIntensity; uniform float uPoint;
-uniform vec3 uPlace; uniform vec2 uTurn; uniform vec3 uPointer; uniform vec4 uShock;
+uniform vec3 uTone[2]; uniform vec3 uPlace; uniform vec2 uTurn; uniform vec3 uPointer; uniform vec4 uShock;
 out vec3 vColor; out float vEnd; out float vSeed;
 void main() {
   vec3 p = aNode.xyz + 0.035 * sin(uTime * 0.6 + aNode.www * vec3(40.0, 61.0, 83.0));
@@ -223,7 +222,7 @@ void main() {
 
   gl_Position = vec4(at.x / uAspect, at.y, 0.0, 1.0);
   gl_PointSize = uPoint * mix(0.6, 1.5, depth) * (1.0 + near * 0.9 + front);
-  vec3 hue = fract(aNode.w * 13.7) > 0.78 ? vec3(1.0, 0.12, 0.90) : vec3(0.05, 0.72, 1.0);
+  vec3 hue = fract(aNode.w * 13.7) > 0.78 ? uTone[1] : uTone[0];
   vColor = mix(hue, vec3(1.0), 0.25 * near) * mix(0.16, 1.0, depth) * (1.0 + near * 5.0 + front * 7.0) * uIntensity;
   vEnd = aEnd; vSeed = aNode.w;
 }`
@@ -304,6 +303,34 @@ function link(gl: WebGL2RenderingContext, vertex: string, fragment: string): Web
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
 }
 
+type SilkTone = { fiber: number[]; dots: number[] }
+/** 各主题色调在光丝里的配色，顺序与着色器里的 uTone 一致 */
+const TONES: Record<string, SilkTone> = {
+  neon: {
+    fiber: [0, 0.68, 1, 0.34, 0.28, 1, 1, 0.13, 0.82, 0.02, 0.62, 0.95, 0.45, 0.95, 1],
+    dots: [0.05, 0.72, 1, 1, 0.12, 0.9]
+  },
+  aurora: {
+    fiber: [0, 0.9, 0.55, 0.05, 0.55, 0.9, 0.42, 0.4, 1, 0.02, 0.78, 0.5, 0.5, 1, 0.8],
+    dots: [0.1, 0.9, 0.6, 0.42, 0.45, 1]
+  },
+  sunset: {
+    fiber: [1, 0.45, 0.05, 0.95, 0.2, 0.18, 1, 0.12, 0.36, 0.95, 0.4, 0.03, 1, 0.82, 0.4],
+    dots: [1, 0.5, 0.1, 1, 0.2, 0.4]
+  },
+  sakura: {
+    fiber: [1, 0.3, 0.62, 0.6, 0.25, 1, 0.9, 0.2, 0.95, 0.92, 0.22, 0.55, 1, 0.75, 0.88],
+    dots: [1, 0.4, 0.7, 0.65, 0.35, 1]
+  }
+}
+const currentTone = () => TONES[document.documentElement.dataset.accent ?? ''] ?? TONES.neon
+
+/** 站内的动效偏好优先，没有设置时跟随系统 */
+function prefersStill() {
+  const { motion } = document.documentElement.dataset
+  return motion ? motion === 'reduced' : window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function uniforms<K extends string>(gl: WebGL2RenderingContext, program: WebGLProgram, names: readonly K[]) {
   return Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) as Record<K, WebGLUniformLocation | null>
 }
@@ -345,7 +372,8 @@ export function createSilkScene(
   if (!gl || !program || !net || !blur || !shrink || !compose) return null
 
   const compact = window.innerWidth < 768
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let still = prefersStill()
+  let tone = currentTone()
   const { vertices, indices } = buildSilkGeometry(compact ? 280 : 560)
   let drawCount = indices.length
 
@@ -381,10 +409,10 @@ export function createSilkScene(
 
   const u = uniforms(gl, program, [
     'uAspect', 'uTime', 'uPhase', 'uFocus', 'uIntensity', 'uFrom', 'uTo', 'uMix', 'uTilt', 'uPlaceFrom', 'uPlaceTo',
-    'uRotation', 'uActive', 'uPointer', 'uShock', 'uRoute', 'uRouteEnds', 'uRouteOnline'
+    'uRotation', 'uActive', 'uPointer', 'uShock', 'uRoute', 'uRouteEnds', 'uRouteOnline', 'uTone'
   ] as const)
   const n = uniforms(gl, net, [
-    'uAspect', 'uTime', 'uIntensity', 'uPoint', 'uPlace', 'uTurn', 'uPointer', 'uShock', 'uDots'
+    'uAspect', 'uTime', 'uIntensity', 'uPoint', 'uPlace', 'uTurn', 'uPointer', 'uShock', 'uDots', 'uTone'
   ] as const)
   const b = uniforms(gl, blur, ['uStep'] as const)
   const d = uniforms(gl, shrink, ['uStep'] as const)
@@ -486,6 +514,7 @@ export function createSilkScene(
     gl!.bindVertexArray(vao)
     gl!.enable(gl!.BLEND)
     gl!.blendFunc(gl!.ONE, gl!.ONE)
+    gl!.uniform3fv(u.uTone, tone.fiber)
     gl!.uniform1f(u.uAspect, aspect)
     gl!.uniform1f(u.uTime, time)
     gl!.uniform1f(u.uPhase, phase)
@@ -516,6 +545,7 @@ export function createSilkScene(
     if (state.network.intensity > 0) {
       const { intensity, place: at, turn } = state.network
       gl!.useProgram(net)
+      gl!.uniform3fv(n.uTone, tone.dots)
       gl!.uniform1f(n.uAspect, aspect)
       gl!.uniform1f(n.uTime, time)
       gl!.uniform3f(n.uPlace, at.x, at.y, at.scale)
@@ -594,6 +624,7 @@ export function createSilkScene(
     }
   }
   const onMove = (event: Event) => {
+    if (still) return
     const { clientX, clientY } = event as PointerEvent
     const at = toScreen(clientX, clientY)
     pointer.tx = at.x
@@ -621,14 +652,10 @@ export function createSilkScene(
   const leaveTarget = area instanceof Window ? document.documentElement : area
   const listeners: Array<[EventTarget, string, (event: Event) => void]> = [
     [document, 'visibilitychange', play],
-    [canvas, 'webglcontextlost', onContextLost]
+    [canvas, 'webglcontextlost', onContextLost],
+    [area, 'pointermove', onMove], [area, 'pointerdown', onDown], [area, 'pointerup', onUp],
+    [area, 'pointercancel', onLeave], [leaveTarget, 'pointerleave', onLeave]
   ]
-  if (!still) {
-    listeners.push(
-      [area, 'pointermove', onMove], [area, 'pointerdown', onDown], [area, 'pointerup', onUp],
-      [area, 'pointercancel', onLeave], [leaveTarget, 'pointerleave', onLeave]
-    )
-  }
   for (const [target, type, handler] of listeners) target.addEventListener(type, handler, { passive: type !== 'webglcontextlost' })
 
   const sizeObserver = new ResizeObserver(resize)
@@ -638,6 +665,14 @@ export function createSilkScene(
     play()
   })
   viewObserver.observe(canvas)
+  // 切换主题色调或动效偏好后立即生效，不用刷新页面
+  const appearanceObserver = new MutationObserver(() => {
+    still = prefersStill()
+    tone = currentTone()
+    if (still) onLeave()
+    play()
+  })
+  appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-motion'] })
   resize()
   play()
 
@@ -648,6 +683,7 @@ export function createSilkScene(
       cancelAnimationFrame(frame)
       sizeObserver.disconnect()
       viewObserver.disconnect()
+      appearanceObserver.disconnect()
       for (const [target, type, handler] of listeners) target.removeEventListener(type, handler)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }

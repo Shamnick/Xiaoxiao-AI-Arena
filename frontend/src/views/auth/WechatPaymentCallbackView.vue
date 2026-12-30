@@ -9,14 +9,7 @@
           {{ errorMessage || callbackProcessingText }}
         </p>
 
-        <div
-          v-if="!errorMessage"
-          class="mt-6 flex items-center justify-center py-10"
-        >
-          <div
-            class="h-8 w-8 animate-spin rounded-full border-4 border-primary-500 border-t-transparent"
-          ></div>
-        </div>
+        <KnotSpinner v-if="!errorMessage" class="mt-6 py-10" size="lg" />
 
         <div
           v-else
@@ -39,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'

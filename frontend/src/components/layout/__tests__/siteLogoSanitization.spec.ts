@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest'
 const dir = dirname(fileURLToPath(import.meta.url))
 const sidebarSource = readFileSync(resolve(dir, '../AppSidebar.vue'), 'utf8')
 const homeViewSource = readFileSync(resolve(dir, '../../../views/HomeView.vue'), 'utf8')
-const keyUsageViewSource = readFileSync(resolve(dir, '../../../views/KeyUsageView.vue'), 'utf8')
+/** 密钥查询、文档、关于等公开页共用的页头 */
+const siteHeaderSource = readFileSync(resolve(dir, '../../brand/SiteHeader.vue'), 'utf8')
 
 describe('site_logo sanitization', () => {
   it('AppSidebar imports sanitizeUrl and applies it to siteLogo', () => {
@@ -19,12 +20,12 @@ describe('site_logo sanitization', () => {
     expect(homeViewSource).toContain('sanitizeUrl(appStore.cachedPublicSettings?.site_logo || appStore.siteLogo')
   })
 
-  it('KeyUsageView applies sanitizeUrl to siteLogo', () => {
-    expect(keyUsageViewSource).toContain('sanitizeUrl(appStore.cachedPublicSettings?.site_logo || appStore.siteLogo')
+  it('SiteHeader applies sanitizeUrl to siteLogo', () => {
+    expect(siteHeaderSource).toContain('sanitizeUrl(settings.value?.site_logo || appStore.siteLogo')
   })
 
   it('all three pass allowRelative and allowDataUrl options', () => {
-    for (const src of [sidebarSource, homeViewSource, keyUsageViewSource]) {
+    for (const src of [sidebarSource, homeViewSource, siteHeaderSource]) {
       expect(src).toContain('allowRelative: true')
       expect(src).toContain('allowDataUrl: true')
     }

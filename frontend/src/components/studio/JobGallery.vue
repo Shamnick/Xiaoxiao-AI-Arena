@@ -42,6 +42,7 @@
           @prompt="(value) => emit('prompt', value)"
           @reuse="(output, target) => emit('reuse', output, target)"
           @remove="removing = job"
+          @share="(src) => { sharing = { src, job } }"
         />
       </div>
     </template>
@@ -62,6 +63,11 @@
       </div>
     </BaseDialog>
 
+    <PosterDialog v-if="sharing" show :title="t('workPoster.open')" :filename="`xiaoxiao-card-${sharing.job.createdAt}`" :draw="drawCard" :error-text="t('workPoster.failed')" :revision="String(withPrompt)" @close="sharing = null">
+      <template v-if="sharing.job.prompt" #options>
+        <label class="mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-dark-100"><input v-model="withPrompt" type="checkbox" class="rounded" />{{ t('workPoster.withPrompt') }}</label>
+      </template>
+    </PosterDialog>
     <ConfirmDialog :show="removing !== null" :title="t('studio.media.remove')" :message="t(removing?.status === 'running' ? 'studio.media.removeRunning' : 'studio.media.removeConfirm')" danger @confirm="confirmRemove" @cancel="removing = null" />
     <ConfirmDialog :show="clearing" :title="t('studio.media.clearDone', { n: counts.done })" :message="t('studio.media.clearConfirm', { n: counts.done })" danger @confirm="confirmClear" @cancel="clearing = false" />
   </div>
@@ -73,9 +79,12 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/common/BaseDialog.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import PosterDialog from '@/components/common/PosterDialog.vue'
 import Icon from '@/components/icons/Icon.vue'
+import { usePosterBrand } from '@/composables/usePosterBrand'
 import { removeJob, removeJobs } from '@/studio/mediaJobs'
 import type { StudioJob, StudioOutput } from '@/studio/types'
+import { drawWorkPoster } from '@/utils/poster'
 import JobCard, { type ReuseTarget } from './JobCard.vue'
 
 type Filter = 'all' | 'done' | 'running' | 'failed'
@@ -148,6 +157,22 @@ function onKey(event: KeyboardEvent) {
 }
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+// ---- 分享卡
+const sharing = shallowRef<{ src: string; job: StudioJob } | null>(null)
+const withPrompt = ref(true)
+const brand = usePosterBrand()
+function drawCard() {
+  const { src, job } = sharing.value!
+  return drawWorkPoster({
+    image: src,
+    prompt: withPrompt.value ? job.prompt : '',
+    model: job.model,
+    brand: brand.value,
+    labels: { prompt: t('workPoster.prompt'), model: t('workPoster.model'), scan: t('workPoster.scan') },
+    url: `${window.location.origin}/studio?mode=image`
+  })
+}
 
 // ---- 删除
 const removing = shallowRef<StudioJob | null>(null)

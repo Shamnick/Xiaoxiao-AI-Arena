@@ -2,7 +2,7 @@
   <header class="glass sticky top-0 z-30 border-b border-gray-200/70 dark:border-primary-400/25">
     <div class="flex h-16 items-center justify-between gap-2 px-2 sm:px-4 md:px-6">
       <!-- Left: Mobile Menu Toggle + Page Title -->
-      <div class="flex shrink-0 items-center gap-2 sm:gap-4">
+      <div class="flex min-w-0 items-center gap-2 sm:gap-4">
         <button
           @click="toggleMobileSidebar"
           class="btn-ghost btn-icon lg:hidden"
@@ -11,18 +11,18 @@
           <Icon name="menu" size="md" />
         </button>
 
-        <div class="hidden lg:block">
-          <h1 class="text-neon w-fit text-xl font-bold tracking-tight">
+        <div class="hidden min-w-0 lg:block">
+          <h1 class="text-neon w-fit max-w-full truncate text-xl font-bold tracking-tight">
             {{ pageTitle }}
           </h1>
-          <p v-if="pageDescription" class="text-xs text-gray-500 dark:text-dark-400">
+          <p v-if="pageDescription" class="truncate text-xs text-gray-500 dark:text-dark-400">
             {{ pageDescription }}
           </p>
         </div>
       </div>
 
       <!-- Right: Announcements + Docs + Language + Subscriptions + Balance + User Dropdown -->
-      <div class="flex min-w-0 items-center gap-1 sm:gap-3">
+      <div class="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-2 2xl:gap-3">
         <!-- Command palette trigger -->
         <button
           type="button"
@@ -32,8 +32,8 @@
           @click="openCommandPalette"
         >
           <Icon name="search" size="xs" />
-          <span class="hidden lg:inline">{{ t('features.command.open') }}</span>
-          <kbd class="rounded border border-gray-200 px-1 text-[10px] text-gray-400 dark:border-dark-700">⌘K</kbd>
+          <span class="hidden 2xl:inline">{{ t('features.command.open') }}</span>
+          <kbd class="rounded border border-gray-200 px-1 text-[10px] text-gray-400 dark:border-dark-700">{{ shortcutLabel }}</kbd>
         </button>
 
         <!-- Site pulse -->
@@ -51,7 +51,7 @@
           class="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white sm:flex"
         >
           <Icon name="book" size="sm" />
-          <span class="hidden sm:inline">{{ t('nav.docs') }}</span>
+          <span class="hidden xl:inline">{{ t('nav.docs') }}</span>
         </a>
 
         <!-- 创作台；管理员的侧栏里它排得较后，这里放一个常驻入口 -->
@@ -63,7 +63,7 @@
           class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-white"
         >
           <Icon name="sparkles" size="sm" />
-          <span class="hidden sm:inline">{{ t('nav.studio') }}</span>
+          <span class="hidden xl:inline">{{ t('nav.studio') }}</span>
         </router-link>
 
         <!-- Model Plaza Entry (icon only below sm) -->
@@ -75,7 +75,7 @@
           class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
         >
           <Icon name="grid" size="sm" />
-          <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
+          <span class="hidden xl:inline">{{ t('nav.modelPlaza') }}</span>
         </router-link>
 
         <!-- Language Switcher -->
@@ -281,6 +281,7 @@ import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveRouteMetaKeys } from '@/router/title'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
+import { commandShortcutLabel } from '@/utils/shortcut'
 
 const router = useRouter()
 const route = useRoute()
@@ -291,6 +292,7 @@ const adminSettingsStore = useAdminSettingsStore()
 const onboardingStore = useOnboardingStore()
 
 const user = computed(() => authStore.user)
+const shortcutLabel = commandShortcutLabel()
 const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 const contactInfo = computed(() => appStore.contactInfo)

@@ -247,6 +247,7 @@ async function mountSubscriptionConfirm(options: Parameters<typeof checkoutInfoW
           template: '<div><slot /></div>',
         },
         Teleport: true,
+        EmptyState: { props: ['title'], template: '<p>{{ title }}</p>' },
         Transition: false,
       },
     },

@@ -6,6 +6,8 @@ import (
 
 	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/usagestats"
 	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/service"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestBuildUsageInsightsForecastAndBudget(t *testing.T) {
@@ -83,3 +85,13 @@ func TestBuildUsageInsightsBudgetWarningAndExceeded(t *testing.T) {
 }
 
 func ptrFloat(v float64) *float64 { return &v }
+
+func TestFirstFullUsageDate(t *testing.T) {
+	shanghai := time.FixedZone("UTC+8", 8*3600)
+	require.Equal(t, "", firstFullUsageDate(time.Time{}, shanghai))
+	// 站点按 UTC+8 的零点清理：同一时区的用户从当天算起。
+	start := time.Date(2026, 9, 30, 16, 0, 0, 0, time.UTC)
+	require.Equal(t, "2026-10-01", firstFullUsageDate(start, shanghai))
+	// 其他时区的用户，当天前半段已被清理，从次日算起。
+	require.Equal(t, "2026-10-01", firstFullUsageDate(start, time.UTC))
+}

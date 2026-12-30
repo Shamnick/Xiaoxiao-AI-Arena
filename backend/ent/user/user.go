@@ -61,6 +61,10 @@ const (
 	FieldBalanceNotifyThreshold = "balance_notify_threshold"
 	// FieldBalanceNotifyExtraEmails holds the string denoting the balance_notify_extra_emails field in the database.
 	FieldBalanceNotifyExtraEmails = "balance_notify_extra_emails"
+	// FieldMonthlyBudget holds the string denoting the monthly_budget field in the database.
+	FieldMonthlyBudget = "monthly_budget"
+	// FieldMonthlyBudgetNotifyEnabled holds the string denoting the monthly_budget_notify_enabled field in the database.
+	FieldMonthlyBudgetNotifyEnabled = "monthly_budget_notify_enabled"
 	// FieldTotalRecharged holds the string denoting the total_recharged field in the database.
 	FieldTotalRecharged = "total_recharged"
 	// FieldRpmLimit holds the string denoting the rpm_limit field in the database.
@@ -219,6 +223,8 @@ var Columns = []string{
 	FieldBalanceNotifyThresholdType,
 	FieldBalanceNotifyThreshold,
 	FieldBalanceNotifyExtraEmails,
+	FieldMonthlyBudget,
+	FieldMonthlyBudgetNotifyEnabled,
 	FieldTotalRecharged,
 	FieldRpmLimit,
 }
@@ -291,6 +297,8 @@ var (
 	DefaultBalanceNotifyThresholdType string
 	// DefaultBalanceNotifyExtraEmails holds the default value on creation for the "balance_notify_extra_emails" field.
 	DefaultBalanceNotifyExtraEmails string
+	// DefaultMonthlyBudgetNotifyEnabled holds the default value on creation for the "monthly_budget_notify_enabled" field.
+	DefaultMonthlyBudgetNotifyEnabled bool
 	// DefaultTotalRecharged holds the default value on creation for the "total_recharged" field.
 	DefaultTotalRecharged float64
 	// DefaultRpmLimit holds the default value on creation for the "rpm_limit" field.
@@ -418,6 +426,16 @@ func ByBalanceNotifyThreshold(opts ...sql.OrderTermOption) OrderOption {
 // ByBalanceNotifyExtraEmails orders the results by the balance_notify_extra_emails field.
 func ByBalanceNotifyExtraEmails(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBalanceNotifyExtraEmails, opts...).ToFunc()
+}
+
+// ByMonthlyBudget orders the results by the monthly_budget field.
+func ByMonthlyBudget(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMonthlyBudget, opts...).ToFunc()
+}
+
+// ByMonthlyBudgetNotifyEnabled orders the results by the monthly_budget_notify_enabled field.
+func ByMonthlyBudgetNotifyEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMonthlyBudgetNotifyEnabled, opts...).ToFunc()
 }
 
 // ByTotalRecharged orders the results by the total_recharged field.

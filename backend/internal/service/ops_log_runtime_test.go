@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/config"
 	"github.com/Shamnick/Xiaoxiao-AI-Arena/backend/internal/pkg/logger"
@@ -604,4 +605,42 @@ func TestApplyRuntimeLogConfigHelpers(t *testing.T) {
 
 	var nilSvc *OpsService
 	nilSvc.applyRuntimeLogConfigOnStartup(context.Background())
+}
+
+func TestOpsServiceUsageHistoryStart(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 30, 5, 0, 0, 0, time.UTC)
+	cfg := &config.Config{}
+	cfg.DashboardAgg.Enabled = true
+	cfg.DashboardAgg.Retention.UsageLogsDays = 90
+	repo := newRuntimeSettingRepoStub()
+	svc := &OpsService{settingRepo: repo, cfg: cfg}
+	want := func(days int) time.Time { return GroupUsageTodayStart(now.AddDate(0, 0, -days)) }
+
+	if got, err := svc.UsageHistoryStart(ctx, now); err != nil || !got.Equal(want(90)) {
+		t.Fatalf("config default: got %v, %v", got, err)
+	}
+	// 普通用户的读取不能把默认值固化到数据库，否则之后改配置文件不再生效。
+	if repo.setCalls != 0 {
+		t.Fatalf("read wrote settings %d times", repo.setCalls)
+	}
+
+	repo.values[SettingKeyOpsRuntimeLogConfig] = `{"request_retention_days":400}`
+	if got, err := svc.UsageHistoryStart(ctx, now); err != nil || !got.Equal(want(400)) {
+		t.Fatalf("saved setting: got %v, %v", got, err)
+	}
+
+	repo.values[SettingKeyOpsRuntimeLogConfig] = `{"request_retention_days":0}`
+	if got, err := svc.UsageHistoryStart(ctx, now); err != nil || !got.IsZero() {
+		t.Fatalf("unlimited: got %v, %v", got, err)
+	}
+
+	repo.values[SettingKeyOpsRuntimeLogConfig] = `not json`
+	if _, err := svc.UsageHistoryStart(ctx, now); err == nil {
+		t.Fatal("broken setting should return an error")
+	}
+
+	if got, err := (*OpsService)(nil).UsageHistoryStart(ctx, now); err != nil || !got.IsZero() {
+		t.Fatalf("nil service: got %v, %v", got, err)
+	}
 }

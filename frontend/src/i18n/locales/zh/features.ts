@@ -100,10 +100,10 @@ export default {
       subtitle: '直接在当前页面调用接口。密钥只在浏览器内存中使用，不会保存。',
       keyLabel: 'API 密钥',
       keyPlaceholder: 'sk-...',
-      keyHint: '可留空：已登录时部分接口会自动使用当前会话，建议填写自己的密钥',
+      keyHint: '试跑会真实调用接口，费用从这个密钥扣。',
       endpoint: '接口',
       model: '模型',
-      modelPlaceholder: '例如 gpt-4o-mini',
+      modelPlaceholder: '例如 gpt-6',
       prompt: '提示词',
       promptPlaceholder: '输入想发送的内容…',
       send: '发送请求',
@@ -115,7 +115,8 @@ export default {
       copy: '复制响应',
       error: '请求失败',
       needPrompt: '请先填写提示词',
-      needModel: '请先填写模型'
+      needModel: '请先填写模型',
+      needKey: '请先填写密钥'
     },
     appearance: {
       title: '外观与动效',
@@ -146,6 +147,12 @@ export default {
       share: '占比',
       noModels: '本月还没有模型用量',
       budgetTitle: '月度预算提醒',
+      budgetSaved: '预算已保存到账户',
+      budgetSaveFailed: '预算保存失败',
+      budgetEmail: '邮件提醒',
+      budgetEmailHint: '达到 80% 和 100% 时各发一封，收件人是账户邮箱和已验证的提醒邮箱。只提醒，不会中断请求',
+      budgetEmailUnavailable: '站点还没有配置发信服务，暂时只能在这里查看预算进度',
+      budgetEmailManage: '管理提醒邮箱',
       budgetPlaceholder: '输入预算金额（USD）',
       budgetSave: '保存预算',
       budgetClear: '清除预算',
@@ -179,9 +186,42 @@ export default {
     changelog: {
       title: '更新日志',
       entries: [
-        { version: 'v2.4', date: '2026-12', title: '创作台与洞察升级', items: ['新增灵感模板与作品库', '新增本月用量洞察与预算提醒', '新增全局命令面板（⌘K / Ctrl+K）'] },
-        { version: 'v2.3', date: '2026-11', title: '外观与体验', items: ['新增外观与动效偏好', '新增新手任务清单', '统一品牌化空状态与加载态'] },
-        { version: 'v2.2', date: '2026-10', title: '运营与管理', items: ['新增管理员全站运营巡检', '新增站点脉搏速览', '文档页新增在线试跑'] }
+        {
+          date: '2026-12-30',
+          title: '对比、海报和全新文档',
+          items: [
+            '创作台可以把同一个问题同时发给多个模型，对比回答、速度和费用',
+            'API 文档按模型系列重写，选好模型就能看到可用接口和完整代码',
+            '新增用量热力图和月度报告，作品、报告和邀请链接都能存成海报',
+            '本月预算保存在账户里，用到 80% 和 100% 时发邮件提醒',
+            '支付和兑换成功页、密钥查询页、加载和空状态换成统一样式'
+          ]
+        },
+        {
+          date: '2026-12-29',
+          title: '语音模式和站点功能',
+          items: [
+            '创作台新增语音合成、语音转文字和音乐生成',
+            '新增命令面板（⌘K / Ctrl+K）、最近访问和站点脉搏',
+            '新增新手任务清单、灵感模板、作品库和用量洞察',
+            '可以更换主题色调、减少动效，文档页可以在线试跑',
+            '新增关于页和开源许可说明'
+          ]
+        },
+        {
+          date: '2026-12-28',
+          title: '创作台上线',
+          items: [
+            '新增创作台，对话、画图和做视频都在一个页面',
+            '新增 API 文档，开放模型广场',
+            '各家视频模型统一用 /v1/videos 调用'
+          ]
+        },
+        {
+          date: '2026-12-27',
+          title: '小小科技上线',
+          items: ['全新的霓虹风格界面、品牌图形和首页']
+        }
       ]
     }
   }

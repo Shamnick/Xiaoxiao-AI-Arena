@@ -99,7 +99,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   position: absolute;
   inset: auto 1rem 0.1rem;
   height: 2px;
-  background: linear-gradient(90deg, #22d3ee, #ee5bff);
+  background: linear-gradient(90deg, rgb(var(--c-primary-400)), rgb(var(--c-neon-400)));
   transform: scaleX(0);
   transition: transform 0.3s ease;
 }

@@ -35,6 +35,12 @@ func (s *SettingService) IsEmailVerifyEnabled(ctx context.Context) bool {
 	return value == "true"
 }
 
+// IsEmailDeliveryConfigured 报告管理员是否已配置发信服务器，用来告诉用户提醒邮件能否发出。
+func (s *SettingService) IsEmailDeliveryConfigured(ctx context.Context) bool {
+	host, err := s.settingRepo.GetValue(ctx, SettingKeySMTPHost)
+	return err == nil && strings.TrimSpace(host) != ""
+}
+
 // IsRegistrationEmailDomainQuotaEnabled 检查白名单非空时是否放行非白名单域名限量注册。
 // 安全默认：设置缺失或查询出错时按关闭处理（保持白名单严格模式）。
 func (s *SettingService) IsRegistrationEmailDomainQuotaEnabled(ctx context.Context) bool {

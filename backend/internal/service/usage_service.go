@@ -205,6 +205,15 @@ func (s *UsageService) GetStatsByUser(ctx context.Context, userID int64, startTi
 	}, nil
 }
 
+// GetMonthlyBudget 返回用户设置的月度预算（未设置时为 nil）以及是否发送提醒邮件。
+func (s *UsageService) GetMonthlyBudget(ctx context.Context, userID int64) (*float64, bool, error) {
+	user, err := s.userRepo.GetByID(ctx, userID)
+	if err != nil {
+		return nil, false, fmt.Errorf("get user: %w", err)
+	}
+	return user.MonthlyBudget, user.MonthlyBudgetNotifyEnabled, nil
+}
+
 // GetStatsByAPIKey 获取API Key的使用统计
 func (s *UsageService) GetStatsByAPIKey(ctx context.Context, apiKeyID int64, startTime, endTime time.Time) (*UsageStats, error) {
 	stats, err := s.usageRepo.GetAPIKeyStatsAggregated(ctx, apiKeyID, startTime, endTime)

@@ -78,20 +78,12 @@
       <transition name="fade">
         <div
           v-if="redeemResult"
-          class="card border-emerald-200 bg-emerald-50 dark:border-emerald-800/50 dark:bg-emerald-900/20"
+          class="card p-6 sm:p-8"
+          data-test="redeem-success"
         >
-          <div class="p-6">
-            <div class="flex items-start gap-4">
-              <div
-                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30"
-              >
-                <Icon name="checkCircle" size="md" class="text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div class="flex-1">
-                <h3 class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                  {{ t('redeem.redeemSuccess') }}
-                </h3>
-                <div class="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
+          <KnotSuccess />
+          <h3 class="mt-4 text-center text-xl font-bold text-gray-900 dark:text-white">{{ t('redeem.redeemSuccess') }}</h3>
+                <div class="mt-2 text-center text-sm text-gray-600 dark:text-dark-200">
                   <p>{{ redeemResult.message }}</p>
                   <div class="mt-3 space-y-1">
                     <p v-if="redeemResult.type === 'balance'" class="font-medium">
@@ -122,9 +114,7 @@
                     </p>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
+          <SuccessNextSteps class="mt-6 border-t border-gray-200 pt-5 dark:border-primary-400/20" />
         </div>
       </transition>
 
@@ -203,23 +193,7 @@
         </div>
         <div class="p-6">
           <!-- Loading State -->
-          <div v-if="loadingHistory" class="flex items-center justify-center py-8">
-            <svg class="h-6 w-6 animate-spin text-primary-500" fill="none" viewBox="0 0 24 24">
-              <circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="4"
-              ></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              ></path>
-            </svg>
-          </div>
+          <KnotSpinner v-if="loadingHistory" class="py-8" />
 
           <!-- History List -->
           <div v-else-if="history.length > 0" class="space-y-3">
@@ -321,16 +295,7 @@
           </div>
 
           <!-- Empty State -->
-          <div v-else class="empty-state py-8">
-            <div
-              class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 dark:bg-dark-800"
-            >
-              <Icon name="clock" size="xl" class="text-gray-400 dark:text-dark-500" />
-            </div>
-            <p class="text-sm text-gray-500 dark:text-dark-400">
-              {{ t('redeem.historyWillAppear') }}
-            </p>
-          </div>
+          <EmptyState v-else class="py-8" :title="t('redeem.historyWillAppear')" />
           <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
             <span>{{ t('common.total') }}: {{ historyTotal }} {{ t('pagination.results') }}</span>
             <label>
@@ -362,6 +327,8 @@
 </template>
 
 <script setup lang="ts">
+import EmptyState from '@/components/common/EmptyState.vue'
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -370,7 +337,9 @@ import { useSubscriptionStore } from '@/stores/subscriptions'
 import { redeemAPI, authAPI, type RedeemHistoryItem } from '@/api'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import Icon from '@/components/icons/Icon.vue'
+import KnotSuccess from '@/components/brand/KnotSuccess.vue'
 import SilkMark from '@/components/brand/SilkMark.vue'
+import SuccessNextSteps from '@/components/brand/SuccessNextSteps.vue'
 import { formatDateTime } from '@/utils/format'
 
 const { t } = useI18n()

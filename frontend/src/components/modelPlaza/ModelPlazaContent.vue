@@ -23,9 +23,7 @@
     </p>
 
     <!-- 加载/错误/空 -->
-    <div v-if="loading" class="flex min-h-[240px] items-center justify-center">
-      <div class="h-8 w-8 animate-spin rounded-full border-2 border-primary-600/25 border-t-primary-600 dark:border-primary-400/25 dark:border-t-primary-400"></div>
-    </div>
+    <KnotSpinner v-if="loading" class="min-h-[240px]" size="lg" />
     <div
       v-else-if="error"
       class="rounded-2xl border border-red-200 bg-red-50 px-5 py-8 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
@@ -33,10 +31,15 @@
       {{ t('modelPlaza.loadFailed') }}
     </div>
     <!-- 还没有可展示的内容时，不显示筛选区，直接说明原因和下一步 -->
-    <div v-else-if="!platforms.length" class="card flex flex-col items-center px-6 py-16 text-center">
-      <p class="text-xl font-bold text-gray-900 dark:text-white">{{ t('modelPlaza.empty') }}</p>
-      <p class="mt-2 max-w-lg leading-relaxed text-gray-600 dark:text-dark-200">{{ t(authStore.isAdmin ? 'modelPlaza.emptyAdmin' : 'modelPlaza.emptyUser') }}</p>
-      <router-link :to="authStore.isAdmin ? '/admin/channels/pricing' : '/docs'" class="btn btn-primary mt-6">{{ t(authStore.isAdmin ? 'modelPlaza.setPricing' : 'siteNav.docs') }}</router-link>
+    <div v-else-if="!platforms.length" class="card">
+      <EmptyState
+        class="px-6 py-16"
+        :title="t('modelPlaza.empty')"
+        :description="t(authStore.isAdmin ? 'modelPlaza.emptyAdmin' : 'modelPlaza.emptyUser')"
+        :action-text="t(authStore.isAdmin ? 'modelPlaza.setPricing' : 'siteNav.docs')"
+        :action-to="authStore.isAdmin ? '/admin/channels/pricing' : '/docs'"
+        :action-icon="false"
+      />
     </div>
     <template v-else>
       <!-- 筛选区:平台 → 分组 → 倍率 -->
@@ -58,17 +61,16 @@
       <div v-if="filteredGroups.length > 0" class="space-y-5">
         <PlazaGroupSection v-for="g in filteredGroups" :key="g.id" :group="g" />
       </div>
-      <div
-        v-else
-        class="rounded-2xl border border-dashed border-gray-300 px-5 py-12 text-center text-sm text-gray-500 dark:border-dark-600 dark:text-dark-400"
-      >
-        {{ t(searchActive ? 'modelPlaza.noSearchResult' : 'modelPlaza.noFilterResult') }}
+      <div v-else class="card">
+        <EmptyState class="py-12" :title="t(searchActive ? 'modelPlaza.noSearchResult' : 'modelPlaza.noFilterResult')" />
       </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import EmptyState from '@/components/common/EmptyState.vue'
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'

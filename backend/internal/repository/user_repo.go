@@ -333,6 +333,14 @@ func (r *userRepository) Update(ctx context.Context, userIn *service.User, field
 	if fields.BalanceNotifyExtraEmails {
 		updateOp = updateOp.SetBalanceNotifyExtraEmails(marshalExtraEmails(userIn.BalanceNotifyExtraEmails))
 	}
+	if fields.MonthlyBudgetSettings {
+		updateOp = updateOp.
+			SetMonthlyBudgetNotifyEnabled(userIn.MonthlyBudgetNotifyEnabled).
+			SetNillableMonthlyBudget(userIn.MonthlyBudget)
+		if userIn.MonthlyBudget == nil {
+			updateOp = updateOp.ClearMonthlyBudget()
+		}
+	}
 	if fields.SignupSource && userIn.SignupSource != "" {
 		updateOp = updateOp.SetSignupSource(userIn.SignupSource)
 	}

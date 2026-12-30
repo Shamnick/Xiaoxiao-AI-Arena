@@ -6,6 +6,8 @@ import i18n, { initI18n } from './i18n'
 import { useAppStore } from '@/stores/app'
 import { updateFavicon } from '@/utils/branding'
 import { isIOSDevice } from '@/utils/device'
+// 主题色调和动效偏好要在挂载前写到根元素，首页、登录页等公开页面也要生效
+import '@/utils/appearance'
 import './style.css'
 
 function initIOSViewportZoomFix() {

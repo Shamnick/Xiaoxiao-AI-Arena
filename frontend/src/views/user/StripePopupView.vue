@@ -41,18 +41,13 @@
       </div>
 
       <!-- Loading / Redirecting -->
-      <div v-else class="flex items-center justify-center py-8">
-        <div
-          class="h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"
-          :style="{ borderColor: methodColor, borderTopColor: 'transparent' }"
-        />
-        <span class="ml-3 text-sm text-gray-500 dark:text-slate-400">{{ hint }}</span>
-      </div>
+      <KnotSpinner v-else class="py-8" :label="hint" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'

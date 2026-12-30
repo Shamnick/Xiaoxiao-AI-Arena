@@ -69,16 +69,9 @@
           </div>
         </form>
 
-        <div v-if="loading" class="flex justify-center py-6">
-          <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-primary-500"></div>
-        </div>
+        <KnotSpinner v-if="loading" class="py-6" />
 
-        <div
-          v-else-if="credentials.length === 0"
-          class="rounded-lg border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500 dark:border-dark-700 dark:text-gray-400"
-        >
-          {{ t('profile.passkey.empty') }}
-        </div>
+        <EmptyState v-else-if="credentials.length === 0" class="py-8" :title="t('profile.passkey.empty')" />
 
         <div v-else class="divide-y divide-gray-100 dark:divide-dark-700">
           <div
@@ -177,6 +170,8 @@
 </template>
 
 <script setup lang="ts">
+import EmptyState from '@/components/common/EmptyState.vue'
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { passkeyAPI, type PasskeyCredentialSummary } from '@/api'

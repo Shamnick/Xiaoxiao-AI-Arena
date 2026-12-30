@@ -71,7 +71,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 .terminal {
   /* 不用毛玻璃：背后的光丝要看得清。只压暗文字所在的左侧 */
   background: linear-gradient(90deg, rgba(2, 6, 23, 0.74), rgba(2, 6, 23, 0.5) 45%, rgba(2, 6, 23, 0.12));
-  box-shadow: 0 0 50px rgba(34, 211, 238, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 50px rgb(var(--c-primary-400) / 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   text-shadow: 0 0 8px #020617, 0 0 3px #020617;
 }
 .caret {
@@ -80,7 +80,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
   height: 1.1em;
   margin-left: 0.2em;
   vertical-align: -0.18em;
-  background: #22d3ee;
+  background: rgb(var(--c-primary-400));
   animation: blink 1s steps(2) infinite;
 }
 @keyframes blink { 50% { opacity: 0; } }

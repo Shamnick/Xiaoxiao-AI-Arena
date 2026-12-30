@@ -12,17 +12,29 @@
             v-for="item in MODES"
             :key="item.mode"
             type="button"
-            class="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 sm:text-base"
-            :class="mode === item.mode ? 'bg-gradient-to-br from-primary-400 to-primary-300 text-dark-950' : 'text-gray-600 hover:text-gray-950 dark:text-dark-200 dark:hover:text-white'"
-            :aria-pressed="mode === item.mode"
-            @click="mode = item.mode"
+            class="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors xl:px-6 xl:text-base"
+            :class="tab === item.mode ? 'bg-gradient-to-br from-primary-400 to-primary-300 text-dark-950' : 'text-gray-600 hover:text-gray-950 dark:text-dark-200 dark:hover:text-white'"
+            :aria-pressed="tab === item.mode"
+            @click="tab = item.mode"
           >
             <Icon :name="item.icon" size="sm" />{{ t(`studio.modes.${item.mode}`) }}
           </button>
         </div>
       </div>
 
-      <div class="mt-7 grid items-start gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
+      <CompareStudio
+        v-if="tab === 'compare'"
+        v-model:options="textOptions"
+        class="mt-7"
+        :user-id="userId"
+        :keys="keys"
+        :key-id="keyId"
+        :loading-keys="loadingKeys"
+        :keys-error="keysError"
+        @reload-keys="loadWork()"
+        @use="continueWith"
+      />
+      <div v-else class="mt-7 grid items-start gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
         <aside class="card space-y-6 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <StudioSetup
             v-model:key-id="keyId"
@@ -103,6 +115,7 @@ import { useRoute, useRouter } from 'vue-router'
 import SiteHeader from '@/components/brand/SiteHeader.vue'
 import Icon from '@/components/icons/Icon.vue'
 import AudioStudio from '@/components/studio/AudioStudio.vue'
+import CompareStudio from '@/components/studio/CompareStudio.vue'
 import type { ReuseTarget } from '@/components/studio/JobCard.vue'
 import MediaStudio from '@/components/studio/MediaStudio.vue'
 import StudioParams from '@/components/studio/StudioParams.vue'
@@ -121,6 +134,7 @@ import { fitVideoAssets, fitVideoOptions, videoProfile } from '@/studio/videoPro
 
 const MODES = [
   { mode: 'text', icon: 'chat' },
+  { mode: 'compare', icon: 'swap' },
   { mode: 'image', icon: 'sparkles' },
   { mode: 'video', icon: 'play' },
   { mode: 'audio', icon: 'mic' }
@@ -134,10 +148,13 @@ const { keys, keyId, current, group, loadingKeys, keysError, models, loadingMode
 
 const wide = window.matchMedia('(min-width: 1024px)').matches
 const paramsEl = ref<HTMLElement | null>(null)
-const isMode = (value: unknown): value is StudioMode => MODES.some((item) => item.mode === value)
-const mode = ref<StudioMode>(isMode(route.query.mode) ? route.query.mode : 'text')
-watch(mode, (value) => router.replace({ query: { mode: value } }))
-watch(() => route.query.mode, (value) => { if (isMode(value)) mode.value = value })
+type StudioTab = (typeof MODES)[number]['mode']
+const isTab = (value: unknown): value is StudioTab => MODES.some((item) => item.mode === value)
+const tab = ref<StudioTab>(isTab(route.query.mode) ? route.query.mode : 'text')
+watch(tab, (value) => router.replace({ query: { mode: value } }))
+watch(() => route.query.mode, (value) => { if (isTab(value)) tab.value = value })
+/** 多模型对比也是对话，选模型、参数时按文本处理 */
+const mode = computed<StudioMode>({ get: () => (tab.value === 'compare' ? 'text' : tab.value), set: (value) => { tab.value = value } })
 
 const userId = computed(() => (authStore.isAuthenticated ? authStore.user?.id ?? null : null))
 const apiKey = computed(() => current.value?.key ?? null)
@@ -176,6 +193,12 @@ const textOptions = ref<TextOptions>({ system: '', temperature: null, maxTokens:
 const imageOptions = ref<ImageOptions>({ size: 'auto', aspect: 'auto', resolution: 'auto', quality: 'auto', background: 'auto', format: 'png', count: 1 })
 const videoOptions = ref<VideoOptions>({ intent: 'text', aspect: '16:9', resolution: '720p', duration: 5, audio: true })
 const audioOptions = ref<AudioOptions>(defaultAudioOptions())
+/** 对比完选中一个模型，切到普通对话接着用 */
+function continueWith(id: number | null, name: string) {
+  keyId.value = id
+  picked.text = name
+  tab.value = 'text'
+}
 const blocker = computed(() => {
   if (!authStore.isAuthenticated) return t('studio.blockers.login')
   if (loadingKeys.value) return t('common.loading')

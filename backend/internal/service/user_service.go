@@ -110,6 +110,8 @@ type UserUpdateFields struct {
 	BalanceNotifySettings bool
 	// BalanceNotifyExtraEmails 与上一项分开，避免"改通知阈值"覆盖并发的"加通知邮箱"。
 	BalanceNotifyExtraEmails bool
+	// MonthlyBudgetSettings 覆盖 monthly_budget / monthly_budget_notify_enabled。
+	MonthlyBudgetSettings bool
 	// AllowedGroups 为 true 时才同步 user_allowed_groups 关联表。
 	AllowedGroups bool
 	// RestrictPublicGroups 覆盖 restrict_public_groups 列。
@@ -250,6 +252,12 @@ const (
 	userIdentityNoteBindAnotherBeforeUnbind = "profile.authBindings.notes.bindAnotherBeforeUnbind"
 )
 
+// maxMonthlyBudget 月度预算上限 (USD)，防止误填的超大数字超出列精度。
+const maxMonthlyBudget = 1e9
+
+// ErrMonthlyBudgetInvalid 月度预算超出可设置的范围。
+var ErrMonthlyBudgetInvalid = infraerrors.BadRequest("MONTHLY_BUDGET_INVALID", "monthly budget is out of range")
+
 // UpdateProfileRequest 更新用户资料请求
 type UpdateProfileRequest struct {
 	Email                  *string  `json:"email"`
@@ -258,6 +266,9 @@ type UpdateProfileRequest struct {
 	Concurrency            *int     `json:"concurrency"`
 	BalanceNotifyEnabled   *bool    `json:"balance_notify_enabled"`
 	BalanceNotifyThreshold *float64 `json:"balance_notify_threshold"`
+	// MonthlyBudget 小于等于 0 表示清除预算
+	MonthlyBudget              *float64 `json:"monthly_budget"`
+	MonthlyBudgetNotifyEnabled *bool    `json:"monthly_budget_notify_enabled"`
 }
 
 type UserAvatar struct {
@@ -548,6 +559,21 @@ func (s *UserService) updateProfile(ctx context.Context, userID int64, req Updat
 			user.BalanceNotifyThreshold = req.BalanceNotifyThreshold
 		}
 		fields.BalanceNotifySettings = true
+	}
+	if req.MonthlyBudget != nil {
+		if *req.MonthlyBudget > maxMonthlyBudget {
+			return nil, oldConcurrency, ErrMonthlyBudgetInvalid
+		}
+		if *req.MonthlyBudget <= 0 {
+			user.MonthlyBudget = nil
+		} else {
+			user.MonthlyBudget = req.MonthlyBudget
+		}
+		fields.MonthlyBudgetSettings = true
+	}
+	if req.MonthlyBudgetNotifyEnabled != nil {
+		user.MonthlyBudgetNotifyEnabled = *req.MonthlyBudgetNotifyEnabled
+		fields.MonthlyBudgetSettings = true
 	}
 
 	if err := s.userRepo.Update(ctx, user, fields); err != nil {

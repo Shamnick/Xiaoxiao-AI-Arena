@@ -11,6 +11,7 @@ import brandHome from './brandHome'
 import studio from './studio'
 import about from './about'
 import features from './features'
+import sharing from './sharing'
 
 export default {
   adminAccessKeys,
@@ -26,4 +27,5 @@ export default {
   ...studio,
   ...about,
   ...features,
+  ...sharing,
 }

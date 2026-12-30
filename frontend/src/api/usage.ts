@@ -107,6 +107,9 @@ export interface UsageInsights {
   days_in_month: number
   top_models: UsageInsightModel[]
   budget?: UsageInsightBudget
+  budget_notify_enabled: boolean
+  /** 管理员是否配置了发信服务，决定提醒邮件能否发出 */
+  budget_email_available: boolean
   generated_at: string
 }
 
@@ -130,6 +133,8 @@ export interface TrendResponse {
   start_date: string
   end_date: string
   granularity: string
+  /** 用量明细从哪天开始完整保留；空字符串表示不清理 */
+  available_from?: string
 }
 
 export interface ModelStatsResponse {
@@ -328,7 +333,7 @@ export async function getPulse(): Promise<UsagePulse> {
 /**
  * 本月用量洞察与预算提醒
  */
-export async function getInsights(params?: { budget?: number; timezone?: string }): Promise<UsageInsights> {
+export async function getInsights(params?: { timezone?: string }): Promise<UsageInsights> {
   const { data } = await apiClient.get<UsageInsights>('/usage/insights', { params })
   return data
 }

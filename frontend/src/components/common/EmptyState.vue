@@ -16,7 +16,7 @@
     </h3>
 
     <!-- Description -->
-    <p class="empty-state-description relative">
+    <p v-if="description" class="empty-state-description relative">
       {{ description }}
     </p>
 

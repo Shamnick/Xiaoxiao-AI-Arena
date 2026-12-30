@@ -135,6 +135,19 @@ func (s *OpsService) GetRuntimeLogConfig(ctx context.Context) (*OpsRuntimeLogCon
 	return cfg, nil
 }
 
+// UsageHistoryStart 返回用量明细完整保留的最早时刻，零值表示不清理。
+// 与保留清理使用同一套天数和日界，更早的统计会因明细已删除而偏小。
+func (s *OpsService) UsageHistoryStart(ctx context.Context, now time.Time) (time.Time, error) {
+	if s == nil || s.cfg == nil {
+		return time.Time{}, nil
+	}
+	days, err := resolveRequestRetentionDays(ctx, s.settingRepo, s.cfg.DashboardAgg)
+	if err != nil || days <= 0 {
+		return time.Time{}, err
+	}
+	return GroupUsageTodayStart(now.AddDate(0, 0, -days)), nil
+}
+
 func (s *OpsService) UpdateRuntimeLogConfig(ctx context.Context, req *OpsRuntimeLogConfig, operatorID int64) (*OpsRuntimeLogConfig, error) {
 	if s == nil || s.settingRepo == nil {
 		return nil, errors.New("setting repository not initialized")

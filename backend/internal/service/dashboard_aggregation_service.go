@@ -411,28 +411,34 @@ func (s *DashboardAggregationService) maybeCleanupRetention(ctx context.Context,
 }
 
 func (s *DashboardAggregationService) requestRetentionDays(ctx context.Context) (int, error) {
-	days := s.cfg.Retention.UsageLogsDays
-	if !s.cfg.Enabled {
+	return resolveRequestRetentionDays(ctx, s.settingRepo, s.cfg)
+}
+
+// resolveRequestRetentionDays 返回 usage_logs 的保留天数，0 表示不清理。
+// 管理端保存过的设置优先于配置文件；只读，不会写入默认值。
+func resolveRequestRetentionDays(ctx context.Context, settingRepo SettingRepository, cfg config.DashboardAggregationConfig) (int, error) {
+	days := cfg.Retention.UsageLogsDays
+	if !cfg.Enabled {
 		days = 0
 	}
-	if s.settingRepo == nil {
+	if settingRepo == nil {
 		return days, nil
 	}
-	raw, err := s.settingRepo.GetValue(ctx, SettingKeyOpsRuntimeLogConfig)
+	raw, err := settingRepo.GetValue(ctx, SettingKeyOpsRuntimeLogConfig)
 	if errors.Is(err, ErrSettingNotFound) {
 		return days, nil
 	}
 	if err != nil {
 		return 0, err
 	}
-	var cfg struct {
+	var saved struct {
 		RequestRetentionDays *int `json:"request_retention_days"`
 	}
-	if err := json.Unmarshal([]byte(raw), &cfg); err != nil {
+	if err := json.Unmarshal([]byte(raw), &saved); err != nil {
 		return 0, err
 	}
-	if cfg.RequestRetentionDays != nil {
-		days = *cfg.RequestRetentionDays
+	if saved.RequestRetentionDays != nil {
+		days = *saved.RequestRetentionDays
 		if days < 0 || days > 3650 {
 			return 0, fmt.Errorf("invalid request_retention_days: %d", days)
 		}

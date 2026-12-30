@@ -702,3 +702,15 @@ func (s *notificationEmailTestSMTPServer) handleConn(conn net.Conn) {
 		}
 	}
 }
+
+func TestNotificationEmailOfficialTemplatesUseOneLanguage(t *testing.T) {
+	for event, locales := range notificationEmailOfficialTemplates {
+		zh, en := locales["zh"], locales["en"]
+		if strings.Contains(zh.HTML, "This email was sent") {
+			t.Errorf("%s: Chinese template has an English footer", event)
+		}
+		if strings.Contains(en.HTML, "此邮件由") {
+			t.Errorf("%s: English template has a Chinese footer", event)
+		}
+	}
+}

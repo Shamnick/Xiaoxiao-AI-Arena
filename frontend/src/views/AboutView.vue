@@ -97,11 +97,10 @@
       <section class="space-y-5">
         <h2 class="text-2xl font-black sm:text-3xl">{{ t('features.changelog.title') }}</h2>
         <ol class="relative space-y-6 border-l border-gray-200 pl-6 dark:border-primary-400/20">
-          <li v-for="entry in changelog" :key="entry.version" class="relative">
+          <li v-for="entry in changelog" :key="entry.date" class="relative">
             <span class="absolute -left-[1.9rem] top-1.5 h-2.5 w-2.5 rounded-full bg-primary-400 ring-4 ring-gray-50 dark:ring-dark-950" aria-hidden="true"></span>
             <div class="flex flex-wrap items-baseline gap-2">
-              <span class="font-mono text-sm font-semibold text-primary-700 dark:text-primary-300">{{ entry.version }}</span>
-              <span class="text-xs text-gray-500 dark:text-dark-300">{{ entry.date }}</span>
+              <time :datetime="entry.date" class="font-mono text-sm font-semibold text-primary-700 dark:text-primary-300">{{ entry.date }}</time>
               <h3 class="text-base font-bold">{{ entry.title }}</h3>
             </div>
             <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-dark-200">
@@ -143,11 +142,10 @@ const siteName = computed(() => localizeSiteName(appStore.cachedPublicSettings?.
 const year = new Date().getFullYear()
 const changelog = computed(() => {
   const raw = tm('features.changelog.entries') as unknown
-  if (!Array.isArray(raw)) return [] as Array<{ version: string; date: string; title: string; items: string[] }>
+  if (!Array.isArray(raw)) return [] as Array<{ date: string; title: string; items: string[] }>
   return raw.map((entry) => {
-    const item = entry as { version?: unknown; date?: unknown; title?: unknown; items?: unknown }
+    const item = entry as { date?: unknown; title?: unknown; items?: unknown }
     return {
-      version: rt(item.version as string),
       date: rt(item.date as string),
       title: rt(item.title as string),
       items: Array.isArray(item.items) ? item.items.map((value) => rt(value as string)) : []

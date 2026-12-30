@@ -476,15 +476,8 @@
             </tbody>
           </table>
         </div>
-        <div v-else class="rounded-lg border border-dashed border-gray-200 py-10 text-center dark:border-dark-700">
-          <Icon name="refresh" size="lg" class="mx-auto mb-3 text-gray-400" :class="loadingItems ? 'animate-spin' : ''" />
-          <p class="text-sm font-medium text-gray-700 dark:text-gray-200">
-            {{ loadingItems ? t('batchImage.detail.loadingItems') : t('batchImage.detail.noItems') }}
-          </p>
-          <p v-if="!loadingItems" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {{ t('batchImage.detail.noItemsHint') }}
-          </p>
-        </div>
+        <KnotSpinner v-else-if="loadingItems" class="py-10" :label="t('batchImage.detail.loadingItems')" />
+        <EmptyState v-else class="py-10" :title="t('batchImage.detail.noItems')" :description="t('batchImage.detail.noItemsHint')" />
       </div>
 
       <template #footer>
@@ -752,6 +745,8 @@
 </template>
 
 <script setup lang="ts">
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
+import EmptyState from '@/components/common/EmptyState.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

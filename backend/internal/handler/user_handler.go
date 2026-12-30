@@ -22,6 +22,13 @@ type UserHandler struct {
 	emailCache            service.EmailCache
 	affiliateService      *service.AffiliateService
 	userPlatformQuotaRepo service.UserPlatformQuotaRepository
+
+	notificationEmailService *service.NotificationEmailService
+}
+
+// SetNotificationEmailService 注入通知邮件服务，不改变构造函数签名。
+func (h *UserHandler) SetNotificationEmailService(notificationEmailService *service.NotificationEmailService) {
+	h.notificationEmailService = notificationEmailService
 }
 
 // NewUserHandler creates a new UserHandler
@@ -81,6 +88,9 @@ type UpdateProfileRequest struct {
 	AvatarURL              *string  `json:"avatar_url"`
 	BalanceNotifyEnabled   *bool    `json:"balance_notify_enabled"`
 	BalanceNotifyThreshold *float64 `json:"balance_notify_threshold"`
+	// MonthlyBudget 小于等于 0 表示清除预算
+	MonthlyBudget              *float64 `json:"monthly_budget"`
+	MonthlyBudgetNotifyEnabled *bool    `json:"monthly_budget_notify_enabled"`
 }
 
 type userProfileResponse struct {
@@ -178,11 +188,18 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 		AvatarURL:              req.AvatarURL,
 		BalanceNotifyEnabled:   req.BalanceNotifyEnabled,
 		BalanceNotifyThreshold: req.BalanceNotifyThreshold,
+
+		MonthlyBudget:              req.MonthlyBudget,
+		MonthlyBudgetNotifyEnabled: req.MonthlyBudgetNotifyEnabled,
 	}
 	updatedUser, err := h.userService.UpdateProfile(c.Request.Context(), subject.UserID, svcReq)
 	if err != nil {
 		response.ErrorFrom(c, err)
 		return
+	}
+	if req.BalanceNotifyEnabled != nil || req.BalanceNotifyThreshold != nil || req.MonthlyBudget != nil || req.MonthlyBudgetNotifyEnabled != nil {
+		// 提醒邮件由后台任务发出，那时没有界面语言可参考，所以在保存提醒设置时记下来。
+		h.notificationEmailService.RememberRecipientLocale(c.Request.Context(), subject.UserID, updatedUser.Email, c.GetHeader("Accept-Language"))
 	}
 
 	profileResp, err := h.buildUserProfileResponse(c.Request.Context(), subject.UserID, updatedUser)

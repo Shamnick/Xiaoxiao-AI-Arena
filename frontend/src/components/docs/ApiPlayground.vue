@@ -121,6 +121,10 @@ async function send() {
     validationError.value = t('features.playground.needPrompt')
     return
   }
+  if (!apiKey.value.trim()) {
+    validationError.value = t('features.playground.needKey')
+    return
+  }
   const request = buildPlaygroundRequest(props.origin, {
     endpoint: endpoint.value,
     apiKey: apiKey.value.trim(),

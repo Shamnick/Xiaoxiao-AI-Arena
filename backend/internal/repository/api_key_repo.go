@@ -955,6 +955,8 @@ func userEntityToService(u *dbent.User) *service.User {
 		RestrictPublicGroups:       u.RestrictPublicGroups,
 		BalanceNotifyThresholdType: u.BalanceNotifyThresholdType,
 		BalanceNotifyThreshold:     u.BalanceNotifyThreshold,
+		MonthlyBudget:              u.MonthlyBudget,
+		MonthlyBudgetNotifyEnabled: u.MonthlyBudgetNotifyEnabled,
 		TotalRecharged:             u.TotalRecharged,
 		RPMLimit:                   u.RpmLimit,
 		CreatedAt:                  u.CreatedAt,

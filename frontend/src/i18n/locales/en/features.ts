@@ -100,10 +100,10 @@ export default {
       subtitle: 'Call the API right from this page. Your key stays in browser memory and is never saved.',
       keyLabel: 'API key',
       keyPlaceholder: 'sk-...',
-      keyHint: 'Optional: some endpoints use your session when signed in, but providing a key is recommended',
+      keyHint: 'This makes a real request, charged to this key.',
       endpoint: 'Endpoint',
       model: 'Model',
-      modelPlaceholder: 'e.g. gpt-4o-mini',
+      modelPlaceholder: 'e.g. gpt-6',
       prompt: 'Prompt',
       promptPlaceholder: 'Type what you want to send…',
       send: 'Send request',
@@ -115,7 +115,8 @@ export default {
       copy: 'Copy response',
       error: 'Request failed',
       needPrompt: 'Please enter a prompt first',
-      needModel: 'Please enter a model first'
+      needModel: 'Please enter a model first',
+      needKey: 'Please enter an API key first'
     },
     appearance: {
       title: 'Appearance & motion',
@@ -146,6 +147,12 @@ export default {
       share: 'Share',
       noModels: 'No model usage this month yet',
       budgetTitle: 'Monthly budget alert',
+      budgetSaved: 'Budget saved to your account',
+      budgetSaveFailed: 'Could not save the budget',
+      budgetEmail: 'Email alerts',
+      budgetEmailHint: 'One email at 80% and one at 100%, sent to your account email and verified alert emails. Requests are never blocked',
+      budgetEmailUnavailable: 'This site has no mail server set up yet, so you can only check budget progress here',
+      budgetEmailManage: 'Manage alert emails',
       budgetPlaceholder: 'Budget amount (USD)',
       budgetSave: 'Save budget',
       budgetClear: 'Clear budget',
@@ -179,9 +186,42 @@ export default {
     changelog: {
       title: 'Changelog',
       entries: [
-        { version: 'v2.4', date: '2026-12', title: 'Studio & insights upgrade', items: ['Added inspiration templates and works library', 'Added monthly usage insights and budget alerts', 'Added global command palette (⌘K / Ctrl+K)'] },
-        { version: 'v2.3', date: '2026-11', title: 'Appearance & experience', items: ['Added appearance and motion preferences', 'Added getting-started checklist', 'Unified branded empty and loading states'] },
-        { version: 'v2.2', date: '2026-10', title: 'Operations & admin', items: ['Added admin operations attention panel', 'Added header site pulse', 'Added live playground to API docs'] }
+        {
+          date: '2026-12-30',
+          title: 'Comparison, posters and new docs',
+          items: [
+            'Send one question to several models in Studio and compare replies, speed and cost',
+            'API docs rewritten by model family: pick a model to see its endpoints and full code',
+            'New usage heatmap and monthly report. Save works, reports and invite links as posters',
+            'Monthly budgets are saved to your account, with emails at 80% and 100%',
+            'A consistent look for payment and redemption results, key usage, loading and empty states'
+          ]
+        },
+        {
+          date: '2026-12-29',
+          title: 'Audio mode and site features',
+          items: [
+            'Studio can read text aloud, transcribe audio and generate music',
+            'New command palette (⌘K / Ctrl+K), recent pages and site pulse',
+            'New getting-started checklist, inspiration templates, works library and usage insights',
+            'Change the accent color, reduce motion and try the API from the docs page',
+            'New About page with open-source license details'
+          ]
+        },
+        {
+          date: '2026-12-28',
+          title: 'Studio launched',
+          items: [
+            'New Studio for chat, images and video on one page',
+            'New API docs, and the model plaza is open to everyone',
+            'Every video model can be called through /v1/videos'
+          ]
+        },
+        {
+          date: '2026-12-27',
+          title: 'Xiaoxiao Tech launched',
+          items: ['A new neon interface, logo and home page']
+        }
       ]
     }
   }

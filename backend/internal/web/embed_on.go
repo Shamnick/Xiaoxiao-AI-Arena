@@ -173,7 +173,7 @@ func (s *FrontendServer) serveIndexHTML(c *gin.Context) {
 		}
 
 		// Replace nonce placeholder with actual nonce before serving
-		content := replaceNoncePlaceholder(cached.Content, nonce)
+		content := replaceSiteOrigin(replaceNoncePlaceholder(cached.Content, nonce), c.Request)
 
 		c.Header("ETag", cached.ETag)
 		applyHTMLNoCacheHeaders(c.Writer.Header())
@@ -204,11 +204,12 @@ func (s *FrontendServer) serveIndexHTML(c *gin.Context) {
 		return
 	}
 
-	rendered := s.injectSettings(settingsJSON)
-	s.cache.Set(rendered, settingsJSON)
+	origin := configuredOrigin(ctx, s.settings)
+	rendered := injectShareMeta(s.injectSettings(settingsJSON), settingsJSON, origin)
+	s.cache.Set(rendered, append(settingsJSON, origin...))
 
 	// Replace nonce placeholder with actual nonce before serving
-	content := replaceNoncePlaceholder(rendered, nonce)
+	content := replaceSiteOrigin(replaceNoncePlaceholder(rendered, nonce), c.Request)
 
 	cached = s.cache.Get()
 	if cached != nil {

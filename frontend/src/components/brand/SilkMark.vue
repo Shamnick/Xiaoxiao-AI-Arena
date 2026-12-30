@@ -1,8 +1,8 @@
 <template>
-  <!-- 光丝结：三股光丝编成一个环，缓慢转动。纯装饰，不支持 WebGL 时退回静态图形。 -->
+  <!-- 光丝结：三股光丝编成一个环，缓慢转动。纯装饰，不支持 WebGL 时在同一位置退回很淡的静态图形，不压住文字。 -->
   <div ref="host" class="relative" aria-hidden="true">
     <canvas v-show="supported" ref="canvas" class="absolute inset-0 h-full w-full"></canvas>
-    <KnotMark v-if="!supported" class="absolute inset-0 m-auto h-1/2 w-1/2 text-primary-400" />
+    <KnotMark v-if="!supported" class="absolute -translate-x-1/2 -translate-y-1/2 text-primary-400/20" :style="fallbackStyle" />
   </div>
 </template>
 
@@ -31,6 +31,7 @@ const props = withDefaults(defineProps<{
 const host = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const supported = ref(true)
+const fallbackStyle = ref<Record<string, string>>({})
 let scene: SilkScene | null = null
 
 onMounted(() => {
@@ -48,6 +49,9 @@ onMounted(() => {
     })
   }
   supported.value = scene !== null
+  const { clientWidth = 0, clientHeight = 0 } = host.value ?? {}
+  const { x, y, scale } = (clientWidth < clientHeight * 1.4 && props.narrowPlacement) || props.placement
+  fallbackStyle.value = { left: `${50 + x * 50}%`, top: `${50 - y * 50}%`, height: `${scale * 100}%` }
 })
 onBeforeUnmount(() => scene?.dispose())
 </script>

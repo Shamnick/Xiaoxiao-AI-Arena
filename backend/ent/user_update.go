@@ -404,6 +404,47 @@ func (_u *UserUpdate) SetNillableBalanceNotifyExtraEmails(v *string) *UserUpdate
 	return _u
 }
 
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (_u *UserUpdate) SetMonthlyBudget(v float64) *UserUpdate {
+	_u.mutation.ResetMonthlyBudget()
+	_u.mutation.SetMonthlyBudget(v)
+	return _u
+}
+
+// SetNillableMonthlyBudget sets the "monthly_budget" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableMonthlyBudget(v *float64) *UserUpdate {
+	if v != nil {
+		_u.SetMonthlyBudget(*v)
+	}
+	return _u
+}
+
+// AddMonthlyBudget adds value to the "monthly_budget" field.
+func (_u *UserUpdate) AddMonthlyBudget(v float64) *UserUpdate {
+	_u.mutation.AddMonthlyBudget(v)
+	return _u
+}
+
+// ClearMonthlyBudget clears the value of the "monthly_budget" field.
+func (_u *UserUpdate) ClearMonthlyBudget() *UserUpdate {
+	_u.mutation.ClearMonthlyBudget()
+	return _u
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (_u *UserUpdate) SetMonthlyBudgetNotifyEnabled(v bool) *UserUpdate {
+	_u.mutation.SetMonthlyBudgetNotifyEnabled(v)
+	return _u
+}
+
+// SetNillableMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableMonthlyBudgetNotifyEnabled(v *bool) *UserUpdate {
+	if v != nil {
+		_u.SetMonthlyBudgetNotifyEnabled(*v)
+	}
+	return _u
+}
+
 // SetTotalRecharged sets the "total_recharged" field.
 func (_u *UserUpdate) SetTotalRecharged(v float64) *UserUpdate {
 	_u.mutation.ResetTotalRecharged()
@@ -1103,6 +1144,18 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.BalanceNotifyExtraEmails(); ok {
 		_spec.SetField(user.FieldBalanceNotifyExtraEmails, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MonthlyBudget(); ok {
+		_spec.SetField(user.FieldMonthlyBudget, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMonthlyBudget(); ok {
+		_spec.AddField(user.FieldMonthlyBudget, field.TypeFloat64, value)
+	}
+	if _u.mutation.MonthlyBudgetCleared() {
+		_spec.ClearField(user.FieldMonthlyBudget, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MonthlyBudgetNotifyEnabled(); ok {
+		_spec.SetField(user.FieldMonthlyBudgetNotifyEnabled, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TotalRecharged(); ok {
 		_spec.SetField(user.FieldTotalRecharged, field.TypeFloat64, value)
@@ -2097,6 +2150,47 @@ func (_u *UserUpdateOne) SetNillableBalanceNotifyExtraEmails(v *string) *UserUpd
 	return _u
 }
 
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (_u *UserUpdateOne) SetMonthlyBudget(v float64) *UserUpdateOne {
+	_u.mutation.ResetMonthlyBudget()
+	_u.mutation.SetMonthlyBudget(v)
+	return _u
+}
+
+// SetNillableMonthlyBudget sets the "monthly_budget" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableMonthlyBudget(v *float64) *UserUpdateOne {
+	if v != nil {
+		_u.SetMonthlyBudget(*v)
+	}
+	return _u
+}
+
+// AddMonthlyBudget adds value to the "monthly_budget" field.
+func (_u *UserUpdateOne) AddMonthlyBudget(v float64) *UserUpdateOne {
+	_u.mutation.AddMonthlyBudget(v)
+	return _u
+}
+
+// ClearMonthlyBudget clears the value of the "monthly_budget" field.
+func (_u *UserUpdateOne) ClearMonthlyBudget() *UserUpdateOne {
+	_u.mutation.ClearMonthlyBudget()
+	return _u
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (_u *UserUpdateOne) SetMonthlyBudgetNotifyEnabled(v bool) *UserUpdateOne {
+	_u.mutation.SetMonthlyBudgetNotifyEnabled(v)
+	return _u
+}
+
+// SetNillableMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableMonthlyBudgetNotifyEnabled(v *bool) *UserUpdateOne {
+	if v != nil {
+		_u.SetMonthlyBudgetNotifyEnabled(*v)
+	}
+	return _u
+}
+
 // SetTotalRecharged sets the "total_recharged" field.
 func (_u *UserUpdateOne) SetTotalRecharged(v float64) *UserUpdateOne {
 	_u.mutation.ResetTotalRecharged()
@@ -2826,6 +2920,18 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.BalanceNotifyExtraEmails(); ok {
 		_spec.SetField(user.FieldBalanceNotifyExtraEmails, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MonthlyBudget(); ok {
+		_spec.SetField(user.FieldMonthlyBudget, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMonthlyBudget(); ok {
+		_spec.AddField(user.FieldMonthlyBudget, field.TypeFloat64, value)
+	}
+	if _u.mutation.MonthlyBudgetCleared() {
+		_spec.ClearField(user.FieldMonthlyBudget, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MonthlyBudgetNotifyEnabled(); ok {
+		_spec.SetField(user.FieldMonthlyBudgetNotifyEnabled, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TotalRecharged(); ok {
 		_spec.SetField(user.FieldTotalRecharged, field.TypeFloat64, value)

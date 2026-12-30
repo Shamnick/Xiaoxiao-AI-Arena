@@ -49257,6 +49257,9 @@ type UserMutation struct {
 	balance_notify_threshold      *float64
 	addbalance_notify_threshold   *float64
 	balance_notify_extra_emails   *string
+	monthly_budget                *float64
+	addmonthly_budget             *float64
+	monthly_budget_notify_enabled *bool
 	total_recharged               *float64
 	addtotal_recharged            *float64
 	rpm_limit                     *int
@@ -50391,6 +50394,112 @@ func (m *UserMutation) ResetBalanceNotifyExtraEmails() {
 	m.balance_notify_extra_emails = nil
 }
 
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (m *UserMutation) SetMonthlyBudget(f float64) {
+	m.monthly_budget = &f
+	m.addmonthly_budget = nil
+}
+
+// MonthlyBudget returns the value of the "monthly_budget" field in the mutation.
+func (m *UserMutation) MonthlyBudget() (r float64, exists bool) {
+	v := m.monthly_budget
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMonthlyBudget returns the old "monthly_budget" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldMonthlyBudget(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMonthlyBudget is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMonthlyBudget requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMonthlyBudget: %w", err)
+	}
+	return oldValue.MonthlyBudget, nil
+}
+
+// AddMonthlyBudget adds f to the "monthly_budget" field.
+func (m *UserMutation) AddMonthlyBudget(f float64) {
+	if m.addmonthly_budget != nil {
+		*m.addmonthly_budget += f
+	} else {
+		m.addmonthly_budget = &f
+	}
+}
+
+// AddedMonthlyBudget returns the value that was added to the "monthly_budget" field in this mutation.
+func (m *UserMutation) AddedMonthlyBudget() (r float64, exists bool) {
+	v := m.addmonthly_budget
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMonthlyBudget clears the value of the "monthly_budget" field.
+func (m *UserMutation) ClearMonthlyBudget() {
+	m.monthly_budget = nil
+	m.addmonthly_budget = nil
+	m.clearedFields[user.FieldMonthlyBudget] = struct{}{}
+}
+
+// MonthlyBudgetCleared returns if the "monthly_budget" field was cleared in this mutation.
+func (m *UserMutation) MonthlyBudgetCleared() bool {
+	_, ok := m.clearedFields[user.FieldMonthlyBudget]
+	return ok
+}
+
+// ResetMonthlyBudget resets all changes to the "monthly_budget" field.
+func (m *UserMutation) ResetMonthlyBudget() {
+	m.monthly_budget = nil
+	m.addmonthly_budget = nil
+	delete(m.clearedFields, user.FieldMonthlyBudget)
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (m *UserMutation) SetMonthlyBudgetNotifyEnabled(b bool) {
+	m.monthly_budget_notify_enabled = &b
+}
+
+// MonthlyBudgetNotifyEnabled returns the value of the "monthly_budget_notify_enabled" field in the mutation.
+func (m *UserMutation) MonthlyBudgetNotifyEnabled() (r bool, exists bool) {
+	v := m.monthly_budget_notify_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMonthlyBudgetNotifyEnabled returns the old "monthly_budget_notify_enabled" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldMonthlyBudgetNotifyEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMonthlyBudgetNotifyEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMonthlyBudgetNotifyEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMonthlyBudgetNotifyEnabled: %w", err)
+	}
+	return oldValue.MonthlyBudgetNotifyEnabled, nil
+}
+
+// ResetMonthlyBudgetNotifyEnabled resets all changes to the "monthly_budget_notify_enabled" field.
+func (m *UserMutation) ResetMonthlyBudgetNotifyEnabled() {
+	m.monthly_budget_notify_enabled = nil
+}
+
 // SetTotalRecharged sets the "total_recharged" field.
 func (m *UserMutation) SetTotalRecharged(f float64) {
 	m.total_recharged = &f
@@ -51239,7 +51348,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 27)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -51309,6 +51418,12 @@ func (m *UserMutation) Fields() []string {
 	if m.balance_notify_extra_emails != nil {
 		fields = append(fields, user.FieldBalanceNotifyExtraEmails)
 	}
+	if m.monthly_budget != nil {
+		fields = append(fields, user.FieldMonthlyBudget)
+	}
+	if m.monthly_budget_notify_enabled != nil {
+		fields = append(fields, user.FieldMonthlyBudgetNotifyEnabled)
+	}
 	if m.total_recharged != nil {
 		fields = append(fields, user.FieldTotalRecharged)
 	}
@@ -51369,6 +51484,10 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.BalanceNotifyThreshold()
 	case user.FieldBalanceNotifyExtraEmails:
 		return m.BalanceNotifyExtraEmails()
+	case user.FieldMonthlyBudget:
+		return m.MonthlyBudget()
+	case user.FieldMonthlyBudgetNotifyEnabled:
+		return m.MonthlyBudgetNotifyEnabled()
 	case user.FieldTotalRecharged:
 		return m.TotalRecharged()
 	case user.FieldRpmLimit:
@@ -51428,6 +51547,10 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldBalanceNotifyThreshold(ctx)
 	case user.FieldBalanceNotifyExtraEmails:
 		return m.OldBalanceNotifyExtraEmails(ctx)
+	case user.FieldMonthlyBudget:
+		return m.OldMonthlyBudget(ctx)
+	case user.FieldMonthlyBudgetNotifyEnabled:
+		return m.OldMonthlyBudgetNotifyEnabled(ctx)
 	case user.FieldTotalRecharged:
 		return m.OldTotalRecharged(ctx)
 	case user.FieldRpmLimit:
@@ -51602,6 +51725,20 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetBalanceNotifyExtraEmails(v)
 		return nil
+	case user.FieldMonthlyBudget:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMonthlyBudget(v)
+		return nil
+	case user.FieldMonthlyBudgetNotifyEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMonthlyBudgetNotifyEnabled(v)
+		return nil
 	case user.FieldTotalRecharged:
 		v, ok := value.(float64)
 		if !ok {
@@ -51636,6 +51773,9 @@ func (m *UserMutation) AddedFields() []string {
 	if m.addbalance_notify_threshold != nil {
 		fields = append(fields, user.FieldBalanceNotifyThreshold)
 	}
+	if m.addmonthly_budget != nil {
+		fields = append(fields, user.FieldMonthlyBudget)
+	}
 	if m.addtotal_recharged != nil {
 		fields = append(fields, user.FieldTotalRecharged)
 	}
@@ -51658,6 +51798,8 @@ func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedConcurrency()
 	case user.FieldBalanceNotifyThreshold:
 		return m.AddedBalanceNotifyThreshold()
+	case user.FieldMonthlyBudget:
+		return m.AddedMonthlyBudget()
 	case user.FieldTotalRecharged:
 		return m.AddedTotalRecharged()
 	case user.FieldRpmLimit:
@@ -51699,6 +51841,13 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddBalanceNotifyThreshold(v)
 		return nil
+	case user.FieldMonthlyBudget:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMonthlyBudget(v)
+		return nil
 	case user.FieldTotalRecharged:
 		v, ok := value.(float64)
 		if !ok {
@@ -51739,6 +51888,9 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldBalanceNotifyThreshold) {
 		fields = append(fields, user.FieldBalanceNotifyThreshold)
 	}
+	if m.FieldCleared(user.FieldMonthlyBudget) {
+		fields = append(fields, user.FieldMonthlyBudget)
+	}
 	return fields
 }
 
@@ -51770,6 +51922,9 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldBalanceNotifyThreshold:
 		m.ClearBalanceNotifyThreshold()
+		return nil
+	case user.FieldMonthlyBudget:
+		m.ClearMonthlyBudget()
 		return nil
 	}
 	return fmt.Errorf("unknown User nullable field %s", name)
@@ -51847,6 +52002,12 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldBalanceNotifyExtraEmails:
 		m.ResetBalanceNotifyExtraEmails()
+		return nil
+	case user.FieldMonthlyBudget:
+		m.ResetMonthlyBudget()
+		return nil
+	case user.FieldMonthlyBudgetNotifyEnabled:
+		m.ResetMonthlyBudgetNotifyEnabled()
 		return nil
 	case user.FieldTotalRecharged:
 		m.ResetTotalRecharged()

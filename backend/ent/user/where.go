@@ -170,6 +170,16 @@ func BalanceNotifyExtraEmails(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldBalanceNotifyExtraEmails, v))
 }
 
+// MonthlyBudget applies equality check predicate on the "monthly_budget" field. It's identical to MonthlyBudgetEQ.
+func MonthlyBudget(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetNotifyEnabled applies equality check predicate on the "monthly_budget_notify_enabled" field. It's identical to MonthlyBudgetNotifyEnabledEQ.
+func MonthlyBudgetNotifyEnabled(v bool) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMonthlyBudgetNotifyEnabled, v))
+}
+
 // TotalRecharged applies equality check predicate on the "total_recharged" field. It's identical to TotalRechargedEQ.
 func TotalRecharged(v float64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldTotalRecharged, v))
@@ -1318,6 +1328,66 @@ func BalanceNotifyExtraEmailsEqualFold(v string) predicate.User {
 // BalanceNotifyExtraEmailsContainsFold applies the ContainsFold predicate on the "balance_notify_extra_emails" field.
 func BalanceNotifyExtraEmailsContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldBalanceNotifyExtraEmails, v))
+}
+
+// MonthlyBudgetEQ applies the EQ predicate on the "monthly_budget" field.
+func MonthlyBudgetEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetNEQ applies the NEQ predicate on the "monthly_budget" field.
+func MonthlyBudgetNEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetIn applies the In predicate on the "monthly_budget" field.
+func MonthlyBudgetIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldMonthlyBudget, vs...))
+}
+
+// MonthlyBudgetNotIn applies the NotIn predicate on the "monthly_budget" field.
+func MonthlyBudgetNotIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldMonthlyBudget, vs...))
+}
+
+// MonthlyBudgetGT applies the GT predicate on the "monthly_budget" field.
+func MonthlyBudgetGT(v float64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetGTE applies the GTE predicate on the "monthly_budget" field.
+func MonthlyBudgetGTE(v float64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetLT applies the LT predicate on the "monthly_budget" field.
+func MonthlyBudgetLT(v float64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetLTE applies the LTE predicate on the "monthly_budget" field.
+func MonthlyBudgetLTE(v float64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldMonthlyBudget, v))
+}
+
+// MonthlyBudgetIsNil applies the IsNil predicate on the "monthly_budget" field.
+func MonthlyBudgetIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldMonthlyBudget))
+}
+
+// MonthlyBudgetNotNil applies the NotNil predicate on the "monthly_budget" field.
+func MonthlyBudgetNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldMonthlyBudget))
+}
+
+// MonthlyBudgetNotifyEnabledEQ applies the EQ predicate on the "monthly_budget_notify_enabled" field.
+func MonthlyBudgetNotifyEnabledEQ(v bool) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMonthlyBudgetNotifyEnabled, v))
+}
+
+// MonthlyBudgetNotifyEnabledNEQ applies the NEQ predicate on the "monthly_budget_notify_enabled" field.
+func MonthlyBudgetNotifyEnabledNEQ(v bool) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldMonthlyBudgetNotifyEnabled, v))
 }
 
 // TotalRechargedEQ applies the EQ predicate on the "total_recharged" field.

@@ -434,23 +434,13 @@
             </table>
           </div>
 
-          <div v-if="tabLoading" class="empty-state py-10 text-sm text-gray-400">{{ t('common.loading') }}</div>
-          <div v-else-if="activeRowsEmpty" class="empty-state py-10">
-            <p class="empty-state-title text-base">
-              {{
-                bootstrapActive
-                  ? t('channelMonitorV2.bootstrap.title')
-                  : t('channelMonitorV2.empty.title')
-              }}
-            </p>
-            <p class="empty-state-description">
-              {{
-                bootstrapActive
-                  ? t('channelMonitorV2.bootstrap.description')
-                  : t('channelMonitorV2.empty.description')
-              }}
-            </p>
-          </div>
+          <KnotSpinner v-if="tabLoading" class="py-10" />
+          <EmptyState
+            v-else-if="activeRowsEmpty"
+            class="py-10"
+            :title="t(bootstrapActive ? 'channelMonitorV2.bootstrap.title' : 'channelMonitorV2.empty.title')"
+            :description="t(bootstrapActive ? 'channelMonitorV2.bootstrap.description' : 'channelMonitorV2.empty.description')"
+          />
         </div>
       </section>
     </div>
@@ -458,6 +448,8 @@
 </template>
 
 <script setup lang="ts">
+import EmptyState from '@/components/common/EmptyState.vue'
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { useI18n } from 'vue-i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

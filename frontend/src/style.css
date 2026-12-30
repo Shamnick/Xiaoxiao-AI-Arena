@@ -81,7 +81,7 @@
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
-    border: 1px solid rgba(34, 211, 238, 0.5);
+    border: 1px solid rgb(var(--c-primary-400) / 0.5);
     background: rgba(2, 6, 23, 0.5);
   }
   .dark input[type='checkbox']:not(:checked):not(:indeterminate) {
@@ -92,7 +92,7 @@
   }
   .dark input[type='checkbox'],
   .dark input[type='radio'] {
-    accent-color: #22d3ee;
+    accent-color: rgb(var(--c-primary-400));
   }
 
   /* 选中文本样式 */
@@ -124,10 +124,10 @@
   .btn-neon {
     @apply bg-gradient-to-br from-primary-400 to-primary-300 font-semibold text-dark-950;
     @apply hover:-translate-y-0.5 focus-visible:ring-offset-dark-950;
-    box-shadow: 0 0 24px rgba(34, 211, 238, 0.42);
+    box-shadow: 0 0 24px rgb(var(--c-primary-400) / 0.42);
   }
   .btn-neon:hover {
-    box-shadow: 0 0 38px rgba(34, 211, 238, 0.7);
+    box-shadow: 0 0 38px rgb(var(--c-primary-400) / 0.7);
   }
 
   .btn-neon-line {
@@ -137,40 +137,40 @@
 
   .btn-neon-hot {
     @apply font-semibold text-white hover:-translate-y-0.5 focus-visible:ring-offset-dark-950;
-    background: linear-gradient(110deg, #c21bd6, #7c3aed, #c21bd6) 0 0 / 220% 100%;
-    box-shadow: 0 0 24px rgba(194, 27, 214, 0.42);
+    background: linear-gradient(110deg, rgb(var(--c-neon-600)), rgb(var(--c-glow-mid-ink)), rgb(var(--c-neon-600))) 0 0 / 220% 100%;
+    box-shadow: 0 0 24px rgb(var(--c-neon-600) / 0.42);
     transition: background-position 0.5s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
   .btn-neon-hot:hover {
     background-position: 100% 0;
-    box-shadow: 0 0 38px rgba(194, 27, 214, 0.7);
+    box-shadow: 0 0 38px rgb(var(--c-neon-600) / 0.7);
   }
 
   /* 图标自身发光，不带方形底 */
   .logo-glow {
-    filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.55)) drop-shadow(0 0 16px rgba(225, 29, 245, 0.3));
+    filter: drop-shadow(0 0 10px rgb(var(--c-primary-400) / 0.55)) drop-shadow(0 0 16px rgb(var(--c-neon-500) / 0.3));
   }
 
   /* 左上青、右下品红的星云底 */
   .nebula {
     background-image:
-      radial-gradient(60rem 42rem at 12% -6%, rgba(8, 95, 128, 0.4), transparent 70%),
-      radial-gradient(52rem 44rem at 96% 88%, rgba(112, 12, 130, 0.34), transparent 70%),
-      radial-gradient(46rem 34rem at 52% 40%, rgba(46, 38, 140, 0.2), transparent 72%);
+      radial-gradient(60rem 42rem at 12% -6%, rgb(var(--c-nebula-a) / 0.4), transparent 70%),
+      radial-gradient(52rem 44rem at 96% 88%, rgb(var(--c-nebula-b) / 0.34), transparent 70%),
+      radial-gradient(46rem 34rem at 52% 40%, rgb(var(--c-nebula-c) / 0.2), transparent 72%);
   }
 
   /* 渐变字：深色底用霓虹色，浅色底用同色相的深一档保证可读 */
   .text-neon {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(100deg, #0b7c98, #6d3fe0 55%, #b80fce);
+    background-image: linear-gradient(100deg, rgb(var(--c-primary-600)), rgb(var(--c-glow-mid-ink)) 55%, rgb(var(--c-neon-600)));
   }
   .dark .text-neon {
-    background-image: linear-gradient(100deg, #22d3ee, #9b8cff 55%, #f03dff);
+    background-image: linear-gradient(100deg, rgb(var(--c-primary-400)), rgb(var(--c-glow-mid)) 55%, rgb(var(--c-glow-end)));
   }
   /* 数字用偏白的青，和文字渐变区分开 */
   .text-neon-figure {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(115deg, #f4feff 10%, #67e8f9 55%, #8d8bff);
+    background-image: linear-gradient(115deg, rgb(var(--c-primary-50)) 10%, rgb(var(--c-primary-300)) 55%, rgb(var(--c-glow-mid)));
   }
 
   .btn-secondary {
@@ -314,8 +314,8 @@
   :where(.dark) .card {
     /* 顶边一道青到品红的光，其余保持通透 */
     background-image:
-      linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.9) 18%, rgba(238, 91, 255, 0.7) 62%, transparent),
-      linear-gradient(150deg, rgba(34, 211, 238, 0.07), transparent 38%, rgba(225, 29, 245, 0.06));
+      linear-gradient(90deg, transparent, rgb(var(--c-primary-400) / 0.9) 18%, rgb(var(--c-neon-400) / 0.7) 62%, transparent),
+      linear-gradient(150deg, rgb(var(--c-primary-400) / 0.07), transparent 38%, rgb(var(--c-neon-500) / 0.06));
     background-size: 100% 1px, 100% 100%;
     background-repeat: no-repeat;
   }
@@ -325,7 +325,7 @@
     @apply hover:border-gray-200 dark:hover:border-primary-400/40;
   }
   .dark .card-hover:hover {
-    box-shadow: 0 0 32px rgba(34, 211, 238, 0.14);
+    box-shadow: 0 0 32px rgb(var(--c-primary-400) / 0.14);
   }
 
   .card-glass {
@@ -493,8 +493,8 @@
     @apply flex flex-col;
   }
   :where(.dark) .modal-content {
-    background-image: linear-gradient(160deg, rgba(34, 211, 238, 0.07), transparent 30%, rgba(225, 29, 245, 0.05));
-    box-shadow: 0 0 80px rgba(34, 211, 238, 0.14);
+    background-image: linear-gradient(160deg, rgb(var(--c-primary-400) / 0.07), transparent 30%, rgb(var(--c-neon-500) / 0.05));
+    box-shadow: 0 0 80px rgb(var(--c-primary-400) / 0.14);
   }
 
   .modal-header {
@@ -667,8 +667,8 @@
 
   .sidebar-link-active {
     @apply text-primary-300 hover:text-primary-200;
-    background: linear-gradient(90deg, rgba(34, 211, 238, 0.3), rgba(225, 29, 245, 0.14));
-    box-shadow: inset 3px 0 0 #22d3ee, inset 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 22px rgba(34, 211, 238, 0.22);
+    background: linear-gradient(90deg, rgb(var(--c-primary-400) / 0.3), rgb(var(--c-neon-500) / 0.14));
+    box-shadow: inset 3px 0 0 rgb(var(--c-primary-400)), inset 0 0 0 1px rgb(var(--c-primary-400) / 0.35), 0 0 22px rgb(var(--c-primary-400) / 0.22);
   }
 
   .sidebar-section {
@@ -844,7 +844,7 @@
 @layer utilities {
   /* 文字渐变 */
   .text-gradient {
-    @apply bg-gradient-to-r from-primary-600 via-primary-500 to-fuchsia-500 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary-600 via-primary-500 to-neon-500 bg-clip-text text-transparent;
   }
 
   /* 隐藏滚动条 */
@@ -882,65 +882,104 @@ html[data-motion='reduced'] .motion-safe\:animate-ping {
   animation: none !important;
 }
 
+/* ============ 主题色调：全站主色、点缀色与渐变都取自这里 ============ */
+/* 霓虹青（默认） */
+:root {
+  --c-primary-50: 236 254 255;
+  --c-primary-100: 207 250 254;
+  --c-primary-200: 165 243 252;
+  --c-primary-300: 103 232 249;
+  --c-primary-400: 34 211 238;
+  --c-primary-500: 6 182 212;
+  --c-primary-600: 11 124 152;
+  --c-primary-700: 14 106 132;
+  --c-primary-800: 21 84 104;
+  --c-primary-900: 22 69 87;
+  --c-primary-950: 7 47 63;
+  --c-neon-300: 245 168 255;
+  --c-neon-400: 238 91 255;
+  --c-neon-500: 225 29 245;
+  --c-neon-600: 184 15 206;
+  --c-neon-700: 143 12 163;
+  --c-glow-mid: 155 140 255;
+  --c-glow-mid-ink: 109 63 224;
+  --c-glow-end: 240 61 255;
+  --c-nebula-a: 8 95 128;
+  --c-nebula-b: 112 12 130;
+  --c-nebula-c: 46 38 140;
+}
 /* 极光绿 */
-html[data-accent='aurora'] .text-neon {
-  background-image: linear-gradient(100deg, #047857, #0e7490 55%, #4338ca);
+html[data-accent='aurora'] {
+  --c-primary-50: 236 253 245;
+  --c-primary-100: 209 250 229;
+  --c-primary-200: 167 243 208;
+  --c-primary-300: 110 231 183;
+  --c-primary-400: 52 211 153;
+  --c-primary-500: 16 185 129;
+  --c-primary-600: 4 120 87;
+  --c-primary-700: 6 95 70;
+  --c-primary-800: 6 78 59;
+  --c-primary-900: 6 64 50;
+  --c-primary-950: 2 44 34;
+  --c-neon-300: 165 180 252;
+  --c-neon-400: 129 140 248;
+  --c-neon-500: 99 102 241;
+  --c-neon-600: 79 70 229;
+  --c-neon-700: 67 56 202;
+  --c-glow-mid: 34 211 238;
+  --c-glow-mid-ink: 14 116 144;
+  --c-glow-end: 129 140 248;
+  --c-nebula-a: 5 120 85;
+  --c-nebula-b: 49 46 129;
+  --c-nebula-c: 8 110 140;
 }
-html.dark[data-accent='aurora'] .text-neon {
-  background-image: linear-gradient(100deg, #34d399, #22d3ee 55%, #818cf8);
-}
-html[data-accent='aurora'] .btn-neon {
-  background-image: linear-gradient(135deg, #34d399, #22d3ee);
-  box-shadow: 0 0 24px rgba(52, 211, 153, 0.42);
-}
-html[data-accent='aurora'] .nebula {
-  background-image:
-    radial-gradient(60rem 42rem at 12% -6%, rgba(5, 150, 105, 0.38), transparent 70%),
-    radial-gradient(52rem 44rem at 96% 88%, rgba(49, 46, 129, 0.4), transparent 70%),
-    radial-gradient(46rem 34rem at 52% 40%, rgba(8, 145, 178, 0.2), transparent 72%);
-}
-html[data-accent='aurora'] .logo-glow {
-  filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.55)) drop-shadow(0 0 16px rgba(34, 211, 238, 0.3));
-}
-
 /* 落日橙 */
-html[data-accent='sunset'] .text-neon {
-  background-image: linear-gradient(100deg, #b45309, #c2410c 55%, #be123c);
+html[data-accent='sunset'] {
+  --c-primary-50: 255 247 237;
+  --c-primary-100: 255 237 213;
+  --c-primary-200: 254 215 170;
+  --c-primary-300: 253 186 116;
+  --c-primary-400: 251 146 60;
+  --c-primary-500: 249 115 22;
+  --c-primary-600: 194 65 12;
+  --c-primary-700: 154 52 18;
+  --c-primary-800: 124 45 18;
+  --c-primary-900: 92 36 16;
+  --c-primary-950: 67 20 7;
+  --c-neon-300: 253 164 175;
+  --c-neon-400: 251 113 133;
+  --c-neon-500: 244 63 94;
+  --c-neon-600: 225 29 72;
+  --c-neon-700: 190 18 60;
+  --c-glow-mid: 251 191 36;
+  --c-glow-mid-ink: 180 83 9;
+  --c-glow-end: 251 113 133;
+  --c-nebula-a: 150 70 9;
+  --c-nebula-b: 140 18 57;
+  --c-nebula-c: 124 45 18;
 }
-html.dark[data-accent='sunset'] .text-neon {
-  background-image: linear-gradient(100deg, #fbbf24, #fb923c 55%, #fb7185);
-}
-html[data-accent='sunset'] .btn-neon {
-  background-image: linear-gradient(135deg, #fbbf24, #fb923c);
-  box-shadow: 0 0 24px rgba(251, 146, 60, 0.42);
-}
-html[data-accent='sunset'] .nebula {
-  background-image:
-    radial-gradient(60rem 42rem at 12% -6%, rgba(180, 83, 9, 0.38), transparent 70%),
-    radial-gradient(52rem 44rem at 96% 88%, rgba(159, 18, 57, 0.34), transparent 70%),
-    radial-gradient(46rem 34rem at 52% 40%, rgba(124, 45, 18, 0.24), transparent 72%);
-}
-html[data-accent='sunset'] .logo-glow {
-  filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.55)) drop-shadow(0 0 16px rgba(225, 29, 72, 0.3));
-}
-
 /* 樱花粉 */
-html[data-accent='sakura'] .text-neon {
-  background-image: linear-gradient(100deg, #be185d, #c026d3 55%, #7c3aed);
-}
-html.dark[data-accent='sakura'] .text-neon {
-  background-image: linear-gradient(100deg, #f9a8d4, #f472b6 55%, #c084fc);
-}
-html[data-accent='sakura'] .btn-neon {
-  background-image: linear-gradient(135deg, #f9a8d4, #c084fc);
-  box-shadow: 0 0 24px rgba(244, 114, 182, 0.42);
-}
-html[data-accent='sakura'] .nebula {
-  background-image:
-    radial-gradient(60rem 42rem at 12% -6%, rgba(190, 24, 93, 0.34), transparent 70%),
-    radial-gradient(52rem 44rem at 96% 88%, rgba(126, 34, 206, 0.34), transparent 70%),
-    radial-gradient(46rem 34rem at 52% 40%, rgba(219, 39, 119, 0.18), transparent 72%);
-}
-html[data-accent='sakura'] .logo-glow {
-  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.55)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.3));
+html[data-accent='sakura'] {
+  --c-primary-50: 253 242 248;
+  --c-primary-100: 252 231 243;
+  --c-primary-200: 251 207 232;
+  --c-primary-300: 249 168 212;
+  --c-primary-400: 244 114 182;
+  --c-primary-500: 236 72 153;
+  --c-primary-600: 190 24 93;
+  --c-primary-700: 157 23 77;
+  --c-primary-800: 131 24 67;
+  --c-primary-900: 107 21 57;
+  --c-primary-950: 80 7 36;
+  --c-neon-300: 196 181 253;
+  --c-neon-400: 167 139 250;
+  --c-neon-500: 139 92 246;
+  --c-neon-600: 124 58 237;
+  --c-neon-700: 109 40 217;
+  --c-glow-mid: 232 121 249;
+  --c-glow-mid-ink: 162 28 175;
+  --c-glow-end: 192 132 252;
+  --c-nebula-a: 160 24 85;
+  --c-nebula-b: 100 34 180;
+  --c-nebula-c: 170 39 110;
 }

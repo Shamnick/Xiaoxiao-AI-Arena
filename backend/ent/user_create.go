@@ -340,6 +340,34 @@ func (_c *UserCreate) SetNillableBalanceNotifyExtraEmails(v *string) *UserCreate
 	return _c
 }
 
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (_c *UserCreate) SetMonthlyBudget(v float64) *UserCreate {
+	_c.mutation.SetMonthlyBudget(v)
+	return _c
+}
+
+// SetNillableMonthlyBudget sets the "monthly_budget" field if the given value is not nil.
+func (_c *UserCreate) SetNillableMonthlyBudget(v *float64) *UserCreate {
+	if v != nil {
+		_c.SetMonthlyBudget(*v)
+	}
+	return _c
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (_c *UserCreate) SetMonthlyBudgetNotifyEnabled(v bool) *UserCreate {
+	_c.mutation.SetMonthlyBudgetNotifyEnabled(v)
+	return _c
+}
+
+// SetNillableMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field if the given value is not nil.
+func (_c *UserCreate) SetNillableMonthlyBudgetNotifyEnabled(v *bool) *UserCreate {
+	if v != nil {
+		_c.SetMonthlyBudgetNotifyEnabled(*v)
+	}
+	return _c
+}
+
 // SetTotalRecharged sets the "total_recharged" field.
 func (_c *UserCreate) SetTotalRecharged(v float64) *UserCreate {
 	_c.mutation.SetTotalRecharged(v)
@@ -666,6 +694,10 @@ func (_c *UserCreate) defaults() error {
 		v := user.DefaultBalanceNotifyExtraEmails
 		_c.mutation.SetBalanceNotifyExtraEmails(v)
 	}
+	if _, ok := _c.mutation.MonthlyBudgetNotifyEnabled(); !ok {
+		v := user.DefaultMonthlyBudgetNotifyEnabled
+		_c.mutation.SetMonthlyBudgetNotifyEnabled(v)
+	}
 	if _, ok := _c.mutation.TotalRecharged(); !ok {
 		v := user.DefaultTotalRecharged
 		_c.mutation.SetTotalRecharged(v)
@@ -759,6 +791,9 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.BalanceNotifyExtraEmails(); !ok {
 		return &ValidationError{Name: "balance_notify_extra_emails", err: errors.New(`ent: missing required field "User.balance_notify_extra_emails"`)}
+	}
+	if _, ok := _c.mutation.MonthlyBudgetNotifyEnabled(); !ok {
+		return &ValidationError{Name: "monthly_budget_notify_enabled", err: errors.New(`ent: missing required field "User.monthly_budget_notify_enabled"`)}
 	}
 	if _, ok := _c.mutation.TotalRecharged(); !ok {
 		return &ValidationError{Name: "total_recharged", err: errors.New(`ent: missing required field "User.total_recharged"`)}
@@ -884,6 +919,14 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.BalanceNotifyExtraEmails(); ok {
 		_spec.SetField(user.FieldBalanceNotifyExtraEmails, field.TypeString, value)
 		_node.BalanceNotifyExtraEmails = value
+	}
+	if value, ok := _c.mutation.MonthlyBudget(); ok {
+		_spec.SetField(user.FieldMonthlyBudget, field.TypeFloat64, value)
+		_node.MonthlyBudget = &value
+	}
+	if value, ok := _c.mutation.MonthlyBudgetNotifyEnabled(); ok {
+		_spec.SetField(user.FieldMonthlyBudgetNotifyEnabled, field.TypeBool, value)
+		_node.MonthlyBudgetNotifyEnabled = value
 	}
 	if value, ok := _c.mutation.TotalRecharged(); ok {
 		_spec.SetField(user.FieldTotalRecharged, field.TypeFloat64, value)
@@ -1481,6 +1524,42 @@ func (u *UserUpsert) UpdateBalanceNotifyExtraEmails() *UserUpsert {
 	return u
 }
 
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (u *UserUpsert) SetMonthlyBudget(v float64) *UserUpsert {
+	u.Set(user.FieldMonthlyBudget, v)
+	return u
+}
+
+// UpdateMonthlyBudget sets the "monthly_budget" field to the value that was provided on create.
+func (u *UserUpsert) UpdateMonthlyBudget() *UserUpsert {
+	u.SetExcluded(user.FieldMonthlyBudget)
+	return u
+}
+
+// AddMonthlyBudget adds v to the "monthly_budget" field.
+func (u *UserUpsert) AddMonthlyBudget(v float64) *UserUpsert {
+	u.Add(user.FieldMonthlyBudget, v)
+	return u
+}
+
+// ClearMonthlyBudget clears the value of the "monthly_budget" field.
+func (u *UserUpsert) ClearMonthlyBudget() *UserUpsert {
+	u.SetNull(user.FieldMonthlyBudget)
+	return u
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (u *UserUpsert) SetMonthlyBudgetNotifyEnabled(v bool) *UserUpsert {
+	u.Set(user.FieldMonthlyBudgetNotifyEnabled, v)
+	return u
+}
+
+// UpdateMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field to the value that was provided on create.
+func (u *UserUpsert) UpdateMonthlyBudgetNotifyEnabled() *UserUpsert {
+	u.SetExcluded(user.FieldMonthlyBudgetNotifyEnabled)
+	return u
+}
+
 // SetTotalRecharged sets the "total_recharged" field.
 func (u *UserUpsert) SetTotalRecharged(v float64) *UserUpsert {
 	u.Set(user.FieldTotalRecharged, v)
@@ -1937,6 +2016,48 @@ func (u *UserUpsertOne) SetBalanceNotifyExtraEmails(v string) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateBalanceNotifyExtraEmails() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateBalanceNotifyExtraEmails()
+	})
+}
+
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (u *UserUpsertOne) SetMonthlyBudget(v float64) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMonthlyBudget(v)
+	})
+}
+
+// AddMonthlyBudget adds v to the "monthly_budget" field.
+func (u *UserUpsertOne) AddMonthlyBudget(v float64) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddMonthlyBudget(v)
+	})
+}
+
+// UpdateMonthlyBudget sets the "monthly_budget" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateMonthlyBudget() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMonthlyBudget()
+	})
+}
+
+// ClearMonthlyBudget clears the value of the "monthly_budget" field.
+func (u *UserUpsertOne) ClearMonthlyBudget() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearMonthlyBudget()
+	})
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (u *UserUpsertOne) SetMonthlyBudgetNotifyEnabled(v bool) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMonthlyBudgetNotifyEnabled(v)
+	})
+}
+
+// UpdateMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateMonthlyBudgetNotifyEnabled() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMonthlyBudgetNotifyEnabled()
 	})
 }
 
@@ -2568,6 +2689,48 @@ func (u *UserUpsertBulk) SetBalanceNotifyExtraEmails(v string) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateBalanceNotifyExtraEmails() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateBalanceNotifyExtraEmails()
+	})
+}
+
+// SetMonthlyBudget sets the "monthly_budget" field.
+func (u *UserUpsertBulk) SetMonthlyBudget(v float64) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMonthlyBudget(v)
+	})
+}
+
+// AddMonthlyBudget adds v to the "monthly_budget" field.
+func (u *UserUpsertBulk) AddMonthlyBudget(v float64) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddMonthlyBudget(v)
+	})
+}
+
+// UpdateMonthlyBudget sets the "monthly_budget" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateMonthlyBudget() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMonthlyBudget()
+	})
+}
+
+// ClearMonthlyBudget clears the value of the "monthly_budget" field.
+func (u *UserUpsertBulk) ClearMonthlyBudget() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearMonthlyBudget()
+	})
+}
+
+// SetMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field.
+func (u *UserUpsertBulk) SetMonthlyBudgetNotifyEnabled(v bool) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMonthlyBudgetNotifyEnabled(v)
+	})
+}
+
+// UpdateMonthlyBudgetNotifyEnabled sets the "monthly_budget_notify_enabled" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateMonthlyBudgetNotifyEnabled() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMonthlyBudgetNotifyEnabled()
 	})
 }
 

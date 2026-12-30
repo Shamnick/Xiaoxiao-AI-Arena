@@ -7,7 +7,7 @@ const IMAGE_MODEL = /^gpt-image|^chatgpt-image|^dall-e|imagine|nano-banana|^imag
 /** 语音、转写和音乐模型 */
 const AUDIO_MODEL = /^eleven_|scribe|^music_|lyria|whisper|\btts\b|-tts|transcrib|seed-audio/i
 /** 这些模型不能用来对话、画图、做视频或生成语音 */
-const HIDDEN_MODEL = /embed|moderation|realtime|auto-review|seedance-asset|context-ir/i
+const HIDDEN_MODEL = /embed|moderation|realtime|auto-review|seedance-asset|context-ir|^grok-voice/i
 
 /** /v1/models 不返回模型用途，这里按名称判断；自定义名称可以在页面里手动填写 */
 export function modelMode(model: string): StudioMode | null {
@@ -46,6 +46,7 @@ function matchesAudioModel(protocol: AudioProtocol, model: string): boolean {
 
 /** 能认出厂商的模型，不显示一定用不了的格式 */
 const FOREIGN_MODEL: Partial<Record<StudioProtocol, RegExp>> = {
+  gemini: /^gpt|^chatgpt|^claude|^grok|^deepseek|^kimi|^glm|^minimax|^qwen/i,
   'responses-image': /^grok|^gemini|nano-banana|seedream|^qwen/i,
   'gemini-image': /^gpt|^chatgpt|^dall-e|^grok|seedream|^qwen/i,
   'grok-video': /seedance|kling|wan|minimax|pixverse|^omni_|^muse|sora/i,
@@ -64,7 +65,9 @@ function groupProtocols(mode: StudioMode, group: StudioGroup | null | undefined)
   }
   if (mode === 'image') {
     const protocols: ImageProtocol[] = []
-    if (composite || platform === 'openai' || platform === 'grok') protocols.push('images', 'images-async')
+    if (composite || platform === 'openai' || platform === 'grok') protocols.push('images')
+    // 异步出图按密钥所在分组判断，组合分组会被网关拒绝（image_task_handler.go）
+    if (platform === 'openai' || platform === 'grok') protocols.push('images-async')
     if (composite || platform === 'openai') protocols.push('responses-image')
     if (composite || platform === 'gemini') protocols.push('gemini-image')
     return protocols

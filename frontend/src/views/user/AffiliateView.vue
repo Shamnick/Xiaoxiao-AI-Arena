@@ -1,11 +1,7 @@
 <template>
   <AppLayout>
     <div class="space-y-6">
-      <div v-if="loading" class="flex justify-center py-12">
-        <div
-          class="h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"
-        ></div>
-      </div>
+      <KnotSpinner v-if="loading" class="py-16" size="lg" />
 
       <template v-else-if="detail">
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -45,8 +41,13 @@
         </div>
 
         <div class="card p-6">
-          <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ t('affiliate.title') }}</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">{{ t('affiliate.description') }}</p>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ t('affiliate.title') }}</h3>
+              <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">{{ t('affiliate.description') }}</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-test="invite-poster" @click="poster = true"><Icon name="sparkles" size="sm" />{{ t('invitePoster.open') }}</button>
+          </div>
 
           <div class="mt-5 grid gap-4 md:grid-cols-2">
             <div class="space-y-2">
@@ -106,9 +107,7 @@
 
         <div class="card p-6">
           <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ t('affiliate.invitees.title') }}</h3>
-          <div v-if="detail.invitees.length === 0" class="mt-4 rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-dark-700 dark:text-dark-400">
-            {{ t('affiliate.invitees.empty') }}
-          </div>
+          <EmptyState v-if="detail.invitees.length === 0" class="py-10" :title="t('affiliate.invitees.empty')" />
           <div v-else class="mt-4 overflow-x-auto">
             <table class="w-full min-w-[560px] text-left text-sm">
               <thead>
@@ -136,21 +135,27 @@
         </div>
       </template>
     </div>
+    <PosterDialog v-if="poster" :show="poster" :title="t('invitePoster.open')" filename="invite-poster" :draw="drawPoster" @close="poster = false" />
   </AppLayout>
 </template>
 
 <script setup lang="ts">
+import EmptyState from '@/components/common/EmptyState.vue'
+import KnotSpinner from '@/components/brand/KnotSpinner.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import PosterDialog from '@/components/common/PosterDialog.vue'
 import Icon from '@/components/icons/Icon.vue'
 import userAPI from '@/api/user'
 import type { UserAffiliateDetail } from '@/types'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import { useClipboard } from '@/composables/useClipboard'
+import { usePosterBrand } from '@/composables/usePosterBrand'
 import { formatCurrency, formatDateTime } from '@/utils/format'
 import { extractApiErrorMessage } from '@/utils/apiError'
+import { drawInvitePoster } from '@/utils/poster'
 
 const { t } = useI18n()
 const appStore = useAppStore()
@@ -174,6 +179,21 @@ const formattedRebateRate = computed(() => {
   const rounded = Math.round(v * 100) / 100
   return Number.isInteger(rounded) ? String(rounded) : rounded.toString()
 })
+
+const poster = ref(false)
+const posterBrand = usePosterBrand()
+function drawPoster() {
+  return drawInvitePoster({
+    brand: posterBrand.value,
+    title: t('invitePoster.title'),
+    subtitle: t('invitePoster.subtitle', { name: posterBrand.value.name }),
+    points: [1, 2, 3].map((n) => t(`invitePoster.points.${n}`)),
+    codeLabel: t('affiliate.yourCode'),
+    code: detail.value?.aff_code ?? '',
+    scan: t('invitePoster.scan'),
+    url: inviteLink.value
+  })
+}
 
 function formatCount(value: number): string {
   return value.toLocaleString()

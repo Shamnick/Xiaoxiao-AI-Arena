@@ -832,3 +832,38 @@ func (s *userHandlerEmailCacheStub) IncrNotifyVerifyCodeAttempts(context.Context
 func (s *userHandlerEmailCacheStub) ConsumePasswordResetToken(context.Context, string, string) (bool, error) {
 	return false, nil
 }
+
+type localeRecordingSettingRepo struct {
+	staticHandlerSettingRepo
+}
+
+func (r *localeRecordingSettingRepo) Set(_ context.Context, key, value string) error {
+	r.values[key] = value
+	return nil
+}
+
+// 预算和余额提醒由后台任务发出，语言只能取保存设置时的界面语言。
+func TestUserHandlerUpdateProfileRemembersLocaleForReminders(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	update := func(body, language string) map[string]string {
+		repo := &userHandlerRepoStub{user: &service.User{ID: 31, Email: "budget@example.com", Username: "u", Role: service.RoleUser, Status: service.StatusActive}}
+		settings := &localeRecordingSettingRepo{staticHandlerSettingRepo{values: map[string]string{}}}
+		handler := NewUserHandler(service.NewUserService(repo, nil, nil, nil), nil, nil, nil, nil, nil)
+		handler.SetNotificationEmailService(service.NewNotificationEmailService(settings, nil))
+
+		recorder := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(recorder)
+		c.Request = httptest.NewRequest(http.MethodPut, "/api/v1/user", bytes.NewBufferString(body))
+		c.Request.Header.Set("Content-Type", "application/json")
+		c.Request.Header.Set("Accept-Language", language)
+		c.Set(string(middleware2.ContextKeyUser), middleware2.AuthSubject{UserID: 31})
+		handler.UpdateProfile(c)
+		require.Equal(t, http.StatusOK, recorder.Code)
+		return settings.values
+	}
+
+	require.Equal(t, "zh", update(`{"monthly_budget":10}`, "zh")["notification_email_locale:user:31"])
+	require.Equal(t, "en", update(`{"monthly_budget_notify_enabled":true}`, "en")["notification_email_locale:user:31"])
+	require.Empty(t, update(`{"username":"renamed"}`, "zh"))
+}
