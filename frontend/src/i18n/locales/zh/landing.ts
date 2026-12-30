@@ -116,7 +116,7 @@ export default {
   keyUsage: {
     title: 'API Key 用量查询',
     subtitle: '输入您的 API Key 以查看实时消费金额与使用状态',
-    placeholder: 'sk-ant-mirror-xxxxxxxxxxxx',
+    placeholder: 'sk-xxxxxxxxxxxxxxxx',
     query: '查询',
     querying: '查询中...',
     privacyNote: 'Key 只用来向本站查询用量，不会保存在浏览器里',

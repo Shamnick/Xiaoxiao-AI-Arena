@@ -164,7 +164,9 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/KeyUsageView.vue'),
     meta: {
       requiresAuth: false,
+      backdrop: true,
       title: 'Key Usage',
+      titleKey: 'keyUsage.title'
     }
   },
   {

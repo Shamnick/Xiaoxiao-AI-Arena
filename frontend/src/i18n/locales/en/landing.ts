@@ -116,7 +116,7 @@ export default {
   keyUsage: {
     title: 'API Key Usage',
     subtitle: 'Enter your API Key to view real-time spending and usage status',
-    placeholder: 'sk-ant-mirror-xxxxxxxxxxxx',
+    placeholder: 'sk-xxxxxxxxxxxxxxxx',
     query: 'Query',
     querying: 'Querying...',
     privacyNote: 'Your key is only used to look up usage on this site and is not saved in the browser',
